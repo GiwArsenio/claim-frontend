@@ -4,6 +4,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { bloquerMesure } = require('../tests/aide-mesure.cjs');
 
 const RACINE = path.join(__dirname, '..');
 const PORT = 8097;
@@ -61,6 +62,7 @@ const serveur = http.createServer(async (req, res) => {
   for (const theme of ['jour', 'nuit']) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'fr-FR' });
     await ctx.addInitScript((t) => { try { localStorage.setItem('claim-theme', t); } catch (e) {} }, theme);
+    await bloquerMesure(ctx);
     const page = await ctx.newPage();
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));

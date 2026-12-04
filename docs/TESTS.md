@@ -7,12 +7,12 @@ Document écrit le 26/11/2026 à partir de la lecture de `tools/run-tests.cjs`, 
 
 Le lanceur `tools/run-tests.cjs` range chaque fichier `tests/*.test.cjs` dans une famille (`node tools/run-tests.cjs --liste`
 les affiche). Chaque fichier tourne dans son propre processus. Un fichier rangé dans aucune famille fait échouer le lanceur.
-Il y a 62 fichiers `*.test.cjs` : 26 + 33 + 1 + 2.
+Il y a 64 fichiers `*.test.cjs` : 27 + 34 + 1 + 2 (deux ajoutés le 04/12/2026 pour CLAIM-74, voir 6).
 
 | Option | Fichiers | Ce que ça vérifie |
 |---|---|---|
-| `--famille=statique` | 26 | Le code et les fichiers du site, sans réseau et sans navigateur (cartes, texte, dates, consentement, jetons de design, hooks de l'agent…). |
-| `--famille=navigateur` | 33 | Le site ouvert dans un vrai Chromium (Playwright) sur un serveur local : parcours, accessibilité, affichage selon la largeur, survol, thème. |
+| `--famille=statique` | 27 | Le code et les fichiers du site, sans réseau et sans navigateur (cartes, texte, dates, consentement, jetons de design, hooks de l'agent…). |
+| `--famille=navigateur` | 34 | Le site ouvert dans un vrai Chromium (Playwright) sur un serveur local : parcours, accessibilité, affichage selon la largeur, survol, thème. |
 | `--famille=visuel` | 1 | Le rendu comparé au pixel aux images de `captures/reference/`. Jamais lancé par défaut. |
 | `--famille=production` | 2 | Le site en ligne (SEO des offres, Google Analytics). Jamais lancé par défaut. |
 
@@ -20,7 +20,7 @@ Autres options : `--fichier=tests/x.test.cjs` (un seul fichier), `--liste` (affi
 `--shard=2/4` (le deuxième quart de la sélection, découpé par poids), `--delai=<ms>` (délai maximal par fichier ;
 12 minutes par défaut), `--live` (voir « Pièges »).
 
-Sans option (`npm test`) : toutes les familles sauf `visuel` et `production`, soit 26 + 33 = 59 fichiers.
+Sans option (`npm test`) : toutes les familles sauf `visuel` et `production`, soit 27 + 34 = 61 fichiers (59 au relevé du 26/11/2026).
 
 Un fichier absent, vide ou sans code de sortie compte comme un échec, jamais comme une réussite.
 
@@ -63,13 +63,22 @@ Après la fusion, c'est la chaîne ci-dessous (`deploy.yml`) qui s'exécute, dé
 
 - `deploy.yml` : le job `deploy` n'a pas de condition de branche (relu aujourd'hui : le seul `if:` du fichier est sur la dernière étape). Constat antérieur, non revérifié aujourd'hui : il ne faut jamais lancer un workflow à la main (`workflow_dispatch`).
 - Constat antérieur, non revérifié aujourd'hui : le job « visuel » échoue par conception. Le code dit qu'une référence appartient à la machine qui l'a produite (`tests/captures-visuel.test.cjs`) ; ne pas le « corriger », ne pas régénérer `captures/reference/*.png` (`CLAUDE.md`).
-- `npm run test:production` lance `--live`, qui exécute **les 62 fichiers**, y compris `visuel` et toute la famille navigateur, pas seulement `production`. Pour la production seule : `--famille=production`.
+- `npm run test:production` lance `--live`, qui exécute **tous les fichiers** (64 aujourd'hui), y compris `visuel` et toute la famille navigateur, pas seulement `production`. Pour la production seule : `--famille=production`.
 - Les listes de `tools/run-tests.cjs` ne déclarent plus que des fichiers qui s'exécutent (26 `statique`, 2 `production`). Avant le 26/11/2026 elles en annonçaient 30 et 5 : 7 fichiers de `tests/` qui ne se terminent pas par `.test.cjs`, donc jamais lancés par `--famille`, avaient été retirés des listes. Ce ne sont pas des tests : `aide-parcours.cjs`, `captures-reference.cjs` et `survol-a07-aide.cjs` sont des aides importées par les tests navigateur ; `audit-survol.cjs`, `verifier-production.cjs`, `verifier-reference-prod.cjs` et `verifier-chrome-prod.cjs` sont des outils à lancer à la main (`node tests/<nom>.cjs`), qui affichent un constat sans jamais rendre de code d'échec. Aucun n'est lancé par un workflow (`nuit.yml` ne cite `aide-parcours.cjs` que dans un commentaire). Pour savoir ce qui s'exécute vraiment, se fier au compte de `--liste`.
 - Les commentaires de `deploy.yml` sont en retard : « dix-huit fichiers » pour la porte statique et « 37 fichiers » pour l'ancienne chaîne ; la porte en exécute 26 aujourd'hui.
 - Les poids de `POIDS` (secondes, « machine locale ») ne servent qu'à équilibrer les parties de la CI ; un fichier absent compte pour 15.
 - Les mesures de largeur faites en local ne prouvent rien : les polices de la CI sont plus larges (`CLAUDE.md`).
 
-## 6. Non vérifié
+## 6. Mesure d'audience et tests (CLAIM-74, 04/12/2026)
+
+Les tests qui ouvrent le vrai site comptaient comme des visiteurs dans Google Analytics. Règle : tout navigateur ouvert
+dans `tests/`, `tools/` ou `scripts/` appelle `bloquerMesure(contexte ou page)` de `tests/aide-mesure.cjs` (un seul
+endroit, liste des domaines de mesure). `tests/mesure_hors_tests.test.cjs` (statique) échoue sinon. Côté site, la balise
+Google et Clarity ne se chargent pas quand `navigator.webdriver` est vrai ; `tests/mesure_automatise.test.cjs`
+(navigateur) vérifie qu'un navigateur automatisé n'envoie aucune requête de mesure. Si un test navigateur a besoin que
+Clarity se charge, il simule un humain (`webdriver` faux), voir `tests/clarity-consentement.test.cjs`.
+
+## 7. Non vérifié
 
 - La durée de `navigateur` et de la suite complète : seul le relevé du propriétaire ci-dessus existe, je ne l'ai pas rejoué.
 - Les tests `navigateur`, `visuel` et `production` n'ont pas été lancés pour ce document.

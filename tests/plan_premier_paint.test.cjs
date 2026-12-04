@@ -125,6 +125,11 @@ test('le plan est pose des le premier paint, sans la feuille de theme', async (t
       });
     });
 
+    // Après la route ci-dessus : Playwright essaie la dernière route posée en
+    // premier, et sa branche `continue()` ne repasse pas par les routes
+    // précédentes. Posée avant, la mesure ne serait pas bloquée.
+    await aide.bloquerMesure(ctx);
+
     const page = await ctx.newPage();
     await page.goto(base + '/' + p.fichier, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await page.waitForTimeout(200);

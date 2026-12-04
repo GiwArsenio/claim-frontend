@@ -25,6 +25,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
+const { bloquerMesure } = require('./aide-mesure.cjs');
 const aide = require('./aide-parcours.cjs');
 
 const PAGES = [
@@ -68,6 +69,7 @@ test('le defilement s\'arrete au pied de page', async (t) => {
       locale: 'fr-FR',
       deviceScaleFactor: 1,
     });
+    await bloquerMesure(ctx);
     const onglet = await ctx.newPage();
     await onglet.goto(aide.BASE + page.slug, { waitUntil: 'domcontentloaded' });
     await aide.attendre(onglet, 1800);

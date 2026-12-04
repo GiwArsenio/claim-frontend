@@ -1,6 +1,7 @@
 // Rendu du dashboard avec des données de démonstration, pour vérifier
 // l'aspect réel de la page (et attraper les erreurs d'exécution).
 const { chromium } = require('playwright');
+const { bloquerMesure } = require('../tests/aide-mesure.cjs');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -235,6 +236,7 @@ const serveur = http.createServer((req, res) => {
   await new Promise((r) => serveur.listen(8124, r));
   const nav = await chromium.launch();
   const ctx = await nav.newContext({ viewport: { width: 1440, height: 980 }, deviceScaleFactor: 2, locale: 'fr-FR' });
+  await bloquerMesure(ctx);
   const page = await ctx.newPage();
 
   const erreurs = [];
@@ -419,6 +421,7 @@ const serveur = http.createServer((req, res) => {
   // s'empilent. On vérifie surtout qu'aucun débordement horizontal
   // n'apparaît — c'est le défaut le plus courant d'un tableau dense.
   const ctxMobile = await nav.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'fr-FR' });
+  await bloquerMesure(ctxMobile);
   const mobile = await ctxMobile.newPage();
   await mobile.route('**/monitoring/api/**', async (route) => {
     const url = route.request().url();

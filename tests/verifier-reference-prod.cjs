@@ -8,6 +8,7 @@
 'use strict';
 
 const { chromium } = require('playwright');
+const { bloquerMesure } = require('./aide-mesure.cjs');
 
 const SITE = process.argv[2] || 'https://claimyourjob.com/fr';
 
@@ -100,6 +101,7 @@ function ecarts(ref, page) {
       hasTouch: format.hasTouch,
       locale: 'fr-FR',
     });
+    await bloquerMesure(ctx);
     const page = await ctx.newPage();
 
     const rel = {};

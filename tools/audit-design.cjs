@@ -378,6 +378,7 @@ async function ouvrirContexte(navigateur, base, scenario) {
   if (scenario.theme === 'nuit') {
     await ctx.addInitScript(() => { try { localStorage.setItem('claim-theme-v2', 'nuit'); } catch (e) { /* ignoré */ } });
   }
+  await require('../tests/aide-mesure.cjs').bloquerMesure(ctx);
   return ctx;
 }
 

@@ -30,7 +30,10 @@ const PAGES = [
 // hors liste sans toucher au fichier.
 const pages = process.env.PAGE ? [process.env.PAGE] : PAGES.map((p) => path.join(RACINE, p));
 
-const ouverture = '<script async src="https://www.googletagmanager.com/gtag/js?id=' + MESURE + '">';
+// Depuis CLAIM-74 (04/12/2026), la balise est ajoutée par un petit script, sauf
+// dans un navigateur automatisé (navigator.webdriver) : on cherche donc l'adresse
+// de la balise, et non plus la balise écrite en clair.
+const ouverture = "s.src = 'https://www.googletagmanager.com/gtag/js?id=" + MESURE + "';";
 const manquantes = [];
 
 for (const page of pages) {
@@ -39,6 +42,11 @@ for (const page of pages) {
 
   if (!contenu.includes(ouverture)) {
     manquantes.push(`${nom} : balise ${MESURE} absente — la page n'est pas mesurée`);
+    continue;
+  }
+
+  if (!contenu.includes('navigator.webdriver === true')) {
+    manquantes.push(`${nom} : la garde « navigateur automatisé » est absente — les tests fausseraient la mesure`);
     continue;
   }
 

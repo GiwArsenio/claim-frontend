@@ -11,6 +11,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
+const { bloquerMesure } = require('./aide-mesure.cjs');
 const outil = require('../tools/audit-design.cjs');
 
 const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -47,6 +48,7 @@ test.after(async () => { await nav.close(); });
 
 async function mesurer(html, mobile) {
   const ctx = await nav.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 } });
+  await bloquerMesure(ctx);
   const page = await ctx.newPage();
   await page.setContent(html);
   const m = await page.evaluate(outil.mesureDansPage, { mobile });

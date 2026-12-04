@@ -18,6 +18,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
+const { bloquerMesure } = require('./aide-mesure.cjs');
 
 const aide = require('./aide-parcours.cjs');
 
@@ -106,6 +107,7 @@ async function nouvellePage(browser, format) {
     }, aide.BASE);
   }
 
+  await bloquerMesure(ctx);
   const page = await ctx.newPage();
   return { ctx, page };
 }
