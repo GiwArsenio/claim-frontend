@@ -1,4 +1,5 @@
 const {chromium}=require('playwright');
+const {bloquerMesure}=require('./aide-mesure.cjs');
 const assert=require('node:assert/strict');
 const {spawn}=require('node:child_process');
 (async()=>{
@@ -8,6 +9,7 @@ const {spawn}=require('node:child_process');
  try {
  for(const width of [390,1440]) {
  const p=await b.newPage({viewport:{width,height:844}});
+ await bloquerMesure(p);
  const errors=[]; p.on('pageerror',e=>errors.push(e.message));
  await p.goto('http://localhost:8899/job-board.html');
  await p.waitForTimeout(700);

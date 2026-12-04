@@ -1,8 +1,10 @@
 /* Verification en PRODUCTION : l'en-tete, le pied et le logo mobile. */
 const { chromium } = require('playwright');
+const { bloquerMesure } = require('./aide-mesure.cjs');
 (async () => {
   const nav = await chromium.launch();
   const ctx = await nav.newContext({ viewport:{width:390,height:844}, isMobile:true, hasTouch:true, locale:'fr-FR' });
+  await bloquerMesure(ctx);
   const page = await ctx.newPage();
   for (const p of ['/', '/job-board.html', '/claim-entreprises.html', '/claim-observatoire.html', '/contact.html']) {
     await page.goto('https://claimyourjob.com/fr' + p, { waitUntil:'domcontentloaded', timeout:45000 });

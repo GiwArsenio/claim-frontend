@@ -41,6 +41,10 @@
   function charger() {
     if (!PROJET || typeof window.clarity === 'function') return;
 
+    /* Navigateur automatisé (tests) : pas de mesure, pour ne pas fausser
+       l'audience (CLAIM-74). Le consentement n'est pas touché. */
+    if (navigator.webdriver === true) return;
+
     /* Extrait officiel de Microsoft, sans modification : la file d'attente
        `clarity.q` accepte les appels avant l'arrivée du script. */
     (function (c, l, a, r, i, t, y) {

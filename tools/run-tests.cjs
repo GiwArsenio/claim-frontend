@@ -61,6 +61,8 @@ const FAMILLES = {
     'tests/date-publique.test.cjs',
     'tests/consentement.test.cjs',
     'tests/clarity.test.cjs',
+    // CLAIM-74 : aucun fichier de test n'ouvre un navigateur sans bloquer la mesure d'audience.
+    'tests/mesure_hors_tests.test.cjs',
     'tests/adresses-internationales.test.cjs',
     'tests/migration-fr.test.cjs',
     'tests/mesure_items.test.cjs',
@@ -100,6 +102,8 @@ const FAMILLES = {
     'tests/parcours-p04-p06.test.cjs',
     'tests/pastille-a07.test.cjs',
     'tests/clarity-consentement.test.cjs',
+    // CLAIM-74 : un navigateur automatisé n'envoie aucune requête de mesure.
+    'tests/mesure_automatise.test.cjs',
     'tests/reseau-local.test.cjs',
     // Le fichier d'origine a ete coupe en deux : il pesait 140 s a lui seul
     // et fixait le plancher du shard le plus lourd.

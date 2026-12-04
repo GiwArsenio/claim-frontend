@@ -9,6 +9,7 @@
 'use strict';
 
 const { chromium } = require('playwright');
+const { bloquerMesure } = require('./aide-mesure.cjs');
 
 /* Le port est choisi par le systeme : chaque suite a le sien. Un port fixe
    faisait cohabiter deux suites, et la seconde parlait a la premiere — avec
@@ -194,6 +195,9 @@ async function ouvrirPage(format = FORMATS.bureau, options = {}) {
       try { localStorage.setItem('claim-theme-v2', t); } catch (e) {}
     }, options.theme);
   }
+
+  /* Aucune mesure d'audience, même quand le reste du réseau est libre. */
+  await bloquerMesure(ctx);
 
   const page = await ctx.newPage();
   const erreurs = [];
@@ -415,6 +419,7 @@ async function choisirFiltre(page, filtre, valeurs, options) {
 }
 
 module.exports = {
+  bloquerMesure,
   choisirFiltre,
   /* BASE et PORT changent quand le serveur demarre : ce sont des getters,
      pas des valeurs figees au moment de l'export. */

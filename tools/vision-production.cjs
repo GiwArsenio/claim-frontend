@@ -16,6 +16,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const { chromium } = require('playwright');
+const { bloquerMesure } = require('../tests/aide-mesure.cjs');
 
 const SITE = process.argv[2] || 'https://claimyourjob.fr';
 const SORTIE = path.join(__dirname, '..', 'captures', 'vision');
@@ -50,6 +51,7 @@ const FORMATS = [
       locale: 'fr-FR',
       deviceScaleFactor: 2,
     });
+    await bloquerMesure(ctx);
     const page = await ctx.newPage();
 
     for (const p of PAGES) {

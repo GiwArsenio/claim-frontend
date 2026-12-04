@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const http=require('node:http');
 const {chromium}=require('playwright');
+const {bloquerMesure}=require('./aide-mesure.cjs');
 const fixture=require('./serveur-test.cjs');
 
 test('migration /fr — assets, navigation, partage, historique et SSR', async()=>{
@@ -21,6 +22,7 @@ test('migration /fr — assets, navigation, partage, historique et SSR', async()
  try {
   browser=await chromium.launch({headless:true});
   const context=await browser.newContext();
+  await bloquerMesure(context);
   const failures=[];
   await context.route('https://claimyourjob.com/**',async route=>{
    const response=await worker.fetch(new Request(route.request().url()),env);

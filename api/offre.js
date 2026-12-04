@@ -538,8 +538,17 @@ ${societe.logo_url
   }
 </style>
 <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-SKQQXZW4LH"></script>
 <script>
+  /* Navigateur automatisé (navigator.webdriver === true) : la balise n'est pas
+     chargée, pour que nos tests ne comptent pas comme des visiteurs (CLAIM-74).
+     Pour un humain, rien ne change. */
+  (function () {
+    if (navigator.webdriver === true) return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=G-SKQQXZW4LH';
+    document.head.appendChild(s);
+  })();
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());

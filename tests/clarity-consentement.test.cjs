@@ -87,6 +87,13 @@ test('accepter charge Clarity, sans partage publicitaire', async () => {
   await aide.demarrerNavigateur();
 
   const { ctx, page } = await aide.ouvrirPage(aide.FORMATS.bureau);
+  /* Depuis CLAIM-74, le chargeur ne charge rien dans un navigateur automatisé
+     (navigator.webdriver). Ce cas simule un visiteur humain : sans cela, le
+     test ne pourrait plus voir le chargeur fonctionner. Le garde réseau du
+     harnais coupe de toute façon la requête. */
+  await ctx.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false, configurable: true });
+  });
   try {
     await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
     await aide.attendre(page, 800);
@@ -132,6 +139,10 @@ test('le bouton de retrait efface le choix et prévient Clarity', async () => {
   await aide.demarrerNavigateur();
 
   const { ctx, page } = await aide.ouvrirPage(aide.FORMATS.bureau);
+  // Visiteur humain simulé (voir le test précédent : CLAIM-74).
+  await ctx.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false, configurable: true });
+  });
   try {
     await page.addInitScript(() => {
       try { localStorage.setItem('claim-consentement', 'tout'); } catch (e) { /* ignore */ }

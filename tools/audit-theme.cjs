@@ -6,6 +6,7 @@
    pas à l'écran. La composition est donc résolue en remontant la cascade
    jusqu'à un fond opaque. */
 const { chromium } = require('playwright');
+const { bloquerMesure } = require('../tests/aide-mesure.cjs');
 const fs = require('fs');
 const path = require('path');
 
@@ -137,6 +138,7 @@ async function relever(page) {
         viewport: fmt.viewport, isMobile: fmt.isMobile, hasTouch: fmt.isMobile,
         deviceScaleFactor: 1, locale: 'fr-FR', colorScheme: 'light',
       });
+      await bloquerMesure(ctx);
       const page = await ctx.newPage();
       await page.goto(BASE + p.url, { waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(2500);

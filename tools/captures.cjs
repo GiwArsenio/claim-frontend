@@ -4,6 +4,7 @@
    Le thème est posé par localStorage (déterministe) ; un test séparé vérifie
    que le bouton de bascule produit le même résultat par un clic réel. */
 const { chromium } = require('playwright');
+const { bloquerMesure } = require('../tests/aide-mesure.cjs');
 const fs = require('fs');
 const path = require('path');
 
@@ -72,6 +73,7 @@ async function executerAction(page, action) {
           try { localStorage.setItem('claim-theme', t); } catch (e) {}
         }, theme);
 
+        await bloquerMesure(ctx);
         const page = await ctx.newPage();
         const erreurs = [];
         page.on('pageerror', (e) => erreurs.push('pageerror: ' + e.message));

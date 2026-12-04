@@ -16,6 +16,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { bloquerMesure } = require('./aide-mesure.cjs');
 
 const RACINE = path.join(__dirname, '..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml' };
@@ -68,6 +69,7 @@ function serveur() {
 
 async function ouvrir(navigateur, scenario, largeur, hauteur, erreurs) {
   const contexte = await navigateur.newContext({ viewport: { width: largeur, height: hauteur }, locale: 'fr-FR' });
+  await bloquerMesure(contexte);
   const page = await contexte.newPage();
   page.on('pageerror', (e) => erreurs.push(`pageerror: ${e.message}`));
   await page.route('**/monitoring/api/**', async (route) => {

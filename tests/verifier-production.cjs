@@ -6,6 +6,7 @@
 'use strict';
 
 const { chromium } = require('playwright');
+const { bloquerMesure } = require('./aide-mesure.cjs');
 const { PNG } = require('pngjs');
 
 const SITE = process.argv[2] || 'https://claimyourjob.com/fr';
@@ -22,6 +23,7 @@ const SITE = process.argv[2] || 'https://claimyourjob.com/fr';
       try { localStorage.setItem('claim-theme-v2', t); } catch (e) {}
     }, theme);
 
+    await bloquerMesure(ctx);
     const page = await ctx.newPage();
     try {
       for (const [nomPage, url, sel] of [
