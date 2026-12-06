@@ -45,6 +45,8 @@ const etat = {
   appelsDetail: 0,
   /* Interrompt le board. */
   statsKO: false,
+  /* Champ new_jobs_7d ajouté à /stats/published (absent par défaut, comme avant l'API). */
+  nouvelles7j: null,
 };
 
 function reinitialiser() {
@@ -54,6 +56,7 @@ function reinitialiser() {
   etat.ordreDetail = null;
   etat.appelsDetail = 0;
   etat.statsKO = false;
+  etat.nouvelles7j = null;
 }
 
 /* ── Filtrage, comme le backend ──────────────────────────────────────────── */
@@ -150,6 +153,7 @@ async function traiterAPI(req, res, url) {
          qui presenterait la somme comme le total le verrait ici. */
       by_specialty: { actuariat: 21, souscription_technique: 6, ia_data: 11 },
       classified_jobs: 38,
+      ...(etat.nouvelles7j ? { new_jobs_7d: etat.nouvelles7j } : {}),
     });
     return;
   }
@@ -250,6 +254,7 @@ const serveur = http.createServer(async (req, res) => {
       if (ordre.delaisDetail) etat.delaisDetail = new Map(Object.entries(ordre.delaisDetail));
       if (ordre.ordreDetail) etat.ordreDetail = ordre.ordreDetail;
       if (ordre.statsKO !== undefined) etat.statsKO = !!ordre.statsKO;
+      if (ordre.nouvelles7j !== undefined) etat.nouvelles7j = ordre.nouvelles7j;
       repondreJSON(res, 200, { ok: true });
       return;
     }
