@@ -110,6 +110,30 @@ test('bloc affiché : place, contenu, une seule requête, pas de débordement, t
   }
 });
 
+test('l\'étiquette « week-end » ne touche aucun chiffre (sam ou dim au maximum), bureau et téléphone', async () => {
+  await aide.demarrerServeur();
+  await aide.demarrerNavigateur();
+  try {
+    const cas = { 'dim max': [3, 8, 9, 7, 6, 0, 12], 'sam max': [3, 8, 9, 7, 6, 12, 1], 'sam et dim max': [1, 2, 3, 2, 1, 12, 12] };
+    for (const [nom, comptes] of Object.entries(cas)) {
+      await aide.controler({ reset: true, nouvelles7j: { ...CHAMP, days: DATES.map((date, i) => ({ date, count: comptes[i] })) } });
+      for (const [f, format] of [['bureau', aide.FORMATS.bureau], ['téléphone', { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true }]]) {
+        const { ctx, page } = await ouvrir(format);
+        try {
+          const r = await page.evaluate(() => {
+            const et = document.querySelector('.nv-we-t').getBoundingClientRect();
+            return [...document.querySelectorAll('.nv-val')].map((v) => v.getBoundingClientRect())
+              .filter((b) => !(b.right <= et.left || b.left >= et.right || b.bottom <= et.top || b.top >= et.bottom)).length;
+          });
+          assert.equal(r, 0, `${nom}, ${f} : « week-end » chevauche un chiffre`);
+        } finally { await ctx.close(); }
+      }
+    }
+  } finally {
+    await aide.reinitialiserControle(); await aide.arreterNavigateur(); await aide.arreterServeur();
+  }
+});
+
 test('previous_total = 0 : pas de pastille ; total 0 : pas d\'encadré « meilleur jour »', async () => {
   await aide.demarrerServeur();
   await aide.demarrerNavigateur();

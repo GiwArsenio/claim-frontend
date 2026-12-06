@@ -122,9 +122,11 @@
     if (we.length) {
       const x0 = Math.max(pts[we[0]][0] - st / 2, 0);
       const x1 = Math.min(pts[we[we.length - 1]][0] + st / 2, W);
-      const yt = top - 30;
+      /* La bande part du haut du dessin et l'étiquette s'y colle : le chiffre du point le plus haut
+         (au plus à top - 13 - corps) ne peut jamais la toucher, même si sam ou dim est le maximum. */
+      const yt = 0;
       s += '<rect class="nv-we" x="' + pos(x0) + '" y="' + yt + '" width="' + pos(x1 - x0) + '" height="' + (H - yt) + '" rx="8"/>'
-        + '<text class="nv-we-t" x="' + pos((x0 + x1) / 2) + '" y="' + (yt + (mobile ? 15 : 16))
+        + '<text class="nv-we-t" x="' + pos((x0 + x1) / 2) + '" y="' + (yt + (mobile ? 14 : 15))
         + '" text-anchor="middle" style="font-size:' + (mobile ? 11 : 12.5) + 'px;font-weight:600">week-end</text>';
     }
     s += '<path class="nv-haut" d="' + aire + '" clip-path="url(#nv-haut)"/><path class="nv-bas" d="' + aire + '" clip-path="url(#nv-bas)"/>';
