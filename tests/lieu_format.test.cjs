@@ -82,7 +82,7 @@ assert.ok(accueil.includes('<script src="/assets/lieu.js"></script>'), "l'accuei
 assert.ok(board.includes('<script src="/assets/lieu.js"></script>'), 'le board charge lieu.js');
 assert.ok(/function badgeLieu\(brut\) \{\s*const ville = formaterLieu\(brut\);/.test(accueil), "carte de l'accueil");
 assert.ok(/function cardLocationHtml\(j\) \{[\s\S]*?const ville = formaterLieu\(j\.ville\);/.test(board), 'carte du board');
-assert.ok(board.includes("escapeHtml(formaterLieu(j.ville) || 'Lieu non précisé')"), 'pastille du détail');
+assert.ok(/const lieu = formaterLieu\(j\.ville\);\s*if \(lieu\) p\.push/.test(board), 'pastille du détail');
 const offreJs = lire('api/offre.js');
 assert.ok(offreJs.includes("require('../assets/lieu.js')"), 'la fiche autonome charge lieu.js');
 assert.ok(lire('src/pages/_offre-rendu.js').includes("import formaterLieu from '../../assets/lieu.js';"), 'rendu du Worker');

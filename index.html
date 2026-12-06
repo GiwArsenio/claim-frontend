@@ -1261,7 +1261,7 @@ const API_BASE = (typeof CLAIM_API_BASE === 'string' && CLAIM_API_BASE)
   : 'https://claim-api-production-06b3.up.railway.app/api/v1';
 
 const CONTRATS = { cdi: 'CDI', cdd: 'CDD', alternance: 'Alternance', stage: 'Stage',
-                   freelance: 'Freelance', interim: 'Intérim', vie: 'V.I.E', autre: 'Non précisé' };
+                   freelance: 'Freelance', interim: 'Intérim', vie: 'V.I.E' };
 const annuaire = (typeof CLAIM_ENTREPRISES !== 'undefined') ? CLAIM_ENTREPRISES : null;
 /* La casse de titre vient d'un fichier partage. S'il manquait au
    deploiement, le titre s'afficherait brut plutot que casse : une regle
@@ -1318,12 +1318,15 @@ function badgeLieu(brut) {
 function bandeauMetadonnees(j) {
   // Les faits : 4 par ligne au plus, 2 au moins, 2 lignes au plus
   // (assets/cartes-lignes.js). Quatre faits tiennent sur une ligne, ou 2 + 2.
-  const contrat = CONTRATS[j.contract_type] || j.contract_type || 'Non précisé';
+  // « autre » = contrat inconnu : aucune pastille.
+  const contrat = (j.contract_type && j.contract_type !== 'autre')
+    ? (CONTRATS[j.contract_type] || j.contract_type) : '';
   const exp = labelExperience(j);
   const sal = labelSalaire(j);
-  const faits = [badgeLieu(j.ville), badge('Contrat', contrat, 'briefcase'),
+  const faits = [badgeLieu(j.ville), contrat ? badge('Contrat', contrat, 'briefcase') : '',
     exp ? badge('Expérience', exp, 'signal') : '', sal ? badge('Salaire', sal, 'euro') : '']
     .filter(Boolean).map((html) => ({ html, libelle: '' }));
+  if (!faits.length) return '';
   return '<div class="cm">' + CARTES_LIGNES.html(CARTES_LIGNES.repartir(faits), 'cm-l') + '</div>';
 }
 

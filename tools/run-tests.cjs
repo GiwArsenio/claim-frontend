@@ -85,6 +85,7 @@ const FAMILLES = {
     'tests/casse_titre.test.cjs',
     'tests/images_dimensions.test.cjs',
     'tests/lieu_format.test.cjs',
+    'tests/lieu_contrat_vides.test.cjs',
     'tests/audit_design_outil.test.cjs',
   ],
   // Demandent un navigateur. Lents, mais locaux : ils ouvrent le serveur
