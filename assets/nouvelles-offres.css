@@ -18,7 +18,8 @@
 .nv-svg text { font-family: inherit; font-size: 12px; fill: var(--gris-doux); }
 .nv-svg .nv-val { fill: var(--encre); font-weight: 600; }
 .nv-svg .nv-auj { fill: var(--teal); font-weight: 700; }
-.nv-we { fill: var(--teal); fill-opacity: .07; }
+.nv-we { fill: var(--gris-doux); fill-opacity: .24; }
+.nv-svg .nv-we-t { fill: var(--gris-texte); }
 .nv-haut { fill: var(--teal); fill-opacity: .34; }
 .nv-bas { fill: var(--teal); fill-opacity: .09; }
 .nv-axe { stroke: var(--bord-fort); }
@@ -31,7 +32,7 @@
 .nv-leg line { stroke: var(--gris-doux); stroke-width: 1.6; stroke-dasharray: 5 4; }
 .nv-l-haut { background: color-mix(in srgb, var(--teal) 34%, var(--surface)); }
 .nv-l-bas { background: color-mix(in srgb, var(--teal) 9%, var(--surface)); border: 1px solid var(--bord); }
-.nv-l-we { background: color-mix(in srgb, var(--teal) 7%, var(--surface)); border: 1px solid var(--bord); }
+.nv-l-we { background: color-mix(in srgb, var(--gris-doux) 24%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gris-doux) 45%, var(--surface)); }
 @media (max-width: 700px) {
   #nouvelles-offres .panneau { padding: .9rem .6rem; }
   .nv-kpis3 { gap: .4rem; }

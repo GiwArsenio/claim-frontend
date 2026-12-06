@@ -93,7 +93,7 @@ test('bloc affiché : place, contenu, une seule requête, pas de débordement, t
           assert.equal(e.cache, false, ou + ' : le bloc doit être visible');
           assert.ok(e.ordre[0] < e.ordre[1] && e.ordre[1] < e.ordre[2], ou + ' : entre les deux sections');
           assert.equal(e.dansReleve, false);
-          assert.deepEqual(e.tuiles, ['45 nouvelles offres', '6 offres par jour, environ', '12 meilleur jour : dim 06/12'], ou);
+          assert.deepEqual(e.tuiles, ['45 nouvelles offres', '6 offres par jour en moyenne, environ', '12 meilleur jour : dim 06/12'], ou);
           assert.equal(e.pastille, '+13 % sur la semaine d\'avant', ou);
           assert.equal(e.points, 7);
           assert.equal(e.role, 'img');
@@ -134,6 +134,47 @@ test('l\'étiquette « week-end » ne touche aucun chiffre (sam ou dim au maximu
   }
 });
 
+test('couleurs : week-end nettement distinct de « en dessous de la moyenne », jour et nuit, bande = pastille', async () => {
+  await aide.demarrerServeur();
+  await aide.demarrerNavigateur();
+  try {
+    await aide.controler({ reset: true, nouvelles7j: CHAMP });
+    for (const theme of ['jour', 'nuit']) {
+      for (const format of [aide.FORMATS.bureau, { viewport: { width: 400, height: 800 }, isMobile: true, hasTouch: true }]) {
+        const { ctx, page } = await ouvrir(format, { theme });
+        try {
+          const c = await page.evaluate(() => {
+            const rgb = (css) => { const k = document.createElement('canvas').getContext('2d'); k.fillStyle = '#000'; k.fillStyle = css;
+              k.fillRect(0, 0, 1, 1); return [...k.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+            const bande = document.querySelector('.nv-we'); const cs = getComputedStyle(bande);
+            const a = Number(cs.fillOpacity); const f = rgb(cs.fill);
+            const sur = rgb(getComputedStyle(document.documentElement).getPropertyValue('--surface').trim());
+            const bandeRendue = f.map((v, i) => Math.round(v * a + sur[i] * (1 - a)));
+            const pastille = (cl) => rgb(getComputedStyle(document.querySelector(cl)).backgroundColor);
+            const lum = (q) => { const [r, g, b] = q.map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
+              return .2126 * r + .7152 * g + .0722 * b; };
+            const texte = rgb(getComputedStyle(document.querySelector('.nv-we-t')).fill);
+            return { sur, bandeRendue, we: pastille('.nv-l-we'), bas: pastille('.nv-l-bas'), texte,
+              lum: { bande: lum(bandeRendue), bas: lum(pastille('.nv-l-bas')), texte: lum(texte), sur: lum(sur) },
+              teinteBas: pastille('.nv-l-bas') };
+          });
+          const ou = theme + ' ' + format.viewport.width;
+          const ecart = (p, q) => Math.max(...p.map((v, i) => Math.abs(v - q[i])));
+          assert.ok(ecart(c.we, c.bandeRendue) <= 3, ou + ' : la pastille doit correspondre à la bande ' + JSON.stringify(c));
+          assert.ok(ecart(c.we, c.bas) >= 14, ou + ' : week-end et « en dessous » trop proches ' + JSON.stringify(c));
+          const rapport = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+          assert.ok(rapport(c.lum.bande, c.lum.bas) >= 1.12, ou + ' : contraste bande / « en dessous » ' + rapport(c.lum.bande, c.lum.bas));
+          assert.ok(rapport(c.lum.texte, c.lum.bande) >= 4.5, ou + ' : « week-end » illisible ' + rapport(c.lum.texte, c.lum.bande));
+          /* gris neutre : la bande n'est pas teal (le vert/bleu ne dépasse pas le rouge de plus de 20) */
+          assert.ok(Math.max(...c.we) - Math.min(...c.we) <= 40, ou + ' : teinte neutre ' + JSON.stringify(c.we));
+        } finally { await ctx.close(); }
+      }
+    }
+  } finally {
+    await aide.reinitialiserControle(); await aide.arreterNavigateur(); await aide.arreterServeur();
+  }
+});
+
 test('previous_total = 0 : pas de pastille ; total 0 : pas d\'encadré « meilleur jour »', async () => {
   await aide.demarrerServeur();
   await aide.demarrerNavigateur();
@@ -152,7 +193,7 @@ test('previous_total = 0 : pas de pastille ; total 0 : pas d\'encadré « meille
     try {
       const e = await page.evaluate(etat);
       assert.equal(e.cache, false);
-      assert.deepEqual(e.tuiles, ['0 nouvelles offres', '0 offres par jour, environ']);
+      assert.deepEqual(e.tuiles, ['0 nouvelles offres', '0 offres par jour en moyenne, environ']);
       assert.doesNotMatch(e.texte, /meilleur jour|NaN|undefined/);
       assert.deepEqual(page.erreurs, []);
     } finally { await ctx.close(); }

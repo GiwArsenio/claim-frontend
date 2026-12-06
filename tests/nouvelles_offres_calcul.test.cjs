@@ -85,7 +85,7 @@ test('D — encadré arrondi, ligne pointillée à la vraie moyenne', () => {
   assert.equal(m.moyenneArrondie, 6);
   assert.ok(Math.abs(m.moyenne - 45 / 7) < 1e-9);
   const html = NO.rendre(m, false);
-  assert.match(html, /<strong class="sec">6<\/strong><span>offres par jour, environ<\/span>/);
+  assert.match(html, /<strong class="sec">6<\/strong><span>offres par jour en moyenne, environ<\/span>/);
   assert.doesNotMatch(html, /6[,.]4/, 'la valeur non arrondie ne s\'affiche pas en texte');
   /* y de la ligne pointillée : base 232, haut 50, max 12 (viewBox bureau). */
   const y = Number(/class="nv-moy"[^>]*y1="([\d.]+)"/.exec(html)[1]);
@@ -94,6 +94,15 @@ test('D — encadré arrondi, ligne pointillée à la vraie moyenne', () => {
   assert.notEqual(y, yArrondi, 'la ligne n\'est pas à l\'entier arrondi');
   /* Arrondi vers le haut : 6,5 → 7 dans l'encadré. */
   assert.equal(NO.preparer(champ([1, 1, 1, 1, 1, 1, 1], { average_per_day: 6.5 })).moyenneArrondie, 7);
+});
+
+test('D3 — légende : ordre et libellés exacts', () => {
+  const html = NO.rendre(NO.preparer(champ([3, 8, 9, 7, 6, 0, 12])), false);
+  const leg = html.slice(html.indexOf('<p class="nv-leg">'));
+  const textes = [...leg.matchAll(/<span>(.*?)<\/span>/g)].map((x) => x[1].replace(/<[^>]*>/g, ''));
+  assert.deepEqual(textes, ['moyenne', 'au-dessus de la moyenne', 'en dessous de la moyenne', 'week-end']);
+  assert.match(leg, /^<p class="nv-leg"><span><svg/, 'le trait pointillé vient en premier');
+  assert.match(html, /<span>offres par jour en moyenne, environ<\/span>/);
 });
 
 test('D2 — meilleur jour, point du jour, texte pour lecteur d\'écran', () => {
