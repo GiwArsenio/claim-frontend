@@ -150,7 +150,7 @@
       + valeur + '</strong><span>' + libelle + '</span></div>';
     let h = '<div class="nv-kpis3' + (m.meilleur ? '' : ' nv-kpis3--2') + '">'
       + kpi('', fr(m.total), 'nouvelles offres')
-      + kpi('sec', fr(m.moyenneArrondie), 'offres par jour, environ')
+      + kpi('sec', fr(m.moyenneArrondie), 'offres par jour en moyenne, environ')
       + (m.meilleur ? kpi('sec', fr(m.meilleur.count), 'meilleur jour : ' + m.meilleur.nom + ' ' + m.meilleur.court) : '')
       + '</div>';
     if (m.variation !== null) {
@@ -160,9 +160,9 @@
     h += graphique(m, mobile);
     h += '<p class="nv-alt sr-only">' + texteAlternatif(m) + '.</p>';
     h += '<p class="nv-leg">'
-      + '<span><i class="nv-l-haut"></i>au-dessus de la moyenne</span>'
-      + '<span><i class="nv-l-bas"></i>en dessous</span>'
       + '<span><svg width="22" height="8" viewBox="0 0 22 8" aria-hidden="true"><line x1="0" x2="22" y1="4" y2="4"/></svg>moyenne</span>'
+      + '<span><i class="nv-l-haut"></i>au-dessus de la moyenne</span>'
+      + '<span><i class="nv-l-bas"></i>en dessous de la moyenne</span>'
       + '<span><i class="nv-l-we"></i>week-end</span></p>';
     return h;
   }
