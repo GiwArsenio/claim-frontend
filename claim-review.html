@@ -127,7 +127,7 @@ const API_BASE = 'https://claim-api-production-06b3.up.railway.app';
 
 const REASON_LABELS = {
   contract_conflicts_with_ats: 'Contrat en conflit avec l\'offre',
-  contract_not_specified: 'Contrat non précisé',
+  contract_not_specified: 'Contrat manquant',
   contract_low_probability: 'Contrat : confiance faible',
   specialty_other: 'Spécialité indéterminée',
   specialty_low_probability: 'Spécialité : confiance faible',
@@ -149,7 +149,7 @@ const SPECIALTY_LABELS = {
 };
 const EXPERIENCE_LABELS = {
   junior: 'Junior', confirmed: 'Confirmé', senior: 'Senior', lead: 'Lead',
-  not_specified: 'Non précisé',
+  not_specified: 'Sans niveau',
 };
 const CONTRACT_LABELS = {
   cdi: 'CDI', cdd: 'CDD', stage: 'Stage', alternance: 'Alternance',
@@ -176,7 +176,11 @@ function esc(v) {
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]
   ));
 }
-function label(map, value) { return value ? (map[value] || value) : 'non précisé'; }
+// Valeur vide : chaîne vide. Une ligne sans valeur n'est pas affichée (voir ligneValeur).
+function label(map, value) { return value ? (map[value] || value) : ''; }
+function ligneValeur(titre, valeur, apres) {
+  return valeur ? titre + ' : ' + valeur + (apres || '') + '<br/>' : '';
+}
 function prob(value) {
   return typeof value === 'number' ? ' (' + Math.round(value * 100) + ' %)' : '';
 }
@@ -252,7 +256,7 @@ function renderCards() {
   host.innerHTML = state.items.map(row => {
     const rev = row.review || { reasons: [], severity: 'low_confidence' };
     const dec = decisionOf(row.id);
-    const publie = row.contract_type ? label(CONTRACT_LABELS, row.contract_type) : 'non précisé';
+    const publie = row.contract_type ? label(CONTRACT_LABELS, row.contract_type) : '';
     const raison = (row.ats_contract_raw && row.ats_contract_raw !== row.contract_type)
       ? ' <span style="color:#515f78">(source : ' + esc(row.ats_contract_raw) + ')</span>' : '';
     return '<div class="card" data-id="' + esc(row.id) + '">'
@@ -261,13 +265,14 @@ function renderCards() {
       + (row.source_url ? ' · <a href="' + esc(row.source_url) + '" target="_blank" rel="noopener">offre d\'origine</a>' : '') + '</div>'
       + '<div class="grid">'
       + '<div class="box"><h3>Publié (source de l\'offre)</h3>'
-      + 'Contrat : <strong>' + esc(publie) + '</strong>' + raison + '<br/>'
-      + 'Spécialité : ' + esc(label(SPECIALTY_LABELS, row.specialty)) + '<br/>'
+      + (publie ? 'Contrat : <strong>' + esc(publie) + '</strong>' + raison + '<br/>' : '')
+      + ligneValeur('Spécialité', esc(label(SPECIALTY_LABELS, row.specialty)))
       + classificationHtml(row) + '</div>'
       + '<div class="box"><h3>Proposition IA (à confirmer)</h3>'
-      + 'Contrat : <strong>' + esc(label(CONTRACT_LABELS, row.jev_contract)) + '</strong>' + prob(row.jev_contract_probability) + '<br/>'
-      + 'Spécialité : ' + esc(label(SPECIALTY_LABELS, row.jev_specialty)) + prob(row.jev_specialty_probability) + '<br/>'
-      + 'Expérience : ' + esc(label(EXPERIENCE_LABELS, row.jev_experience)) + prob(row.jev_experience_probability) + '</div>'
+      + (row.jev_contract ? 'Contrat : <strong>' + esc(label(CONTRACT_LABELS, row.jev_contract)) + '</strong>' + prob(row.jev_contract_probability) + '<br/>' : '')
+      + ligneValeur('Spécialité', esc(label(SPECIALTY_LABELS, row.jev_specialty)), prob(row.jev_specialty_probability))
+      + ligneValeur('Expérience', row.jev_experience === 'not_specified' ? '' : esc(label(EXPERIENCE_LABELS, row.jev_experience)), prob(row.jev_experience_probability))
+      + '</div>'
       + '</div>'
       + '<div>' + (rev.reasons || []).map(r => '<span class="tag">' + esc(REASON_LABELS[r] || r) + '</span>').join('') + '</div>'
       + '<div class="decisions">'

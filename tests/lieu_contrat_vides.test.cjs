@@ -116,5 +116,32 @@ function verifierFiche(nom, html, c) {
     assert.equal(b.includes('Contrat'), c.contract_type === 'cdi', 'accueil/' + nom + ' : contrat');
     if (!c.ville && c.contract_type !== 'cdi') assert.equal(b, '', 'accueil/' + nom + ' : bandeau vide');
   }
+  // 5. Panneau « IA propose » du board : jamais « non précisé ».
+  const ctx3 = vm.createContext({});
+  vm.runInContext(`${constContrat}
+    function escapeHtml(x){return String(x);}
+    const JEV_SPECIALTY_LABELS = {actuariat:'Actuariat', autre:'Autre'};
+    const JEV_EXPERIENCE_LABELS = {junior:'Junior'};
+    ${['contratAffiche', 'jevProposalHtml'].map((n) => extraire(board, n)).join('\n')}`, ctx3);
+  const panneau = (j) => { ctx3.j = { jev_curation_status: 'done', jev_publishable: {}, ...j };
+    return vm.runInContext('jevProposalHtml(j)', ctx3); };
+  const vide = [
+    panneau({ contract_type: 'cdi', jev_contract: 'autre' }),   // moitié « autre »
+    panneau({ contract_type: '', jev_contract: 'autre' }),
+    panneau({ contract_type: 'autre', jev_contract: 'cdd' }),
+    panneau({ contract_type: '', jev_contract: 'cdd', jev_curation_ats_conflict: true }),
+  ];
+  vide.forEach((h, i) => assert.ok(!/précisé/i.test(h), 'panneau IA ' + i + ' : « non précisé »'));
+  assert.equal(vide[0], '', 'contrat proposé « autre » : aucune ligne');
+  assert.equal(vide[1], '');
+  assert.ok(!vide[2].includes('offre annoncée') && vide[2].includes('IA propose'), 'publié « autre » : partie renseignée seule');
+  assert.ok(vide[3].includes('CDD'));
+  const reel = panneau({ contract_type: 'cdi', jev_contract: 'cdd', jev_contract_probability: 0.8 });
+  assert.ok(reel.includes('offre annoncée <strong>CDI</strong>') && reel.includes('IA propose <strong>CDD (80 %)'), 'vrais contrats différents : inchangé');
+  assert.ok(!/précisé/i.test(panneau({ jev_experience: 'not_specified' })), 'expérience not_specified');
+
+  // 6. Outil de relecture : aucun texte « non précisé » dans la page.
+  assert.ok(!/non pr(é|e)cis/i.test(lire('claim-review.html')), 'claim-review.html');
+  assert.ok(!/non pr(é|e)cis/i.test(lire('job-board.html') + lire('index.html')), 'board / accueil');
   console.log('lieu_contrat_vides : OK');
 })().catch((e) => { console.error(e); process.exit(1); });

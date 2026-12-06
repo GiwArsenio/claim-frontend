@@ -31,7 +31,7 @@ assert.ok(!html.includes('const domainTags = extractDomainTags(j)'));
 assert.ok(!html.includes('specialty_tags'), 'les tags errones ne doivent plus etre affiches');
 const skillsBlock = html.match(/function skillsHtml\(j\)[\s\S]*?\n\}/)[0];
 assert.ok(skillsBlock.includes("Repérés dans le texte de l'offre"), 'le bloc doit rester prudent');
-assert.ok(html.includes('Non précisé'));
+assert.ok(!/non pr(é|e)cis/i.test(html), 'aucun « Non précisé » dans le board');
 // Le filtre est desormais une liste a cases : on lit le bloc .msel et ses
 // valeurs de case, pas un <select> qui n'existe plus.
 // Le filtre est un groupe de pastilles : on lit le bloc et ses valeurs.

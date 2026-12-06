@@ -1732,8 +1732,8 @@ const JEV_SPECIALTY_LABELS = {
   autre: 'Autre'
 };
 const JEV_EXPERIENCE_LABELS = {
-  junior: 'Junior', confirmed: 'Confirmé', senior: 'Senior', lead: 'Lead',
-  not_specified: 'Non précisé'
+  junior: 'Junior', confirmed: 'Confirmé', senior: 'Senior', lead: 'Lead'
+  // not_specified : à lire comme une absence, rien n'est affiché.
 };
 const COMPANY_QUERY_ALIASES = {
   generali: 'generali',
@@ -2914,15 +2914,21 @@ function jevProposalHtml(j) {
 
   // Contrat : l'offre garde son propre contrat, on signale seulement l'écart.
   const contratPublie = contratAffiche(j.contract_type);
-  const contratPropose = j.jev_contract ? (j.jev_contract === 'autre' ? 'Non précisé' : (CONTRACT_LABELS[j.jev_contract] || j.jev_contract)) : '';
+  const contratPropose = contratAffiche(j.jev_contract);
   const divergence = Boolean(j.jev_curation_ats_conflict) ||
     Boolean(j.jev_contract && j.contract_type && j.jev_contract !== j.contract_type);
-  if (divergence) {
+  // Une moitié vide (ou « autre ») : pas de comparaison.
+  if (divergence && contratPropose) {
     const proba = j.jev_contract_probability;
-    lignes.push('Contrat : offre annoncée <strong>' + escapeHtml(contratPublie || 'non précisé') +
-      '</strong>, IA propose <strong>' + escapeHtml(contratPropose) +
-      (typeof proba === 'number' ? ' (' + Math.round(proba * 100) + ' %)' : '') +
-      '</strong> — divergence à vérifier');
+    const probaTxt = typeof proba === 'number' ? ' (' + Math.round(proba * 100) + ' %)' : '';
+    if (contratPublie) {
+      lignes.push('Contrat : offre annoncée <strong>' + escapeHtml(contratPublie) +
+        '</strong>, IA propose <strong>' + escapeHtml(contratPropose) + probaTxt +
+        '</strong> — divergence à vérifier');
+    } else {
+      lignes.push('Contrat : IA propose <strong>' + escapeHtml(contratPropose) + probaTxt +
+        '</strong> — à vérifier');
+    }
   }
 
   if (!lignes.length) return '';
@@ -2939,7 +2945,7 @@ function experienceLabel(j) {
   // experience_level est vide (not_specified) sur la quasi-totalite du stock:
   // il ne constitue pas un repli utilisable.
   const publie = (j.jev_publishable || {}).experience;
-  if (j.jev_curation_status === 'done' && publie && j.jev_experience) {
+  if (j.jev_curation_status === 'done' && publie && j.jev_experience && j.jev_experience !== 'not_specified') {
     return JEV_EXPERIENCE_LABELS[j.jev_experience] || j.jev_experience;
   }
   if (j.experience_level && j.experience_level !== 'not_specified') return j.experience_level;
