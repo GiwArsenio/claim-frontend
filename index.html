@@ -920,6 +920,7 @@ html[data-theme="nuit"] body {
 <script>(function(){try{var t=localStorage.getItem('claim-theme-v2');if(t==='nuit'){document.documentElement.setAttribute('data-theme','nuit');}}catch(e){}})();</script>
 <script src="/assets/theme.js" defer></script>
 <link rel="stylesheet" href="/assets/accueil-releve.css">
+<link rel="stylesheet" href="/assets/nouvelles-offres.css">
 <link rel="stylesheet" href="/assets/filtres-entrees.css">
 <link rel="stylesheet" href="/assets/accueil-pourquoi.css">
 </head>
@@ -1043,6 +1044,22 @@ html[data-theme="nuit"] body {
     </div>
     <div class="grille" id="liste" aria-busy="true" tabindex="-1">
       <div class="vide">Chargement des offres…</div>
+    </div>
+  </div>
+</section>
+
+<!-- Nouvelles offres sur les 7 derniers jours. Caché tant que /stats/published ne donne pas
+     `new_jobs_7d` (ou en cas d'erreur) : voir assets/nouvelles-offres.js. -->
+<section class="surface" id="nouvelles-offres" aria-labelledby="titre-nouvelles" hidden>
+  <div class="env">
+    <div class="panneau">
+      <div class="tete">
+        <div>
+          <h2 id="titre-nouvelles">Nouvelles offres sur les 7 derniers jours</h2>
+          <p>Les offres publiées ou repérées chaque jour, sur le site.</p>
+        </div>
+      </div>
+      <div id="nv-contenu"></div>
     </div>
   </div>
 </section>
@@ -1234,6 +1251,7 @@ html[data-theme="nuit"] body {
 <script src="/assets/casse-titre.js"></script>
 <!-- Le lieu sans code pays brut : « Paris », « Casablanca (Maroc) ». -->
 <script src="/assets/lieu.js"></script>
+<script src="/assets/nouvelles-offres.js"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1439,6 +1457,11 @@ async function chargerChiffres() {
     return null;
   }
   if (etat) etat.textContent = texteRepos;
+
+  // Le bloc « Nouvelles offres sur les 7 derniers jours » lit la même réponse. Sans
+  // `new_jobs_7d`, il reste caché.
+  try { if (window.NouvellesOffres) window.NouvellesOffres.afficher(stats, document); }
+  catch (e) { console.error('[accueil] nouvelles offres :', e.message); }
 
   // Un nombre se dit en français (« 1 234 ») ; une valeur absente reste « — ».
   const nombre = (n) => (Number.isFinite(n) ? n.toLocaleString('fr-FR') : null);

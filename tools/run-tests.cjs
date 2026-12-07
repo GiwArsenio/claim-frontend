@@ -86,6 +86,8 @@ const FAMILLES = {
     'tests/images_dimensions.test.cjs',
     'tests/lieu_format.test.cjs',
     'tests/lieu_contrat_vides.test.cjs',
+    // Bloc « Nouvelles offres sur les 7 derniers jours » : le calcul, sans navigateur.
+    'tests/nouvelles_offres_calcul.test.cjs',
     'tests/audit_design_outil.test.cjs',
   ],
   // Demandent un navigateur. Lents, mais locaux : ils ouvrent le serveur
@@ -121,6 +123,7 @@ const FAMILLES = {
     'tests/board_etat_erreur.test.cjs',
     'tests/pourquoi_structure.test.cjs',
     'tests/accueil_releve.test.cjs',
+    'tests/nouvelles_offres_navigateur.test.cjs',
     'tests/villes.test.cjs',
     // Simule iOS par l'agent utilisateur, mais tourne sous Chromium comme
     // les autres : l'import de WebKit qui trainait ici n'etait jamais lu.
