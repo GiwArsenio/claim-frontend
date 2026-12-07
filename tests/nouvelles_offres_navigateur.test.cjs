@@ -201,3 +201,90 @@ test('previous_total = 0 : pas de pastille ; total 0 : pas d\'encadré « meille
     await aide.reinitialiserControle(); await aide.arreterNavigateur(); await aide.arreterServeur();
   }
 });
+
+/* ── Géométrie : bande « week-end » dans le cadre, étiquettes de valeur à distance du point ── */
+const TEL = (w) => ({ viewport: { width: w, height: 800 }, isMobile: true, hasTouch: true });
+const geometrie = () => {
+  const svg = document.querySelector('.nv-svg').getBoundingClientRect();
+  const bande = document.querySelector('.nv-we').getBoundingClientRect();
+  const axe = document.querySelector('.nv-axe').getBoundingClientRect();
+  const pts = [...document.querySelectorAll('.nv-pt')].map((p) => p.getBoundingClientRect());
+  const vals = [...document.querySelectorAll('.nv-val')].map((v) => v.getBoundingClientRect());
+  const bbox = [...document.querySelectorAll('.nv-val')].map((v) => v.getBBox());
+  const echelle = svg.width / document.querySelector('.nv-svg').viewBox.baseVal.width;
+  return {
+    gauche: bande.left - svg.left, droite: svg.right - bande.right, echelle,
+    /* écart vertical entre le bas du chiffre (ligne d'écriture, sans l'espace des jambages) et le haut du point */
+    ecarts: vals.map((v, i) => (pts[i].top - (v.bottom - 0.2 * parseFloat(getComputedStyle(document.querySelectorAll('.nv-val')[i]).fontSize)))),
+  };
+};
+
+test('géométrie : la bande « week-end » reste dans le cadre (360, 390, 400, 1440 ; jour et nuit ; dernier jour variable)', async () => {
+  await aide.demarrerServeur();
+  await aide.demarrerNavigateur();
+  try {
+    /* dimanche en dernier : marges égales ; lundi 7 déc. en dernier : bande sam/dim seulement ; sam. en dernier */
+    const series = {
+      'finit dimanche': { dates: DATES, comptes: [14, 20, 13, 19, 22, 3, 0] },
+      'finit lundi': { dates: ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06', '2026-12-07'], comptes: [4, 5, 6, 7, 2, 1, 5] },
+      'finit samedi': { dates: ['2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05'], comptes: [4, 5, 6, 7, 2, 1, 5] },
+    };
+    for (const [nom, s] of Object.entries(series)) {
+      await aide.controler({ reset: true, nouvelles7j: { ...CHAMP, days: s.dates.map((date, i) => ({ date, count: s.comptes[i] })) } });
+      for (const theme of ['jour', 'nuit']) {
+        for (const [w, format] of [[360, TEL(360)], [390, TEL(390)], [400, TEL(400)], [1440, aide.FORMATS.bureau]]) {
+          const { ctx, page } = await ouvrir(format, { theme });
+          try {
+            const g = await page.evaluate(geometrie);
+            const ou = `${nom} ${theme} ${w}`;
+            assert.ok(g.gauche >= 1 * g.echelle - 0.01, ou + ' : bande trop près du bord gauche ' + g.gauche);
+            assert.ok(g.droite >= 1 * g.echelle - 0.01, ou + ' : bande coupée / trop près du bord droit ' + g.droite);
+            if (nom === 'finit dimanche') assert.ok(Math.abs(g.droite - 2 * g.echelle) < 0.6, ou + ` : marge droite ${g.droite}`);
+            /* dimanche en premier et samedi en dernier : la bande touche les deux bords, marges égales */
+            if (nom === 'finit samedi') assert.ok(Math.abs(g.gauche - g.droite) < 0.6, ou + ` : marges inégales ${g.gauche} / ${g.droite}`);
+            if (nom === 'finit lundi') {
+              const l = await page.evaluate(() => { const b = document.querySelector('.nv-we').getBoundingClientRect();
+                const p = [...document.querySelectorAll('.nv-pt')].map((q) => q.getBoundingClientRect());
+                return { b: [b.left, b.right], p: p.map((q) => (q.left + q.right) / 2) }; });
+              const pas = l.p[1] - l.p[0];
+              const iSam = nom === 'finit lundi' ? 4 : 5, iFin = nom === 'finit lundi' ? 5 : 6;
+              assert.ok(l.b[0] > l.p[iSam - 1] + pas * 0.4 - 0.5 && l.b[0] < l.p[iSam] - pas * 0.4 + 0.5, ou + ' : début de bande');
+              assert.ok(l.b[1] > l.p[iFin] + pas * 0.4 - 0.5 && l.b[1] < l.p[iFin] + pas * 0.6 + 0.5 , ou + ' : fin de bande');
+            }
+          } finally { await ctx.close(); }
+        }
+      }
+    }
+  } finally {
+    await aide.reinitialiserControle(); await aide.arreterNavigateur(); await aide.arreterServeur();
+  }
+});
+
+test('géométrie : chaque chiffre reste à distance de son point et de la ligne de base (dont la valeur 0)', async () => {
+  await aide.demarrerServeur();
+  await aide.demarrerNavigateur();
+  try {
+    const cas = { 'finit dimanche à 0': [14, 20, 13, 19, 22, 3, 0], '0 au milieu': [5, 0, 7, 0, 9, 2, 6], 'dimanche max': [3, 8, 9, 7, 6, 0, 12], 'samedi et dimanche à 0': [3, 8, 9, 7, 6, 0, 0], 'tout à 0 sauf un': [0, 0, 1, 0, 0, 0, 0] };
+    for (const [nom, comptes] of Object.entries(cas)) {
+      await aide.controler({ reset: true, nouvelles7j: { ...CHAMP, days: DATES.map((date, i) => ({ date, count: comptes[i] })) } });
+      for (const theme of ['jour', 'nuit']) {
+        for (const [w, format] of [[360, TEL(360)], [390, TEL(390)], [400, TEL(400)], [1440, aide.FORMATS.bureau]]) {
+          const { ctx, page } = await ouvrir(format, { theme });
+          try {
+            const g = await page.evaluate(geometrie);
+            g.ecarts.forEach((e, i) => assert.ok(e >= 6 * g.echelle - 0.01,
+              `${nom} ${theme} ${w} : le chiffre ${comptes[i]} (jour ${i}) est à ${e.toFixed(1)} px de son point (minimum ${(6 * g.echelle).toFixed(1)})`));
+            const r = await page.evaluate(() => {
+              const et = document.querySelector('.nv-we-t').getBoundingClientRect();
+              return [...document.querySelectorAll('.nv-val')].map((v) => v.getBoundingClientRect())
+                .filter((b) => !(b.right <= et.left || b.left >= et.right || b.bottom <= et.top || b.top >= et.bottom)).length;
+            });
+            assert.equal(r, 0, `${nom} ${theme} ${w} : « week-end » chevauche un chiffre`);
+          } finally { await ctx.close(); }
+        }
+      }
+    }
+  } finally {
+    await aide.reinitialiserControle(); await aide.arreterNavigateur(); await aide.arreterServeur();
+  }
+});
