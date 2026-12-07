@@ -120,8 +120,10 @@
     const we = [];
     m.jours.forEach((j, i) => { if (j.weekend) we.push(i); });
     if (we.length) {
-      const x0 = Math.max(pts[we[0]][0] - st / 2, 0);
-      const x1 = Math.min(pts[we[we.length - 1]][0] + st / 2, W);
+      /* La bande reste à l'intérieur du cadre, avec la même marge (2) à gauche et à droite. */
+      const marge = 2;
+      const x0 = Math.max(pts[we[0]][0] - st / 2, marge);
+      const x1 = Math.min(pts[we[we.length - 1]][0] + st / 2, W - marge);
       /* La bande part du haut du dessin et l'étiquette s'y colle : le chiffre du point le plus haut
          (au plus à top - 13 - corps) ne peut jamais la toucher, même si sam ou dim est le maximum. */
       const yt = 0;
@@ -135,8 +137,12 @@
     s += '<path class="nv-courbe" d="' + ligne + '" stroke-width="' + (mobile ? 3.4 : 3) + '"/>';
     v.forEach((x, i) => {
       const t = i === auj, b = i === m.iMeilleur && !t;
-      s += '<circle class="nv-pt" cx="' + pos(pts[i][0]) + '" cy="' + pos(pts[i][1]) + '" r="' + (t ? (mobile ? 8 : 7) : (mobile ? 5 : 4)) + '"/>';
-      s += '<text class="nv-val' + (t || b ? ' nv-auj' : '') + '" x="' + pos(pts[i][0]) + '" y="' + pos(pts[i][1] - (mobile ? 14 : 13))
+      const rayon = t ? (mobile ? 8 : 7) : (mobile ? 5 : 4);
+      s += '<circle class="nv-pt" cx="' + pos(pts[i][0]) + '" cy="' + pos(pts[i][1]) + '" r="' + rayon + '"/>';
+      /* Près de la ligne de base, le chiffre monte un peu plus : il ne touche ni le point ni la base. */
+      const proche = Math.max(0, 1 - (base - pts[i][1]) / 40);
+      const ecart = (mobile ? 14 : 13) + (t ? 3 : 0) + 6 * proche;
+      s += '<text class="nv-val' + (t || b ? ' nv-auj' : '') + '" x="' + pos(pts[i][0]) + '" y="' + pos(pts[i][1] - ecart)
         + '" text-anchor="middle" style="font-size:' + fs + 'px">' + fr(x) + '</text>';
       s += '<text x="' + pos(pts[i][0]) + '" y="' + (base + 22) + '" text-anchor="middle" style="font-size:13px">' + m.jours[i].nom + '</text>'
         + '<text class="nv-date" x="' + pos(pts[i][0]) + '" y="' + (base + 38) + '" text-anchor="middle" style="font-size:'
