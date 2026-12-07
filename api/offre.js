@@ -34,7 +34,7 @@ const formaterLieu = require('../assets/lieu.js');
 
 const LABELS_CONTRAT = {
   cdi: 'CDI', cdd: 'CDD', alternance: 'Alternance', stage: 'Stage',
-  freelance: 'Freelance', interim: 'Intérim', vie: 'V.I.E', autre: 'Non précisé',
+  freelance: 'Freelance', interim: 'Intérim', vie: 'V.I.E',
 };
 
 // Vocabulaire attendu par les moteurs de recherche.
@@ -153,8 +153,11 @@ async function construire(job, urlCanonique) {
     ? `${titreAffiche} — ${nomSociete} (${ville}) | Claim!`
     : `${titreAffiche} — ${nomSociete} | Claim!`;
 
-  const pastilles = [`<span class="pastille pastille-ville">${echapper(formaterLieu(ville) || 'Lieu non précisé')}</span>`];
-  if (contrat) pastilles.push(`<span class="pastille">${echapper(LABELS_CONTRAT[contrat] || contrat)}</span>`);
+  // Lieu ou contrat vide (ou contrat « autre » = inconnu) : aucune pastille.
+  const pastilles = [];
+  const lieuAffiche = formaterLieu(ville);
+  if (lieuAffiche) pastilles.push(`<span class="pastille pastille-ville">${echapper(lieuAffiche)}</span>`);
+  if (contrat && contrat !== 'autre') pastilles.push(`<span class="pastille">${echapper(LABELS_CONTRAT[contrat] || contrat)}</span>`);
   if (job.jev_publishable && job.jev_publishable.experience && job.jev_experience) {
     pastilles.push(`<span class="pastille">${echapper(LABELS_EXPERIENCE[job.jev_experience] || job.jev_experience)}</span>`);
   }
@@ -369,6 +372,7 @@ ${societe.logo_url
  .slogo.fond-logo img { padding: 2px; }
  html[data-theme="nuit"] .slogo.fond-logo.logo-inversable img { filter: invert(1) hue-rotate(180deg); }
  .pastilles { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:1.6rem; }
+ .pastilles:empty { display:none; }
 /* Pastilles : chaque badge tient sur sa ligne, sans jamais déborder. */
  .competences { margin:1.8rem 0 1.4rem; }
  .competences h2 { font-size:1rem; margin:0 0 .6rem; }

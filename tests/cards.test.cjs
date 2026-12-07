@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const html = fs.readFileSync(require('node:path').join(__dirname, '../job-board.html'), 'utf8');
-const funcs = ['specialtyLabel', 'experienceLabel', 'cardExperienceHtml', 'cardFactHtml', 'cardSalaryHtml', 'cardMetadataHtml', 'salaryLabel', 'cardLocationHtml', 'cardTagsHtml', 'descriptionBlocks', 'descriptionHtml', 'decodeBasicEntities', 'descriptionSectionsHtml', 'prefMarche', 'urlOffre', 'skillLabels', 'cardSpecialtyHtml', 'skillsHtml'].map(name => {
+const funcs = ['specialtyLabel', 'experienceLabel', 'cardExperienceHtml', 'cardFactHtml', 'cardSalaryHtml', 'cardMetadataHtml', 'contratAffiche', 'salaryLabel', 'cardLocationHtml', 'cardTagsHtml', 'descriptionBlocks', 'descriptionHtml', 'decodeBasicEntities', 'descriptionSectionsHtml', 'prefMarche', 'urlOffre', 'skillLabels', 'cardSpecialtyHtml', 'skillsHtml'].map(name => {
  const start = html.indexOf('function ' + name + '(');
  const end = html.indexOf('\n}', start) + 2;
  assert.ok(start >= 0 && end > start);
@@ -31,7 +31,7 @@ assert.ok(!html.includes('const domainTags = extractDomainTags(j)'));
 assert.ok(!html.includes('specialty_tags'), 'les tags errones ne doivent plus etre affiches');
 const skillsBlock = html.match(/function skillsHtml\(j\)[\s\S]*?\n\}/)[0];
 assert.ok(skillsBlock.includes("Repérés dans le texte de l'offre"), 'le bloc doit rester prudent');
-assert.ok(html.includes('Non précisé'));
+assert.ok(!/non pr(é|e)cis/i.test(html), 'aucun « Non précisé » dans le board');
 // Le filtre est desormais une liste a cases : on lit le bloc .msel et ses
 // valeurs de case, pas un <select> qui n'existe plus.
 // Le filtre est un groupe de pastilles : on lit le bloc et ses valeurs.

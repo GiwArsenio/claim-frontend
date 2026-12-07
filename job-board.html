@@ -505,6 +505,7 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 
 /* Pastilles : reprises trait pour trait de la page d'offre. */
 .pastilles { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.6rem; }
+.pastilles:empty { display: none; } /* lieu et contrat vides : pas de marge orpheline */
 
 /* Les deux gestes de la fiche : postuler à l'annonce d'origine, et la
    partager. Le modèle n'en porte aucun ; ici ils sont nécessaires, et ils
@@ -1709,10 +1710,13 @@ const PAGE_SIZE   = 20;   // offres affichées par page (Load More)
 // ── Helpers ────────────────────────────────────────────────────────────────
 const CONTRACT_LABELS = {
   cdi: 'CDI', cdd: 'CDD', alternance: 'Alternance',
-  stage: 'Stage', freelance: 'Freelance', interim: 'Intérim', vie: 'V.I.E',
-  // Valeur de l'énumération pour un contrat inconnu : à lire comme une absence.
-  autre: 'Non précisé'
+  stage: 'Stage', freelance: 'Freelance', interim: 'Intérim', vie: 'V.I.E'
 };
+// « autre » = contrat inconnu : à lire comme une absence, rien n'est affiché.
+function contratAffiche(code) {
+  if (!code || code === 'autre') return '';
+  return CONTRACT_LABELS[code] || code;
+}
 const SPECIALTY_LABELS = {
   actuariat: 'Actuariat', actuariat_vie: 'Actuariat Vie', actuariat_sante: 'Actuariat Santé',
   actuariat_iard: 'Actuariat IARD', actuariat_retraite: 'Actuariat Retraite',
@@ -1728,8 +1732,8 @@ const JEV_SPECIALTY_LABELS = {
   autre: 'Autre'
 };
 const JEV_EXPERIENCE_LABELS = {
-  junior: 'Junior', confirmed: 'Confirmé', senior: 'Senior', lead: 'Lead',
-  not_specified: 'Non précisé'
+  junior: 'Junior', confirmed: 'Confirmé', senior: 'Senior', lead: 'Lead'
+  // not_specified : à lire comme une absence, rien n'est affiché.
 };
 const COMPANY_QUERY_ALIASES = {
   generali: 'generali',
@@ -2909,16 +2913,22 @@ function jevProposalHtml(j) {
   });
 
   // Contrat : l'offre garde son propre contrat, on signale seulement l'écart.
-  const contratPublie = j.contract_type ? (CONTRACT_LABELS[j.contract_type] || j.contract_type) : '';
-  const contratPropose = j.jev_contract ? (CONTRACT_LABELS[j.jev_contract] || j.jev_contract) : '';
+  const contratPublie = contratAffiche(j.contract_type);
+  const contratPropose = contratAffiche(j.jev_contract);
   const divergence = Boolean(j.jev_curation_ats_conflict) ||
     Boolean(j.jev_contract && j.contract_type && j.jev_contract !== j.contract_type);
-  if (divergence) {
+  // Une moitié vide (ou « autre ») : pas de comparaison.
+  if (divergence && contratPropose) {
     const proba = j.jev_contract_probability;
-    lignes.push('Contrat : offre annoncée <strong>' + escapeHtml(contratPublie || 'non précisé') +
-      '</strong>, IA propose <strong>' + escapeHtml(contratPropose) +
-      (typeof proba === 'number' ? ' (' + Math.round(proba * 100) + ' %)' : '') +
-      '</strong> — divergence à vérifier');
+    const probaTxt = typeof proba === 'number' ? ' (' + Math.round(proba * 100) + ' %)' : '';
+    if (contratPublie) {
+      lignes.push('Contrat : offre annoncée <strong>' + escapeHtml(contratPublie) +
+        '</strong>, IA propose <strong>' + escapeHtml(contratPropose) + probaTxt +
+        '</strong> — divergence à vérifier');
+    } else {
+      lignes.push('Contrat : IA propose <strong>' + escapeHtml(contratPropose) + probaTxt +
+        '</strong> — à vérifier');
+    }
   }
 
   if (!lignes.length) return '';
@@ -2935,7 +2945,7 @@ function experienceLabel(j) {
   // experience_level est vide (not_specified) sur la quasi-totalite du stock:
   // il ne constitue pas un repli utilisable.
   const publie = (j.jev_publishable || {}).experience;
-  if (j.jev_curation_status === 'done' && publie && j.jev_experience) {
+  if (j.jev_curation_status === 'done' && publie && j.jev_experience && j.jev_experience !== 'not_specified') {
     return JEV_EXPERIENCE_LABELS[j.jev_experience] || j.jev_experience;
   }
   if (j.experience_level && j.experience_level !== 'not_specified') return j.experience_level;
@@ -3263,7 +3273,7 @@ function criteresAlerte(j) {
   var sp = specialtyLabel(j);
   if (sp) liste.push(sp);
   if (j.ville) liste.push(j.ville);
-  var ct = j.contract_type ? (CONTRACT_LABELS[j.contract_type] || j.contract_type) : '';
+  var ct = contratAffiche(j.contract_type);
   if (ct) liste.push(ct);
   var exp = experienceLabel(j);
   if (exp) liste.push(exp);
@@ -3276,8 +3286,10 @@ function initialesSociete(nom) {
 }
 
 function pastillesOffreHtml(j) {
-  const p = [`<span class="pastille pastille-ville">${escapeHtml(formaterLieu(j.ville) || 'Lieu non précisé')}</span>`];
-  const ct = j.contract_type ? (CONTRACT_LABELS[j.contract_type] || j.contract_type) : '';
+  const p = [];
+  const lieu = formaterLieu(j.ville);
+  if (lieu) p.push(`<span class="pastille pastille-ville">${escapeHtml(lieu)}</span>`);
+  const ct = contratAffiche(j.contract_type);
   if (ct) p.push(`<span class="pastille">${escapeHtml(ct)}</span>`);
   const exp = experienceLabel(j);
   if (exp) p.push(`<span class="pastille">${escapeHtml(exp)}</span>`);
@@ -3328,10 +3340,11 @@ function cardLocationHtml(j) {
 function cardMetadataHtml(j) {
   // Les faits : 4 par ligne au plus, 2 au moins, 2 lignes au plus
   // (assets/cartes-lignes.js). Quatre faits tiennent sur une ligne, ou 2 + 2.
-  const contract = CONTRACT_LABELS[j.contract_type] || j.contract_type || 'Non précisé';
-  const faits = [cardLocationHtml(j), cardFactHtml('Contrat', contract, 'briefcase'),
+  const contract = contratAffiche(j.contract_type);
+  const faits = [cardLocationHtml(j), contract ? cardFactHtml('Contrat', contract, 'briefcase') : '',
     cardExperienceHtml(j), cardSalaryHtml(j)]
     .filter(Boolean).map(html => ({ html, libelle: '' }));
+  if (!faits.length) return '';
   return `<div class="cm">${CARTES_LIGNES.html(CARTES_LIGNES.repartir(faits), 'cm-l')}</div>`;
 }
 
