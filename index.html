@@ -334,11 +334,14 @@ html[data-theme="nuit"] select.chip {
      d'écran), sans puce ni retrait à l'écran. */
   .employeurs-liste { list-style: none; margin: 0; padding: 0; }
   /* Le monogramme — quand l'employeur n'a pas de logo, ou en attendant qu'il
-     arrive — a UN seul style, neutre, pour toutes les entreprises : aucune
-     teinte propre à une marque. Les vrais logos ne changent pas. */
+     arrive — est neutre par défaut. Depuis le 08/12/2026, un employeur dont la
+     teinte est déclarée (assets/companies-data.js) prend sa couleur : la
+     tuile du bandeau rejoint celles des cartes. Les vrais logos ne changent pas. */
   .firme .sigle--mono,
   .firme .sigle-repli { background: var(--surface-2); color: var(--encre);
                         border: 1px solid var(--bord-carte); }
+  .firme .sigle--teinte { background: var(--teinte); color: var(--teinte-texte);
+                          border-color: var(--teinte); }
   /* Le nom de l'employeur, pour les lecteurs d'écran seulement. */
   .firme .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
                     overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -950,12 +953,12 @@ html[data-theme="nuit"] body {
 <div class="hero">
   <div class="env hero-grille">
    <div class="hero-texte">
-    <h1>Toutes les offres en <em>actuariat</em>, <em>data</em> et <em>IA</em> en assurance.</h1>
+    <h1>Toutes les offres en <em>actuariat</em>, <em>data</em> et <em>IA</em> en <span class="surligne">assurance.</span></h1>
     <p class="sub">
       <strong id="chiffre-hero">Les offres</strong> en ligne, relevées chaque matin sur
       <strong id="chiffre-sources">les sites carrières</strong> des employeurs — assureurs, mutuelles,
-      courtiers, cabinets de conseil et réassurance. Le périmètre est étroit, c'est le principe :
-      rien à trier, rien qui sorte du métier.
+      courtiers, cabinets de conseil et réassurance. Vous n'avez rien à trier : tout ce qui est
+      ici relève de votre métier.
     </p>
 
         <form class="sbar" action="/job-board.html" method="get">
@@ -999,7 +1002,7 @@ html[data-theme="nuit"] body {
       <div class="releve-jauge">
         <div class="releve-arc" role="img" aria-label="Répartition des offres par spécialité : chiffres en attente"></div>
         <div class="releve-centre">
-          <strong id="f-offres" class="attente">—</strong>
+          <strong id="f-offres" class="attente" data-surligne>—</strong>
           <span class="releve-libelle">offres en ligne</span>
           <p class="releve-etat" id="releve-etat" role="status">Mis à jour chaque matin</p>
         </div>
@@ -1056,7 +1059,7 @@ html[data-theme="nuit"] body {
       <div class="tete">
         <div>
           <h2 id="titre-nouvelles">Nouvelles offres sur les 7 derniers jours</h2>
-          <p>Ce qui est arrivé sur Claim! ces 7 derniers jours.</p>
+          <p>Voici ce qui est arrivé pour vous cette semaine.</p>
         </div>
       </div>
       <div id="nv-contenu"></div>
@@ -1160,36 +1163,53 @@ html[data-theme="nuit"] body {
     <div class="tete">
       <div>
         <h2>Pourquoi Claim!</h2>
-        <p>Trois partis pris, et ils tiennent toute la page.</p>
+        <p>Trois partis pris, en trois chiffres.</p>
       </div>
     </div>
-    <div class="pourquoi-points">
-      <div class="pourquoi-point">
-        <div class="pourquoi-titre">
-          <svg class="pourquoi-ico" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5z"></path> <path d="M3 13l9 5 9-5"></path></svg>
-          <h3>Là où les autres ne vont pas</h3>
-        </div>
-        <p>Les sources sont relevées une par une, y compris les sites carrières que les agrégateurs
-           laissent de côté. Une offre publiée chez un assureur régional y est, comme celle d'un grand groupe.</p>
+    <!-- Le « 75 » vient de l'API (`sources_tracked`, même réponse que le Relevé du jour) :
+         il n'est jamais écrit en dur. Sans réponse, le tiret d'attente reste. -->
+    <div class="pourquoi-chiffres">
+      <div class="pourquoi-chiffre">
+        <p class="pourquoi-n"><span id="pq-sources" class="attente" data-surligne>—</span></p>
+        <h3>sources relevées une par une</h3>
+        <p>Y compris les sites carrières que les agrégateurs laissent de côté. L'offre d'un assureur
+           régional y figure comme celle d'un grand groupe.</p>
       </div>
-      <div class="pourquoi-point">
-        <div class="pourquoi-titre">
-          <svg class="pourquoi-ico" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"></circle> <path d="M12 8v4.5l3 1.8"></path></svg>
-          <h3>Relevé chaque matin</h3>
-        </div>
-        <p>La collecte tourne tous les jours avant l'ouverture. Une offre retirée le lendemain quitte le
-           board le lendemain — pas dans trois semaines.</p>
+      <div class="pourquoi-chiffre">
+        <p class="pourquoi-n"><span class="surligne">7 j/7</span></p>
+        <h3>un relevé chaque matin</h3>
+        <p>La collecte tourne avant l'ouverture. Une offre retirée par l'employeur quitte Claim! le
+           lendemain, pas dans trois semaines.</p>
       </div>
-      <div class="pourquoi-point">
-        <div class="pourquoi-titre">
-          <svg class="pourquoi-ico" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l7.5 3v6c0 4.3-3 7.6-7.5 9-4.5-1.4-7.5-4.7-7.5-9V6L12 3z"></path> <path d="M9 12l2 2 4-4"></path></svg>
-          <h3>Le métier, et lui seul</h3>
-        </div>
-        <p>Actuariat, data, IA, souscription : rien d'autre. Pas d'« informatique » noyée dans
-           1 200 annonces — le tri est fait à la collecte, pas à la main par le candidat.</p>
+      <div class="pourquoi-chiffre">
+        <p class="pourquoi-n"><span class="surligne">4</span></p>
+        <h3>spécialités, et rien d'autre</h3>
+        <p>Actuariat, data, IA, souscription. Le tri est fait à la collecte : vous n'avez pas à le
+           refaire à la main.</p>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="surface" aria-labelledby="titre-qui">
+  <div class="env">
+    <div class="panneau">
+    <div class="tete">
+      <div>
+        <h2 id="titre-qui">Qui est derrière Claim! ?</h2>
+        <p>Un actuaire, passé par la même recherche que vous.</p>
+      </div>
+    </div>
+    <div class="qui">
+      <div class="qui-avatar" aria-hidden="true"><span class="logo-c">C!</span></div>
+      <div class="qui-texte">
+        <p>Je suis actuaire. Chercher un poste dans notre métier, c'était ouvrir trente onglets&nbsp;: un site
+           carrières par assureur, des sites généralistes où l'actuariat se perd entre deux annonces de
+           développeur, et des offres encore affichées des semaines après avoir été pourvues.</p>
+        <p>J'ai fini par construire le relevé que j'aurais voulu trouver&nbsp;: tout le métier, rien que le
+           métier, remis à jour chaque matin. Et quand vous écrivez, c'est moi qui vous lis et qui vous réponds.</p>
+        <p class="qui-signe">Bonne recherche à vous. Un confrère.</p>
       </div>
     </div>
     </div>
@@ -1215,8 +1235,8 @@ html[data-theme="nuit"] body {
     <div class="panneau contact-panneau">
       <div>
         <h2>Une offre manque ? Une source à ajouter ?</h2>
-        <p>Claim! est un relevé, pas un mur d'annonces. Dites-nous quel employeur ou quel site
-           carrières nous ne suivons pas encore — il sera dans le relevé du lendemain.</p>
+        <p>Dites-nous quel employeur ou quel site carrières nous ne suivons pas encore : nous
+           l'ajoutons, et vous le retrouvez dans le relevé du lendemain.</p>
       </div>
       <!-- À CONFIRMER : cette adresse doit exister, sinon les messages se perdent. -->
       <a class="bteal" href="mailto:contact@claimyourjob.fr">Écrivez-nous</a>
@@ -1299,6 +1319,7 @@ const SPECIALITES_CARTE = { actuariat: 'Actuariat', ia_data: 'IA / Data',
 const EXPERIENCES_CARTE = { junior: 'Junior', confirmed: 'Confirmé', senior: 'Senior', lead: 'Lead' };
 const FAMILLES_COMPETENCES = { outils: 'Outils', reglementation: 'Réglementation' };
 
+
 function labelSpecialite(j) {
   if (j.jev_curation_status !== 'done' || !(j.jev_publishable || {}).specialty) return '';
   const code = j.jev_specialty;
@@ -1356,9 +1377,17 @@ function etiquettesCarte(specialite, j) {
   const s = j.skills || {};
   const elements = [];
   if (specialite) elements.push({ html: badgeSpecialite(specialite), libelle: specialite });
-  Object.keys(FAMILLES_COMPETENCES).flatMap((f) => s[f] || []).forEach((l) => {
-    elements.push({ html: '<span class="etq etq--comp" title="' + echapper(l) + '">' + echapper(l) + '</span>', libelle: l });
-  });
+  // Ordre : spécialité, puis les étiquettes corail (hors outils), puis les outils.
+  // Les familles hors outils sont en corail (décision du 08/12/2026) ; même
+  // règle que sur le board (`cardTagsHtml` dans job-board.html).
+  const FAMILLES_NON_OUTILS = ['methodes', 'reglementation'];
+  const familles = Object.keys(FAMILLES_COMPETENCES);
+  const ordre = familles.filter((f) => FAMILLES_NON_OUTILS.includes(f))
+    .concat(familles.filter((f) => !FAMILLES_NON_OUTILS.includes(f)));
+  ordre.forEach((f) => (s[f] || []).forEach((l) => {
+    const corail = FAMILLES_NON_OUTILS.includes(f) ? ' etq--corail' : '';
+    elements.push({ html: '<span class="etq etq--comp' + corail + '" title="' + echapper(l) + '">' + echapper(l) + '</span>', libelle: l });
+  }));
   return CARTES_LIGNES.etiquettesHtml(elements);
 }
 
@@ -1443,7 +1472,7 @@ async function chargerChiffres() {
     // Panne : le tiret d'attente reste, écrit explicitement. Ni vide, ni 0 —
     // un zéro laisserait croire que le site est vide. Les cases gardent leur
     // taille, la mise en page ne bouge pas quand les chiffres reviennent.
-    ['f-offres', 'f-sources', 'f-employeurs', 'f-releve'].forEach((id) => {
+    ['f-offres', 'f-sources', 'f-employeurs', 'f-releve', 'pq-sources'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.textContent = '—';
     });
@@ -1470,11 +1499,17 @@ async function chargerChiffres() {
     el.textContent = texte;
     // La valeur est posée : le tiret d'attente n'a plus lieu d'être.
     el.classList.remove('attente');
+    // Un chiffre marqué `data-surligne` reçoit son trait corail une fois posé
+    // (jamais sur le tiret d'attente).
+    if (el.hasAttribute('data-surligne')) el.classList.add('surligne');
   };
 
   poser(document.getElementById('f-offres'), nombre(stats.jobs_online));
   poser(document.getElementById('f-employeurs'), nombre(stats.companies_hiring));
-  if (stats.sources_tracked) poser(document.getElementById('f-sources'), nombre(stats.sources_tracked));
+  if (stats.sources_tracked) {
+    poser(document.getElementById('f-sources'), nombre(stats.sources_tracked));
+    poser(document.getElementById('pq-sources'), nombre(stats.sources_tracked));
+  }
 
   // Le relevé se dit en français, dans l'heure de Paris : « 03 h 04 ».
   if (stats.last_collection_at) {
@@ -1704,8 +1739,12 @@ function tuileEmployeur(p) {
     // Sans logo, la tuile affiche ses initiales : c'est le repli de toutes les
     // surfaces. Avec un logo, les initiales ne servent que d'attente et
     // disparaissent dès que l'image est là — et réapparaissent si elle casse.
-    // Un seul style de monogramme, neutre, pour toutes les entreprises : la
-    // couleur d'une marque ne vit que dans son vrai logo.
+    // Le monogramme est neutre, sauf pour un employeur dont la teinte est
+    // déclarée dans l'annuaire : il prend alors sa couleur (08/12/2026).
+    const teinte = (!logo && annuaire.teinteEntreprise) ? annuaire.teinteEntreprise(p.slug) : null;
+    const styleTeinte = teinte
+      ? ' style="--teinte:' + echapper(teinte) + ';--teinte-texte:' + echapper(annuaire.couleurTexteSurTeinte(teinte)) + '"'
+      : '';
     const dedans = logo
       ? '<span class="sigle-repli">' + inits + '</span>'
         + '<img src="' + echapper(logo) + '" alt="" aria-hidden="true" '
@@ -1715,7 +1754,8 @@ function tuileEmployeur(p) {
     // bande ne montre que les logos, et les initiales sont décoratives. La
     // tuile n'est pas un lien : elle ne renvoie plus vers une page en chantier.
     return '<li class="firme" title="' + nom + '">'
-      + '<span class="sigle' + (logo ? '' : ' sigle--mono') + '" aria-hidden="true">' + dedans + '</span>'
+      + '<span class="sigle' + (logo ? '' : ' sigle--mono') + (teinte ? ' sigle--teinte' : '') + '"' + styleTeinte
+      + ' aria-hidden="true">' + dedans + '</span>'
       + '<span class="sr-only">' + nom + '</span>'
       + '</li>';
 }

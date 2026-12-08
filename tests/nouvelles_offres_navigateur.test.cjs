@@ -94,7 +94,7 @@ test('bloc affiché : place, contenu, une seule requête, pas de débordement, t
           assert.equal(e.cache, false, ou + ' : le bloc doit être visible');
           assert.ok(e.ordre[0] < e.ordre[1] && e.ordre[1] < e.ordre[2], ou + ' : entre les deux sections');
           assert.equal(e.dansReleve, false);
-          assert.equal(e.sousTitre, 'Ce qui est arrivé sur Claim! ces 7 derniers jours.', ou + ' : sous-titre exact');
+          assert.equal(e.sousTitre, 'Voici ce qui est arrivé pour vous cette semaine.', ou + ' : sous-titre exact');
           assert.deepEqual(e.tuiles, ['45 nouvelles offres', '6 offres par jour en moyenne, environ', '12 meilleur jour : dim 06/12'], ou);
           assert.equal(e.pastille, '+13 % sur la semaine d\'avant', ou);
           assert.equal(e.points, 7);

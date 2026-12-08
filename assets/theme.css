@@ -63,16 +63,18 @@
   --duree: .15s;
 
   /* ── Rayons de bordure : une échelle de trois crans ──
-     --r-s   4 px   étiquettes, repères, petites barres.
-     --r-m   8 px   boutons, champs, vignettes, listes déroulantes.
-     --r-l  12 px   cartes, panneaux, fiches, fenêtres.
+     --r-s   6 px   étiquettes, repères, petites barres.
+     --r-m  12 px   boutons, champs, vignettes, listes déroulantes.
+     --r-l  18 px   cartes, panneaux, fiches, fenêtres.
+     (Adoucis le 08/12/2026 : 4 / 8 / 12 px avant. Décision du propriétaire,
+     maquette « Claim! plus chaleureux ».)
      Hors échelle, deux formes seulement : 50 % (un cercle) et 9999 px (une
      pastille). Une valeur en dur dans une page est une erreur de revue :
      tools/codemod-jetons-design.cjs la ramène à l'échelle, et
      tests/jetons_design.test.cjs la refuse. */
-  --r-s: 4px;
-  --r-m: 8px;
-  --r-l: 12px;
+  --r-s: 6px;
+  --r-m: 12px;
+  --r-l: 18px;
 
   /* ── Surfaces ── */
   --fond: #fff;              /* le plan de la page */
@@ -132,6 +134,20 @@
   --teal-pale: #f0fafb;
   --teal-bord: #bfe2e8;
   --teal-vif: #00bcd4;
+
+  /* ── Corail : le second accent ──
+     Il ne remplace jamais le teal. Il est réservé à : l'aplat derrière le
+     logo et le lien de la page active (--corail), le surlignage d'un mot ou
+     d'un chiffre (--corail-surligne), les étiquettes de compétences qui ne
+     sont pas des outils (--corail-pale / -bord / -texte) et le dernier point
+     de la courbe des nouvelles offres (--corail-vif). Décision du propriétaire
+     du 08/12/2026 ; nuance #d9542f choisie sur maquette. */
+  --corail: #d9542f;          /* aplat décoratif, jamais porteur de texte seul */
+  --corail-surligne: #ffc9b8; /* trait de surlignage derrière un mot sombre */
+  --corail-pale: #ffe6dc;     /* fond d'étiquette */
+  --corail-bord: #f3c3b1;
+  --corail-texte: #8a2f14;    /* texte sur --corail-pale : 7,0:1 */
+  --corail-vif: #b03c17;      /* chiffre et point mis en avant sur fond clair */
   --blanc: #fff;             /* texte sur fond sombre */
   --sur-accent-texte: #fff;  /* texte sur un accent clair (vert vif) */
 
@@ -305,6 +321,14 @@ html[data-theme="nuit"] {
   --teal-pale: #132226;
   --teal-bord: #23474f;
   --teal-vif: #4fb3c2;
+  /* Corail en mode nuit : l'aplat reste vif (il se pose sur le teal foncé de
+     l'en-tête), les fonds d'étiquette et de surlignage deviennent sombres. */
+  --corail: #d9542f;
+  --corail-surligne: #6e3321;
+  --corail-pale: #3a2119;
+  --corail-bord: #6b3a2c;
+  --corail-texte: #ffb9a3;
+  --corail-vif: #ff9a7a;
   --blanc: #fff;
   --sur-accent-texte: #0f1416;
 
@@ -471,4 +495,78 @@ section.chantier[tabindex="-1"]:focus { outline: none; }
   .bascule-theme .ic { width: 20px; height: 20px; }
   #hd nav .btn-burger { width: 44px; height: 44px; }
   header#hd nav { padding-top: .5rem; padding-bottom: .5rem; }
+}
+
+/* ── CORAIL : logo, lien actif, surlignage, étiquettes ───────────────────────
+   Décision du propriétaire, 08/12/2026 (maquette « Claim! plus chaleureux »).
+   Les couleurs viennent des jetons --corail-* ci-dessus : aucune valeur en dur.
+   Le logo reste un texte (« Claim! ») : la bande est un pseudo-élément, rien
+   à changer dans les pages. `isolation` garde la bande derrière le texte mais
+   devant le fond de l'en-tête. */
+.logo, .bm-logo, .ft-logo, .logo-c {
+  position: relative;
+  display: inline-block;
+  padding: 0 .12em;
+  isolation: isolate;
+}
+.logo::before, .bm-logo::before, .ft-logo::before, .logo-c::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 48%;
+  height: .46em;
+  background: var(--corail);
+  transform: rotate(-2deg);
+  z-index: -1;
+}
+
+/* Le lien de la page active, dans l'en-tête : une bande corail à la place du
+   trait blanc. Contraste du texte blanc sur --corail (#d9542f) : environ
+   4,0:1 (calcul fait le 08/12/2026, non confirmé par un outil tiers), sous
+   le 4,5:1 attendu d'un petit texte. Choix du propriétaire sur maquette ; à
+   revoir si un contrôle d'accessibilité le refuse. */
+#hd .nav-links a.on {
+  border-bottom: 0;
+  padding-bottom: 0;
+  position: relative;
+  isolation: isolate;
+}
+#hd .nav-links a.on::before {
+  content: "";
+  position: absolute;
+  left: -.3em;
+  right: -.3em;
+  top: 46%;
+  height: .62em;
+  background: var(--corail);
+  transform: rotate(-1.5deg);
+  z-index: -1;
+}
+
+/* Un mot ou un chiffre surligné : le texte garde sa couleur, le trait passe
+   dessous. */
+.surligne {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+}
+.surligne::before {
+  content: "";
+  position: absolute;
+  left: -.06em;
+  right: -.06em;
+  top: 54%;
+  height: .4em;
+  background: var(--corail-surligne);
+  transform: rotate(-1.2deg);
+  z-index: -1;
+}
+
+/* Une étiquette de compétence qui n'est pas un outil (méthodes et IA,
+   réglementation). Doit passer devant `.etq--comp`, déclaré dans chaque page. */
+.etq.etq--corail {
+  background: var(--corail-pale);
+  border-color: var(--corail-bord);
+  color: var(--corail-texte);
 }

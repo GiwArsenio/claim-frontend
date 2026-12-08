@@ -379,7 +379,13 @@
     'cm_arkea': '#E30613', 'cm-arkea': '#E30613',
     'ca_assurances': '#007A3D', 'ca-assurances': '#007A3D',
     'pro_btp': '#F5A623', 'groupe_agrica': '#4A7C59',
-    'matmut': '#E8001D', 'la_mutuelle_generale': '#0066CC'
+    'matmut': '#E8001D', 'la_mutuelle_generale': '#0066CC',
+    /* Ajoutées le 08/12/2026 (maquette « Claim! plus chaleureux ») pour des
+       employeurs qui retombaient sur le teal de la maison. TEINTES DE MARQUE
+       DONNÉES DE MÉMOIRE, NON VÉRIFIÉES sur les chartes graphiques : à corriger
+       quand le propriétaire dépose le vrai logo de l'employeur. */
+    'maif': '#C8102E', 'bnp_cardif': '#009966', 'sg_assurances': '#D9041E',
+    'ey': '#2E2E38', 'deloitte': '#0B0B0B'
   };
 
   // Teal de la maison quand l'employeur n'a pas de teinte déclarée.
@@ -390,6 +396,13 @@
 
   function couleurEntreprise(slug) {
     return COULEURS_INDEX[cle(slug)] || TEAL;
+  }
+
+  // La teinte DÉCLARÉE d'un employeur, ou null : contrairement à
+  // couleurEntreprise, elle ne retombe pas sur le teal de la maison. Sert au
+  // bandeau des employeurs, où seul un employeur teinté prend sa couleur.
+  function teinteEntreprise(slug) {
+    return COULEURS_INDEX[cle(slug)] || null;
   }
 
   // Luminance relative d'une couleur, pour choisir entre texte clair et
@@ -885,6 +898,7 @@
     PROFILS: PROFILS,
     profilEntreprise: profilEntreprise,
     couleurEntreprise: couleurEntreprise,
+    teinteEntreprise: teinteEntreprise,
     couleurTexteSurTeinte: couleurTexteSurTeinte,
     initiales: initiales,
     monogramme: monogramme,

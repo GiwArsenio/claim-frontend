@@ -12,12 +12,12 @@
 .nv-kpi:first-child strong { color: var(--teal); }
 .nv-kpi span { display: block; font-size: .8125rem; line-height: 1.3; color: var(--gris); }
 .nv-variation { margin: .1rem 0 .3rem; }
-.nv-delta { display: inline-block; font-size: .78rem; font-weight: 600; background: var(--teal-clair);
-  color: var(--teal-texte); border-radius: 999px; padding: .1rem .6rem; }
+.nv-delta { display: inline-block; font-size: .78rem; font-weight: 600; background: var(--corail-pale);
+  color: var(--corail-texte); border-radius: 999px; padding: .1rem .6rem; }
 .nv-svg { width: 100%; height: auto; display: block; }
 .nv-svg text { font-family: inherit; font-size: 12px; fill: var(--gris-doux); }
 .nv-svg .nv-val { fill: var(--encre); font-weight: 600; }
-.nv-svg .nv-auj { fill: var(--teal); font-weight: 700; }
+.nv-svg .nv-auj { fill: var(--corail-vif); font-weight: 700; }
 .nv-we { fill: var(--gris-doux); fill-opacity: .24; }
 .nv-svg .nv-we-t { fill: var(--gris-texte); }
 .nv-haut { fill: var(--teal); fill-opacity: .34; }
@@ -26,6 +26,8 @@
 .nv-moy { stroke: var(--gris-doux); stroke-width: 1.4; stroke-dasharray: 5 6; }
 .nv-courbe { fill: none; stroke: var(--teal); stroke-linejoin: round; stroke-linecap: round; }
 .nv-pt { fill: var(--teal); stroke: var(--surface); stroke-width: 2.5; }
+/* Le dernier point (aujourd'hui) en corail : le seul rappel de la couleur dans la courbe. */
+.nv-pt.nv-pt--auj { fill: var(--corail); }
 .nv-leg { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; margin: .2rem 0 0; font-size: .78rem; color: var(--gris-doux); }
 .nv-leg i { display: inline-block; width: .8rem; height: .8rem; border-radius: 3px; margin-right: .35rem; vertical-align: -1px; }
 .nv-leg svg { vertical-align: middle; margin-right: .35rem; }
