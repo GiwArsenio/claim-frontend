@@ -2976,8 +2976,16 @@ function skillLabels(j) {
 function cardTagsHtml(sp, j) {
   const elements = [];
   if (sp) elements.push({ html: cardSpecialtyHtml(sp), libelle: sp });
-  skillLabels(j).map(x => x.label).forEach(l => {
-    elements.push({ html: `<span class="etq etq--comp" title="${escapeHtml(l)}">${escapeHtml(l)}</span>`, libelle: l });
+  // Ordre : spécialité, puis les étiquettes corail (hors outils), puis les outils.
+  // Les familles hors outils sont en corail (décision du 08/12/2026) ; même
+  // règle que sur l'accueil (`etiquettesCarte` dans index.html).
+  const FAMILLES_NON_OUTILS = ['methodes', 'reglementation'];
+  const competences = skillLabels(j);
+  const nonOutils = competences.filter(x => FAMILLES_NON_OUTILS.includes(x.famille));
+  const outils = competences.filter(x => !FAMILLES_NON_OUTILS.includes(x.famille));
+  nonOutils.concat(outils).forEach(({ famille, label: l }) => {
+    const corail = FAMILLES_NON_OUTILS.includes(famille) ? ' etq--corail' : '';
+    elements.push({ html: `<span class="etq etq--comp${corail}" title="${escapeHtml(l)}">${escapeHtml(l)}</span>`, libelle: l });
   });
   return CARTES_LIGNES.etiquettesHtml(elements);
 }

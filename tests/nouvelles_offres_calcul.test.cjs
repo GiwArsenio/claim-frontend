@@ -112,7 +112,8 @@ test('D2 — meilleur jour, point du jour, texte pour lecteur d\'écran', () => 
   assert.match(html, /<span>meilleur jour : dim 06\/12<\/span>/);
   assert.match(html, /role="img" aria-label="Courbe des nouvelles offres par jour sur 7 jours : 45 au total, environ 6 par jour, meilleur jour dim 06\/12\./);
   assert.match(html, /class="nv-alt sr-only">lun 30\/11 : 3 offres, mar 01\/12 : 8 offres, mer 02\/12 : 9 offres, jeu 03\/12 : 7 offres, ven 04\/12 : 6 offres, sam 05\/12 : 0 offre, dim 06\/12 : 12 offres\./);
-  assert.equal((html.match(/class="nv-pt"/g) || []).length, 7);
+  assert.equal((html.match(/class="nv-pt( nv-pt--auj)?"/g) || []).length, 7);
+  assert.equal((html.match(/class="nv-pt nv-pt--auj"/g) || []).length, 1, 'un seul point en corail : aujourd\'hui');
   assert.equal((html.match(/class="nv-val/g) || []).length, 7, 'un chiffre par point');
   assert.match(NO.rendre(m, true), /viewBox="0 0 380 310"/);
   assert.match(html, /viewBox="0 0 1100 290"/);

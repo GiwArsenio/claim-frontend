@@ -1,18 +1,18 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   « POURQUOI CLAIM! » : UN SEUL ENCADRÉ, SANS CARTES IMBRIQUÉES NI PASTILLES D'ICÔNE
+   « POURQUOI CLAIM! » : TROIS TUILES CHIFFRÉES DANS UN SEUL ENCADRÉ
 
-   La section portait une carte blanche qui contenait trois cartes bordées,
-   chacune avec une pastille d'icône carrée au-dessus du titre. Elle se lit
-   désormais en trois colonnes séparées par un filet, dans un seul encadré
-   blanc (le .panneau de « Ils recrutent en ce moment ») ; une colonne sur
-   téléphone, filets horizontaux.
+   Refonte du 08/12/2026, décidée par le propriétaire sur maquette : la section
+   ne se lit plus en trois colonnes séparées par un filet, mais en trois
+   tuiles chiffrées (« 75 », « 7 j/7 », « 4 ») posées dans l'encadré blanc.
+   Une colonne sur téléphone.
 
    Ce fichier tient :
-     • le texte et la hiérarchie des titres (h2, puis trois h3) : inchangés ;
-     • une seule carte (bordure complète, fond de carte, ombre) dans la
-       section : l'encadré. Aucune carte dans une carte ;
-     • aucune pastille d'icône : l'icône est nue, sans fond ni bordure ;
-     • aucune numérotation : le contenu n'est pas une séquence ;
+     • la hiérarchie des titres (h2, puis trois h3) et les textes ;
+     • le chiffre des sources vient de l'API (`sources_tracked`), jamais d'un
+       nombre écrit en dur ; sans réponse, le tiret d'attente reste ;
+     • un seul encadré (le .panneau) et trois tuiles : rien d'autre en forme
+       de carte ; aucune icône, aucune numérotation (le contenu n'est pas une
+       séquence) ;
      • trois colonnes au bureau, une seule sur téléphone, sans débordement ;
      • le contraste du texte (≥ 4,5:1) de jour comme de nuit.
    ───────────────────────────────────────────────────────────────────────────── */
@@ -26,12 +26,15 @@ const aide = require('./aide-parcours.cjs');
 const BUREAU = { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false };
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
-const TITRES = ['Là où les autres ne vont pas', 'Relevé chaque matin', 'Le métier, et lui seul'];
+const TITRES = ['sources relevées une par une', 'un relevé chaque matin', 'spécialités, et rien d\'autre'];
 const TEXTES = [
-  'Les sources sont relevées une par une, y compris les sites carrières que les agrégateurs laissent de côté. Une offre publiée chez un assureur régional y est, comme celle d\'un grand groupe.',
-  'La collecte tourne tous les jours avant l\'ouverture. Une offre retirée le lendemain quitte le board le lendemain — pas dans trois semaines.',
-  'Actuariat, data, IA, souscription : rien d\'autre. Pas d\'« informatique » noyée dans 1 200 annonces — le tri est fait à la collecte, pas à la main par le candidat.',
+  'Y compris les sites carrières que les agrégateurs laissent de côté. L\'offre d\'un assureur régional y figure comme celle d\'un grand groupe.',
+  'La collecte tourne avant l\'ouverture. Une offre retirée par l\'employeur quitte Claim! le lendemain, pas dans trois semaines.',
+  'Actuariat, data, IA, souscription. Le tri est fait à la collecte : vous n\'avez pas à le refaire à la main.',
 ];
+// Le serveur de test répond sources_tracked: 23 (tests/serveur-test.cjs) : le premier
+// chiffre doit être celui-là, preuve qu'il vient de l'API.
+const CHIFFRES = ['23', '7 j/7', '4'];
 
 async function ouvrir(format, theme) {
   const { ctx, page } = await aide.ouvrirPage(format, { theme });
@@ -94,14 +97,14 @@ function mesurer() {
   });
 
   const h3 = [...section.querySelectorAll('h3')];
-  const points = [...section.querySelectorAll('.pourquoi-point')];
+  const points = [...section.querySelectorAll('.pourquoi-chiffre')];
   const rects = points.map((p) => p.getBoundingClientRect());
-  const bordure = (p, c) => parseFloat(getComputedStyle(p)['border' + c + 'Width']);
 
   return {
     titresDansOrdre: [...section.querySelectorAll('h1,h2,h3,h4,h5,h6')].map((e) => e.tagName),
     h3: h3.map((e) => norm(e.textContent)),
-    paragraphes: points.map((p) => norm(p.querySelector('p').textContent)),
+    paragraphes: points.map((p) => norm(p.querySelector('p:not(.pourquoi-n)').textContent)),
+    chiffres: points.map((p) => norm(p.querySelector('.pourquoi-n').textContent)),
     cartes,
     pastilles,
     numerotation: {
@@ -114,16 +117,14 @@ function mesurer() {
       hauts: rects.map((r) => Math.round(r.top)),
       largeurs: rects.map((r) => Math.round(r.width)),
       gauches: rects.map((r) => Math.round(r.left)),
-      filetGauche: points.map((p) => bordure(p, 'Left')),
-      filetHaut: points.map((p) => bordure(p, 'Top')),
     },
     deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
     contrastes: {
       h2: ratio(h2),
       sousTitre: ratio(section.querySelector('.tete p')),
       h3: Math.min(...h3.map((e) => ratio(e))),
-      texte: Math.min(...points.map((p) => ratio(p.querySelector('p')))),
-      icone: Math.min(...[...section.querySelectorAll('svg')].map((s) => ratio(s, getComputedStyle(s).stroke))),
+      texte: Math.min(...points.map((p) => ratio(p.querySelector('p:not(.pourquoi-n)')))),
+      chiffre: Math.min(...points.map((p) => ratio(p.querySelector('.pourquoi-n')))),
     },
     feuille: [...document.styleSheets].some((s) => /accueil-pourquoi\.css/.test(s.href || '')),
   };
@@ -131,7 +132,7 @@ function mesurer() {
 
 for (const [nom, format] of [['bureau 1440 px', BUREAU], ['téléphone 390 px', PHONE]]) {
   for (const theme of ['jour', 'nuit']) {
-    test(`Pourquoi Claim! — ${nom}, ${theme} : un seul encadré, sans pastilles, lisible`, async () => {
+    test(`Pourquoi Claim! — ${nom}, ${theme} : un encadré, trois tuiles chiffrées, lisible`, async () => {
       await aide.demarrerServeur();
       await aide.demarrerNavigateur();
       try {
@@ -146,17 +147,15 @@ for (const [nom, format] of [['bureau 1440 px', BUREAU], ['téléphone 390 px', 
           assert.deepEqual(m.h3, TITRES);
           assert.deepEqual(m.paragraphes, TEXTES);
 
-          /* Un seul encadré, donc aucune carte imbriquée : ni dans l'encadré, ni autour. */
-          assert.deepEqual(m.cartes, ['panneau'], `éléments en forme de carte : ${JSON.stringify(m.cartes)}`);
+          /* Le chiffre des sources vient de l'API ; les deux autres sont du texte. */
+          assert.deepEqual(m.chiffres, CHIFFRES);
 
-          /* Aucune pastille : le parent de l'icône n'a ni fond, ni bordure, ni rayon. */
-          assert.equal(m.pastilles.length, 3, 'trois icônes attendues');
-          for (const p of m.pastilles) {
-            assert.equal(p.fond, 'rgba(0, 0, 0, 0)', 'l\'icône est posée sur un fond (pastille)');
-            assert.equal(p.bordure, '0px', 'l\'icône est dans un cadre (pastille)');
-            assert.equal(parseFloat(p.rayon), 0, 'l\'icône est dans un cadre arrondi (pastille)');
-            assert.equal(p.carre, false, 'l\'icône est dans un bloc carré (pastille)');
-          }
+          /* Un seul encadré et trois tuiles : rien d'autre en forme de carte. */
+          assert.deepEqual(m.cartes, ['panneau', 'pourquoi-chiffre', 'pourquoi-chiffre', 'pourquoi-chiffre'],
+            `éléments en forme de carte : ${JSON.stringify(m.cartes)}`);
+
+          /* Aucune icône : le chiffre porte la tuile. */
+          assert.equal(m.pastilles.length, 0, 'aucune icône attendue');
 
           /* Pas une séquence : aucune numérotation. */
           assert.deepEqual(m.numerotation, { liste: 0, compteur: false, chiffreEnTete: false });
@@ -168,18 +167,14 @@ for (const [nom, format] of [['bureau 1440 px', BUREAU], ['téléphone 390 px', 
           if (format === BUREAU) {
             assert.equal(new Set(c.hauts).size, 1, `trois colonnes alignées en haut : ${c.hauts}`);
             assert.ok(Math.max(...c.largeurs) - Math.min(...c.largeurs) <= 2, `largeurs inégales : ${c.largeurs}`);
-            assert.deepEqual(c.filetGauche.map((x) => x > 0), [false, true, true], 'filets verticaux attendus entre les colonnes');
-            assert.deepEqual(c.filetHaut, [0, 0, 0]);
           } else {
             assert.equal(new Set(c.gauches).size, 1, `une seule colonne attendue : ${c.gauches}`);
-            assert.ok(c.hauts[0] < c.hauts[1] && c.hauts[1] < c.hauts[2], 'colonnes empilées');
-            assert.deepEqual(c.filetHaut.map((x) => x > 0), [false, true, true], 'filets horizontaux attendus entre les points');
-            assert.deepEqual(c.filetGauche, [0, 0, 0]);
+            assert.ok(c.hauts[0] < c.hauts[1] && c.hauts[1] < c.hauts[2], 'tuiles empilées');
           }
 
-          /* Contraste : 4,5:1 pour le texte, 3:1 pour l'icône. */
+          /* Contraste : 4,5:1 pour tout le texte, le grand chiffre compris. */
           for (const [cle, v] of Object.entries(m.contrastes)) {
-            const seuil = cle === 'icone' ? 3 : 4.5;
+            const seuil = 4.5;
             assert.ok(v >= seuil, `contraste « ${cle} » ${v}:1 sous ${seuil}:1 (${theme})`);
           }
         } finally {

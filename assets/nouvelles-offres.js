@@ -138,7 +138,7 @@
     v.forEach((x, i) => {
       const t = i === auj, b = i === m.iMeilleur && !t;
       const rayon = t ? (mobile ? 8 : 7) : (mobile ? 5 : 4);
-      s += '<circle class="nv-pt" cx="' + pos(pts[i][0]) + '" cy="' + pos(pts[i][1]) + '" r="' + rayon + '"/>';
+      s += '<circle class="nv-pt' + (t ? ' nv-pt--auj' : '') + '" cx="' + pos(pts[i][0]) + '" cy="' + pos(pts[i][1]) + '" r="' + rayon + '"/>';
       /* Près de la ligne de base, le chiffre monte un peu plus : il ne touche ni le point ni la base. */
       const proche = Math.max(0, 1 - (base - pts[i][1]) / 40);
       const ecart = (mobile ? 14 : 13) + (t ? 3 : 0) + 6 * proche;
