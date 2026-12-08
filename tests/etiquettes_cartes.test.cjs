@@ -293,12 +293,19 @@ function verifier(quoi, lecture, largeur) {
         assert.equal(p.bordureCouleur, ref.tealBord, `${t} : bordure teal`);
         assert.equal(p.couleur, ref.tealTexte, `${t} : texte teal`);
         assert.equal(p.icones, 0, `${t} : pas d'icône sur la spécialité`);
+      } else if (/etq--corail/.test(p.classe)) {
+        // Compétence qui n'est pas un outil (08/12/2026) : corail, jamais le gris des outils.
+        assert.notEqual(p.fond, ref.gris, `${t} : étiquette corail, pas sur fond gris`);
+        assert.notEqual(p.bordureCouleur, ref.bordGris, `${t} : bordure corail`);
       } else {
         assert.equal(p.fond, ref.gris, `${t} : compétence sur fond gris`);
         assert.equal(p.bordureCouleur, ref.bordGris, `${t} : bordure grise`);
       }
     }
-    assert.ok(c.pastilles.every((p) => p.fond === ref.teal || p.fond === ref.gris), `${ou} : deux fonds seulement`);
+    // Ordre décidé le 08/12/2026 : spécialité, puis étiquettes corail, puis outils (« +N » à part).
+    const ordreComp = comp.map((p) => /etq--corail/.test(p.classe));
+    assert.deepEqual(ordreComp, [...ordreComp].sort((x, y) => Number(y) - Number(x)), `${ou} : les étiquettes corail précèdent les outils`);
+    assert.ok(c.pastilles.every((p) => p.fond === ref.teal || p.fond === ref.gris || /etq--corail/.test(p.classe)), `${ou} : teal, gris, ou corail pour les compétences hors outils`);
     assert.equal(c.debordeX, false, `${ou} : la carte déborde`);
 
     // ── Éléments manquants : rien d'orphelin, rien de vide ──
@@ -367,7 +374,7 @@ test('T10 — aucune information retirée : les valeurs de la première carte, e
         // étiquettes ; accueil (outils et réglementation seulement) : 6. Toutes, ou « +N » si la largeur manque.
         const total = c.pastilles.filter((p) => !/etq--plus/.test(p.classe)).length + c.cachees.length;
         assert.equal(total, surface.nom === 'board' ? 8 : 6, `${surface.nom} : nombre d'étiquettes de la première carte`);
-        assert.deepEqual(c.pastilles.slice(0, 3).map((p) => p.texte), ['Actuariat', 'Python', 'SQL'], `${surface.nom} : spécialité puis compétences, dans l'ordre`);
+        assert.deepEqual(c.pastilles.slice(0, 3).map((p) => p.texte), ['Actuariat', 'Solvabilité II', 'IFRS 17'], `${surface.nom} : spécialité, puis les étiquettes corail (réglementation), avant les outils`);
         assert.ok(c.lignesPastilles.length <= 2);
         // Une carte avec « +N » : il compte tout le reste, sans plafond, et son titre le liste.
         const avecPlus = cartes.find((x) => x.cachees.length >= 1);
@@ -394,7 +401,7 @@ test('T10 — une compétence qui contient du HTML est écrite, pas interprété
       const { ctx, page } = await ouvrir(surface, aide.FORMATS.bureau, 'jour', { hostile: true });
       try {
         const r = await page.evaluate((sel) => {
-          const k = document.querySelector(sel + ' .etq--comp');
+          const k = [...document.querySelectorAll(sel + ' .etq--comp')].find((e) => e.textContent.startsWith('<')) || null;
           return { texte: k ? k.textContent : '', enfants: k ? k.querySelectorAll('*').length : -1, injecte: !!document.querySelector('[data-injecte]') };
         }, surface.cartes);
         assert.equal(r.enfants, 0, `${surface.nom} : aucune balise dans la pastille`);
