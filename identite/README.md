@@ -8,8 +8,7 @@ Rangé le 09/12/2026 (session cloud), à la demande du propriétaire. Ce dossier
   (section « CORAIL », classes `.logo`, `.bm-logo`, `.ft-logo`, `.logo-c`). Décision du propriétaire, 08/12/2026.
 - Couleurs : teal `#006876` (`--teal-fond`), corail `#d9542f` (`--corail`), corail pâle `#ffe6dc`, blanc `#fff`.
 - Police : Inter 900, interlettrage -0,05 em, bande inclinée de -2°, haute de 0,46 em, placée à 48 % de la hauteur.
-- Les fichiers `assets/favicon.png`, `assets/apple-touch-icon.png` et `assets/og-image.png` **n'ont pas été changés** :
-  ils montrent encore l'ancien logo (« Claim! » blanc sur teal, sans bande corail), relu le 09/12/2026.
+- `assets/favicon.png` et `assets/apple-touch-icon.png` ont été remplacés le 09/12/2026 par les fichiers de `favicon/`.
 
 ## `logo/` : déclinaisons du logo retenu (PNG)
 Générées le 09/12/2026 avec la police Inter du site et les mêmes règles que le CSS.
@@ -19,10 +18,10 @@ Générées le 09/12/2026 avec la police Inter du site et les mêmes règles que
 - `claim-monogramme.png` : « C! » blanc avec bande corail sur carré teal arrondi.
 - Pas de SVG : le logo est du texte, un SVG exigerait de convertir les lettres en tracés (non fait).
 
-## `favicon/` : nouveau favicon (PAS encore branché sur le site)
+## `favicon/` : nouveau favicon (branché sur le site le 09/12/2026)
 - `favicon-512.png`, `apple-touch-icon-180.png`, `favicon-32.png`, `favicon-16.png`, `favicon.ico` (16, 32, 48 px).
-- Monogramme « C! » blanc, bande corail, fond teal. Pour l'utiliser : copier `favicon-512.png` vers `assets/favicon.png`
-  et `apple-touch-icon-180.png` vers `assets/apple-touch-icon.png`, puis fusionner (ce qui déploie en production).
+- Monogramme « C! » blanc, bande corail, fond teal. `favicon-512.png` = `assets/favicon.png` ; `apple-touch-icon-180.png`
+  = `assets/apple-touch-icon.png`. `og-image.png` (image de partage) n'a pas été changée et montre encore l'ancien logo.
   Pas vérifié : l'aspect du 16 px dans un onglet réel.
 
 ## `explorations/` : pistes étudiées le 08/12/2026
