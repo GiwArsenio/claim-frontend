@@ -61,17 +61,19 @@
 }
 .qui-avatar {
   flex: none;
-  width: 64px;
-  height: 64px;
+  width: 112px;
+  height: 112px;
+  box-sizing: border-box;
   border-radius: 50%;
-  background: var(--teal-fond);
-  color: var(--blanc);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  font-weight: 900;
-  letter-spacing: -.05em;
+  overflow: hidden;
+  background: var(--corail-pale);
+  border: 3px solid var(--corail);
+}
+.qui-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .qui-texte {
   flex: 1 1 420px;
