@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le bouton</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif}
+</style>
+</helmet>
+<div style="width: 880px; height: 560px; box-sizing: border-box; display: flex; flex-direction: column; background: #fff; font-family: 'Inter', system-ui, sans-serif">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); height: 380px">
+<div style="background: #006876; display: flex; align-items: center; justify-content: center; font-size: 80px"><span style="display: inline-block; font-weight: 900; letter-spacing: -.05em; line-height: 1; background: #fff; color: #006876; border-radius: 999px; padding: .2em .5em .26em .46em">Claim!</span></div>
+<div style="background: #fff; display: flex; align-items: center; justify-content: center; font-size: 80px"><span style="display: inline-block; font-weight: 900; letter-spacing: -.05em; line-height: 1; background: #006876; color: #fff; border-radius: 999px; padding: .2em .5em .26em .46em">Claim!</span></div>
+</div>
+<div style="flex: 1; border-top: 1px solid #dfe7ea; padding: 0 40px; display: flex; align-items: center; gap: 28px">
+<div style="width: 72px; height: 72px; border-radius: 16px; background: #006876; display: flex; align-items: center; justify-content: center; font-size: 34px; flex: none"><span style="display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 50%; background: #fff; color: #006876; font-weight: 900; letter-spacing: -.05em; line-height: 1; font-size: 28px">C!</span></div>
+<div style="width: 190px; height: 52px; border-radius: 8px; background: #006876; display: flex; align-items: center; padding: 0 20px; box-sizing: border-box; font-size: 22px; flex: none"><span style="display: inline-block; font-weight: 900; letter-spacing: -.05em; line-height: 1; background: #fff; color: #006876; border-radius: 999px; padding: .2em .5em .26em .46em">Claim!</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<h1 style="margin: 0; font-size: 20px; font-weight: 700; color: #14232a">5 · Le bouton</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.45; color: #4c6069">Le logo est le bouton sur lequel on clique pour saisir une offre : une forme pleine et arrondie, qui s'inverse selon le fond.</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":880,"height":560}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
