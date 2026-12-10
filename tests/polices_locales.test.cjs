@@ -138,7 +138,9 @@ async function mesurer(page, chemin) {
   await cdp.send('CSS.enable');
   const doc = await cdp.send('DOM.getDocument');
   let rendue = [];
-  for (const sel of ['h1', 'h2', 'p', 'a']) {
+  /* Le texte courant d'abord (p, a) : les grands titres peuvent etre en Fraunces
+     (police de titrage, CLAIM-110) ; le test veut s'assurer qu'Inter est rendue. */
+  for (const sel of ['p', 'a', 'h1', 'h2']) {
     const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: doc.root.nodeId, selector: sel });
     if (!nodeId) continue;
     const pf = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
