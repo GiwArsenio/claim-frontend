@@ -446,7 +446,7 @@ html[data-theme="nuit"] .bascule-theme:hover {
   color: var(--blanc);
   border: 2px solid var(--blanc);
   font-family: inherit;
-  font-size: .95rem;
+  font-size: .9375rem;
   font-weight: 700;
   line-height: 1.2;
   text-decoration: none;

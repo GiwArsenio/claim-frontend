@@ -547,7 +547,7 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 
 /* Corps : même échelle et mêmes espacements que la page d'offre. */
 .ds { margin-bottom: 1.25rem; }
-.ds h3, .desc-source h3, .desc-source h4, .desc-source h5, .desc-source h6 { font-size: 1rem; font-weight: 700; color: var(--encre); margin: 1.2rem 0 .4rem; }
+.ds h3, .ds h4, .desc-source h3, .desc-source h4, .desc-source h5, .desc-source h6 { font-size: 1rem; font-weight: 700; color: var(--encre); margin: 1.2rem 0 .4rem; }
 /* Les annonces AXA, Generali et d'autres portent leurs sections en <h2>,
    ecrites en capitales par la redaction. Sans regle, le navigateur les
    rendait a 1.5em — plus gros que le titre de l'offre, et sur deux lignes
@@ -560,6 +560,8 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 .ds p, .desc-source p, .mi { margin: 0 0 .7rem; color: var(--gris-texte); }
 .desc-source ul, .desc-source ol, .pb ul { margin: 0 0 .9rem; padding-left: 1.3rem; color: var(--gris-texte); }
 .desc-source li, .pb li { margin: .25rem 0; }
+.ds ul { margin: 0 0 .9rem; padding-left: 1.3rem; color: var(--gris-texte); }
+.ds li { margin: .25rem 0; }
 .desc-source li > ul, .desc-source li > ol { margin: .25rem 0 .1rem; }
 .desc-source strong, .desc-source b { color: var(--encre); }
 .desc-source em, .desc-source i { font-style: italic; }
@@ -1706,6 +1708,7 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
 <script src="/assets/casse-titre.js"></script>
 <!-- Le lieu sans code pays brut : « Paris », « Casablanca (Maroc) ». -->
 <script src="/assets/lieu.js"></script>
+<script src="/assets/description-format.js"></script>
 <script>
 // ── Configuration ──────────────────────────────────────────────────────────
 const API_BASE    = (typeof CLAIM_API_BASE === 'string' && CLAIM_API_BASE)
@@ -3548,7 +3551,7 @@ function descriptionHtml(blocks, expanded, index) {
       total += paragraphe.length;
     }
   }
-  const corps = choisis.map(p => `<p>${escapeHtml(p)}</p>`).join('');
+  const corps = DESCRIPTION_FORMAT.blocsVersHtml(choisis);
   const reste = choisis.length < blocks.length;
   if (!reste && !expanded) return corps;
   return corps + `<button class="desc-more" onclick="toggleDescription(${index})">`
@@ -3665,7 +3668,7 @@ function dessinerDetail(j, sansCorps) {
   // jamais évalué, seulement inséré.
   const htmlSource = typeof j.description_html === 'string' ? j.description_html.trim() : '';
   descHtmlSource = (htmlSource && /<(p|ul|ol|li|h[2-6]|blockquote)\b/i.test(htmlSource))
-    ? htmlSource : '';
+    ? DESCRIPTION_FORMAT.formaterDescriptionHtml(htmlSource) : '';
 
   // Sans structure d'origine : découpe automatique quand les intitulés sont
   // reconnaissables, sinon le texte entier. Rien n'est perdu.

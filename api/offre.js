@@ -32,6 +32,10 @@ const casseTitre = require('../assets/casse-titre.js');
 // de l'API.
 const formaterLieu = require('../assets/lieu.js');
 
+// Mise en forme de la description a l'affichage (puces, intertitres) : meme
+// module que le board. Aucun mot n'est modifie.
+const FORMAT_DESCRIPTION = require('../assets/description-format.js');
+
 const LABELS_CONTRAT = {
   cdi: 'CDI', cdd: 'CDD', alternance: 'Alternance', stage: 'Stage',
   freelance: 'Freelance', interim: 'Intérim', vie: 'V.I.E',
@@ -187,14 +191,14 @@ async function construire(job, urlCanonique) {
 
   let corps = '';
   if (structureSource) {
-    corps = htmlSource;
+    corps = FORMAT_DESCRIPTION.formaterDescriptionHtml(htmlSource);
   } else if (sections.length) {
     corps = sections.map((s) => {
-      const paragraphes = (s.paragraphes || []).map((p) => `<p>${echapper(p)}</p>`).join('');
+      const paragraphes = FORMAT_DESCRIPTION.blocsVersHtml(s.paragraphes || []);
       return `<section class="section"><h2>${echapper(s.titre)}</h2>${paragraphes}</section>`;
     }).join('');
   } else {
-    corps = paragraphesDe(description).map((p) => `<p>${echapper(p)}</p>`).join('');
+    corps = FORMAT_DESCRIPTION.blocsVersHtml(paragraphesDe(description));
   }
 
   corps = construireCorps(job, corps);
