@@ -39,6 +39,7 @@ export function configurerUrls(apiBase, siteUrl) {
 import ANNUAIRE_CJS from '../../assets/companies-data.js';
 import casseTitre from '../../assets/casse-titre.js';
 import formaterLieu from '../../assets/lieu.js';
+import FORMAT_DESCRIPTION from '../../assets/description-format.js';
 import { construireCorps, texteOriginal } from './_offre-normalise.js';
 import { SKILLS_FAMILIES } from './_competences-familles.js';
 const ANNUAIRE = ANNUAIRE_CJS;
@@ -198,14 +199,14 @@ export async function construire(job, urlCanonique) {
 
   let corps = '';
   if (structureSource) {
-    corps = htmlSource;
+    corps = FORMAT_DESCRIPTION.formaterDescriptionHtml(htmlSource);
   } else if (sections.length) {
     corps = sections.map((s) => {
-      const paragraphes = (s.paragraphes || []).map((p) => `<p>${echapper(p)}</p>`).join('');
+      const paragraphes = FORMAT_DESCRIPTION.blocsVersHtml(s.paragraphes || []);
       return `<section class="section"><h2>${echapper(s.titre)}</h2>${paragraphes}</section>`;
     }).join('');
   } else {
-    corps = paragraphesDe(description).map((p) => `<p>${echapper(p)}</p>`).join('');
+    corps = FORMAT_DESCRIPTION.blocsVersHtml(paragraphesDe(description));
   }
 
   corps = construireCorps(job, corps);

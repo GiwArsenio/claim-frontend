@@ -3,7 +3,7 @@
 .filtre-entree { display:inline-flex; align-items:center; justify-content:center; gap:.375rem;
   flex:0 0 auto; box-sizing:border-box; min-height:30px; min-width:calc(7ch + 1.4rem);
   padding:.4rem .85rem; border:1px solid var(--bord-carte); border-radius:.5rem; height:30px;
-  background:var(--surface); color:var(--encre); font:inherit; font-size:.825rem;
+  background:var(--surface); color:var(--encre); font:inherit; font-size:.8125rem;
   font-weight:600; line-height:1.2; text-decoration:none; cursor:pointer; }
 .filtre-entree .ic { color:var(--teal); flex:none; }
 .filtre-entree:hover { background:var(--surface-survol); border-color:var(--teal-bord); box-shadow:var(--ombre); }
