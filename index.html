@@ -23,6 +23,7 @@
 <!-- Même typographie et mêmes icônes que le board : le lecteur doit
      retrouver la même page, qu'il arrive par l'accueil ou par la liste. -->
 <link rel="preload" href="/assets/polices/Inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin/>
+<link rel="preload" href="/assets/polices/Fraunces-latin-variable.woff2" as="font" type="font/woff2" crossorigin/>
 <link rel="stylesheet" href="/assets/polices.css"/>
 <style>
   :root {
@@ -111,7 +112,7 @@
 
   /* ── HERO ── */
   .hero { background: var(--champ); border-bottom: 1px solid var(--bord-doux); padding: 3.5rem 0 2.5rem; }
-  .hero h1 { font-size: clamp(1.9rem, 3.4vw, 2.75rem); font-weight: 900; letter-spacing: -.03em;
+  .hero h1 { font-family: var(--police-titre); font-size: clamp(1.9rem, 3.4vw, 2.75rem); font-weight: 800; letter-spacing: -.02em;
              line-height: 1.1; margin: 0 0 .9rem; max-width: 20ch;
              }
   .hero h1 em { color: var(--teal); font-style: normal; }
@@ -210,7 +211,7 @@ html[data-theme="nuit"] select.chip {
   .champ { background: var(--champ); border-top: 1px solid var(--bord); border-bottom: 1px solid var(--bord); }
   .tete { display: flex; justify-content: space-between; align-items: baseline; gap: var(--gouttiere);
           margin-bottom: 1.5rem; }
-  h2 { font-size: 1.375rem; font-weight: 800; letter-spacing: -.02em; margin: 0; }
+  h2 { font-family: var(--police-titre); font-size: 1.375rem; font-weight: 700; letter-spacing: -.01em; margin: 0; }
   .tete p { margin: .25rem 0 0; color: var(--gris); font-size: .9375rem; }
   .lien { font-size: .875rem; font-weight: 700; text-decoration: none; display: inline-block; padding: .4rem 0;
              max-width: 100%; overflow-wrap: anywhere; }
@@ -547,7 +548,7 @@ html[data-theme="nuit"] select.chip {
                  padding: .85rem 1rem;
                  background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.12) 42%,
                             rgba(0,0,0,.38) 100%); }
-  .ville-nom { color: #fff; font-size: 1.375rem; font-weight: 800;
+  .ville-nom { font-family: var(--police-titre); color: #fff; font-size: 1.375rem; font-weight: 700;
                letter-spacing: -.015em; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
   /* Le bouton garde ses couleurs fixes : en theme nuit, « encre » devient
      clair, et le texte blanc sur la pastille blanche disparaissait. */
@@ -1043,7 +1044,7 @@ html[data-theme="nuit"] body {
   <div class="env">
     <div class="tete">
       <div>
-        <h2>Parmi les dernières offres</h2>
+        <h2 class="titre-trait">Parmi les dernières offres</h2>
         <p id="compte-offres">Chargement…</p>
       </div>
       <a class="lien" href="/job-board.html" id="lien-board">Toutes les offres →</a>
@@ -1061,7 +1062,7 @@ html[data-theme="nuit"] body {
     <div class="panneau">
       <div class="tete">
         <div>
-          <h2 id="titre-nouvelles">Nouvelles offres sur les 7 derniers jours</h2>
+          <h2 class="titre-trait" id="titre-nouvelles">Nouvelles offres sur les 7 derniers jours</h2>
           <p>Voici ce qui est arrivé pour vous cette semaine.</p>
         </div>
       </div>
@@ -1080,7 +1081,7 @@ html[data-theme="nuit"] body {
   <div class="env">
     <div class="tete">
       <div>
-        <h2 id="titre-france">Partout en France</h2>
+        <h2 class="titre-trait" id="titre-france">Partout en France</h2>
         <p>Le relevé des offres en assurance, actuariat et data, partout en France.</p>
       </div>
     </div>
@@ -1165,7 +1166,7 @@ html[data-theme="nuit"] body {
     <div class="panneau">
     <div class="tete">
       <div>
-        <h2>Pourquoi Claim!</h2>
+        <h2 class="titre-trait">Pourquoi Claim!</h2>
         <p>Trois partis pris, en trois chiffres.</p>
       </div>
     </div>
@@ -1200,7 +1201,7 @@ html[data-theme="nuit"] body {
     <div class="panneau">
     <div class="tete">
       <div>
-        <h2 id="titre-qui">Qui est derrière Claim! ?</h2>
+        <h2 class="titre-trait" id="titre-qui">Qui est derrière Claim! ?</h2>
         <p>Un actuaire, passé par la même recherche que vous.</p>
       </div>
     </div>
@@ -1224,7 +1225,7 @@ html[data-theme="nuit"] body {
     <div class="panneau">
     <div class="tete">
       <div>
-        <h2>Ils recrutent en ce moment sur Claim!</h2>
+        <h2 class="titre-trait">Ils recrutent en ce moment sur Claim!</h2>
         <p id="compte-employeurs">Les employeurs dont les annonces sont relevées chaque matin.</p>
       </div>
     </div>
@@ -1697,7 +1698,7 @@ async function chargerOffres(apresReessai) {
           ${bandeauMetadonnees(j)}
           <div class="cpied">
             ${etiquettes}
-            <div class="cdate">${echapper(quand)}</div>
+            <div class="cdate${quand === "publiée aujourd'hui" ? ' cdate--nouveau' : ''}">${echapper(quand)}</div>
           </div>
         </a>`;
     }).join('');

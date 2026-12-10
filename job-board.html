@@ -280,6 +280,9 @@ html[data-theme="nuit"] select.chip {
 .pl { width: var(--colonne-liste); flex-shrink: 0; display: flex; flex-direction: column; background: var(--surface-liste); border-right: 1px solid rgba(187,201,204,.25); overflow-y: auto; overflow-x: hidden; }
 .pl::-webkit-scrollbar { width: 3px; }
 .pl::-webkit-scrollbar-thumb { background: var(--gris-pale); border-radius: var(--r-l); }
+.pl-releve { flex-shrink: 0; margin: 0 1.375rem .35rem; padding: .4rem .7rem; border-radius: var(--r-m); background: var(--teal-pale, #e6f2f3); font-size: .8125rem; font-weight: 600; color: var(--encre); }
+.pl-releve b { font-weight: 800; }
+.releve-fiche { margin: .1rem 0 .5rem; font-size: .8125rem; font-weight: 600; color: var(--gris); }
 .pl-hd { flex-shrink: 0; padding: .625rem 1.375rem .35rem; font-size: .75rem; font-weight: 700; color: var(--gris-doux); text-transform: uppercase; letter-spacing: .1em; background: var(--surface-liste); }
 .feed { padding: .35rem .875rem .875rem; display: flex; flex-direction: column; gap: .65rem; }
 
@@ -1670,6 +1673,7 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
   <main id="split" tabindex="-1">
     <div class="pl">
       <div class="pl-hd" role="status" aria-live="polite">Chargement…</div>
+      <div class="pl-releve" id="pl-releve" hidden></div>
       <div class="feed" id="feed"></div>
       <!-- Footer riche, visible après scroll des cards.
            C'est un <footer> : un lecteur d'écran doit pouvoir le sauter,
@@ -1784,6 +1788,30 @@ function companyInitials(name) {
 function logoEntreprise(slug) {
   return (typeof CLAIM_ENTREPRISES !== 'undefined' && CLAIM_ENTREPRISES.logoEntreprise)
     ? CLAIM_ENTREPRISES.logoEntreprise(slug) : null;
+}
+
+// « Relevée le 10 déc., 07 h 00 » : le moment où l'offre a été vue pour la
+// première fois par la collecte. Vide si la date manque.
+function releveFicheHtml(j) {
+  const quand = (typeof CLAIM_ENTREPRISES !== 'undefined' && CLAIM_ENTREPRISES.releveLabel)
+    ? CLAIM_ENTREPRISES.releveLabel(j.first_seen_at) : '';
+  return quand ? `<p class="releve-fiche">Offre relevée le ${escapeHtml(quand)}</p>` : '';
+}
+
+// Le « Relevé du jour » au-dessus de la liste : même repère que l'accueil.
+// Un appel de plus, sans conséquence s'il échoue : la ligne reste cachée.
+async function afficherReleveDuJour() {
+  const el = document.getElementById('pl-releve');
+  if (!el || typeof CLAIM_ENTREPRISES === 'undefined' || !CLAIM_ENTREPRISES.releveLabel) return;
+  try {
+    const r = await fetch(`${API_BASE}/stats/published`);
+    if (!r.ok) return;
+    const stats = await r.json();
+    const quand = CLAIM_ENTREPRISES.releveLabel(stats && stats.last_collection_at);
+    if (!quand) return;
+    el.innerHTML = 'Relevé du jour · <b class="surligne">' + escapeHtml(quand) + '</b>';
+    el.hidden = false;
+  } catch (e) { /* la ligne reste cachée */ }
 }
 
 function renderCompanyLogo(company, cssClass) {
@@ -3432,6 +3460,7 @@ function renderFeed() {
       openDetail();
       poserAdresseOffre(j.slug);
     };
+    const dateCarte = formatDate(j.published_at || j.source_published_at || j.first_seen_at);
     el.innerHTML = `
       <div class="ct">
         ${renderCompanyLogo(co, 'clogo')}
@@ -3452,7 +3481,7 @@ function renderFeed() {
       ${cardMetadataHtml(j)}
       <div class="cpied">
         ${cardTagsHtml(sp, j)}
-        <div class="cdate">${formatDate(j.published_at || j.source_published_at || j.first_seen_at)}</div>
+        <div class="cdate${dateCarte === "Aujourd'hui" ? ' cdate--nouveau' : ''}">${dateCarte}</div>
       </div>
     `;
     // Le titre est un vrai lien pour l'exploration. Le clic de la carte
@@ -3696,6 +3725,7 @@ function dessinerDetail(j, sansCorps) {
         <div class="d-entete-corps">
           <h2 class="dtitle">${escapeHtml(enCasseDeTitre(j.title))}</h2>
           <div class="dco">${co.name || j.source}</div>
+          ${releveFicheHtml(j)}
           <div class="pastilles">${pastillesOffreHtml(j)}</div>
         </div>
         <div class="dact">
@@ -3889,6 +3919,7 @@ if (document.fonts && document.fonts.ready) {
 ajusterLargeurFiltres();
 plEl.addEventListener('scroll', suivreDefilementListe, { passive: true });
 loadJobs();
+afficherReleveDuJour();
 </script>
 <!-- ══ BURGER MENU DRAWER ══ -->
 <div id="burger-menu">

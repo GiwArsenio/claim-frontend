@@ -57,3 +57,23 @@
   descent-override: 23.65%;
   line-gap-override: 0%;
 }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Fraunces — police de titrage (CLAIM-110, choix du propriétaire le 10/12/2026)
+
+   Réservée aux grands titres (voir --police-titre dans theme.css) : le texte
+   courant, les boutons et les cartes restent en Inter. Fraunces 4 en police
+   variable, latin, axe de graisse seul (fichier de 37 Ko ; les deux polices
+   pèsent ensemble 103 Ko, sous la limite de 120 Ko que tient
+   tests/polices_locales.test.cjs). Licence : assets/polices/Fraunces-LICENSE.txt
+   (SIL Open Font License 1.1).
+   Le repère de secours est une police à empattements du système : le titre
+   garde son caractère le temps que Fraunces arrive.
+   ───────────────────────────────────────────────────────────────────────────── */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/assets/polices/Fraunces-latin-variable.woff2') format('woff2');
+}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Image de partage de Claim!</title>
+<style>
+/* Source de assets/og-image.png (1200 × 630). Régénérer : node tools/generer-og-image.cjs
+   Aucun chiffre écrit ici : une image fixe ne se met pas à jour toute seule, un
+   nombre d'offres y serait faux dès le lendemain. */
+@font-face{font-family:'Inter';font-weight:300 900;src:url('../../assets/polices/Inter-latin-variable.woff2') format('woff2')}
+@font-face{font-family:'Fraunces';font-weight:100 900;src:url('../../assets/polices/Fraunces-latin-variable.woff2') format('woff2')}
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;overflow:hidden;font-family:'Inter',Arial,sans-serif;color:#fff;
+  background:radial-gradient(900px 700px at 88% 8%,#0a8795 0%,rgba(10,135,149,0) 60%),linear-gradient(135deg,#00505a 0%,#00606b 55%,#00717d 100%);position:relative}
+.cadre{position:absolute;left:64px;top:56px;right:64px;bottom:52px}
+.logo{display:inline-block;position:relative;font-size:72px;font-weight:900;letter-spacing:-.05em;line-height:1}
+.logo::after{content:"";position:absolute;left:-4px;right:-6px;bottom:2px;height:18px;background:#d9542f;transform:rotate(-1.2deg);z-index:-1;border-radius:2px}
+.logo{isolation:isolate}
+h1{font-family:'Fraunces',Georgia,serif;font-weight:800;font-size:66px;line-height:1.08;letter-spacing:-.02em;margin-top:56px;max-width:700px}
+h1 .mot{position:relative;display:inline-block;isolation:isolate}
+h1 .mot::before{content:"";position:absolute;left:-.06em;right:-.06em;top:56%;height:.38em;background:#ffc9b8;transform:rotate(-1.2deg);z-index:-1}
+h1 .mot{color:#0b2a30}
+h1 em{font-style:normal;color:#b8f0f4}
+.sous{margin-top:22px;font-size:28px;font-weight:500;line-height:1.35;color:rgba(255,255,255,.86);max-width:640px}
+.bas{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between}
+.pastille{background:#fff;color:#0b3b40;border-radius:999px;padding:14px 28px;font-size:26px;font-weight:700;display:flex;align-items:center;gap:12px}
+.pastille .point{width:14px;height:14px;border-radius:50%;background:#d9542f}
+.pastille .quand{position:relative;isolation:isolate;display:inline-block}
+.pastille .quand::before{content:"";position:absolute;left:-4px;right:-4px;top:56%;height:.42em;background:#ffc9b8;transform:rotate(-1.2deg);z-index:-1}
+.url{font-size:28px;font-weight:700;letter-spacing:.02em;color:rgba(255,255,255,.9)}
+.jauge{position:absolute;right:-20px;top:80px;width:430px;height:430px}
+</style></head><body>
+<div class="cadre">
+  <div class="logo">Claim!</div>
+  <h1>Toutes les offres en <em>actuariat</em>, <em>data</em> et <em>IA</em> en <span class="mot">assurance.</span></h1>
+  <p class="sous">Relevées directement chez les employeurs.</p>
+  <svg class="jauge" viewBox="0 0 400 400" aria-hidden="true">
+    <g fill="none" stroke-width="46" stroke-linecap="butt" transform="translate(200 250)">
+      <path d="M -160 0 A 160 160 0 0 1 -92 -131" stroke="#fff"/>
+      <path d="M -82 -137 A 160 160 0 0 1 82 -137" stroke="rgba(255,255,255,.55)"/>
+      <path d="M 92 -131 A 160 160 0 0 1 140 -77" stroke="rgba(255,255,255,.32)"/>
+      <path d="M 146 -66 A 160 160 0 0 1 160 0" stroke="#ffc9b8"/>
+    </g>
+  </svg>
+  <div class="bas">
+    <div class="pastille"><span class="point"></span>Relevé du jour · <span class="quand">chaque matin</span></div>
+    <div class="url">claimyourjob.fr</div>
+  </div>
+</div>
+</body></html>

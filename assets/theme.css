@@ -143,6 +143,7 @@
      de la courbe des nouvelles offres (--corail-vif). Décision du propriétaire
      du 08/12/2026 ; nuance #d9542f choisie sur maquette. */
   --corail: #d9542f;          /* aplat décoratif, jamais porteur de texte seul */
+  --police-titre: 'Fraunces', 'Iowan Old Style', Georgia, 'Times New Roman', serif; /* grands titres seulement */
   --corail-surligne: #ffc9b8; /* trait de surlignage derrière un mot sombre */
   --corail-pale: #ffe6dc;     /* fond d'étiquette */
   --corail-bord: #f3c3b1;
@@ -569,4 +570,24 @@ section.chantier[tabindex="-1"]:focus { outline: none; }
   background: var(--corail-pale);
   border-color: var(--corail-bord);
   color: var(--corail-texte);
+}
+
+/* Trait corail posé sous un titre de section (CLAIM-110). Même corail que le
+   surlignage d'un mot : le trait passe sous le texte, qui garde sa couleur. */
+.titre-trait {
+  display: inline-block;
+  background: linear-gradient(transparent 62%, var(--corail-surligne) 62%, var(--corail-surligne) 90%, transparent 90%);
+  padding: 0 .12em;
+  margin-left: -.12em;
+}
+
+/* « Aujourd'hui » sur une offre du jour : pastille corail. Le texte ne change
+   pas ; seul le signe visuel s'ajoute. */
+.cdate.cdate--nouveau {
+  background: var(--corail-pale);
+  color: var(--corail-texte);
+  border: 1px solid var(--corail-bord);
+  border-radius: 9999px;
+  padding: 1px 9px;
+  font-weight: 700;
 }
