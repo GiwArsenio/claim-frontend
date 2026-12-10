@@ -112,7 +112,17 @@ function paragraphesDe(description) {
   for (let i = 0; i < 3 && /<\/?[a-z][\s\S]*>/i.test(texte); i += 1) {
     texte = decoderEntites(texte.replace(/<[^>]+>/g, ' '));
   }
-  return texte.split(/\n+/).map((p) => p.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  return texte.split(/\n+/).map((p) => p.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).filter((p) => /[0-9A-Za-zÀ-ɏ]/.test(p));
+}
+
+/* Texte de la balise description : le premier paragraphe qui dit quelque chose.
+   Une annonce qui s'ouvre sur le nom de l'employeur seul (« MGEN ») donnait une
+   description de 4 caractères, inutile dans les résultats de recherche. On
+   prend le premier paragraphe d'au moins 40 caractères ; à défaut, on met les
+   premiers bout à bout. */
+function resumeDe(paragraphes) {
+  const assez = paragraphes.find((p) => p.length >= 40);
+  return assez || paragraphes.slice(0, 3).join(' ');
 }
 
 function blocSalaire(job) {
@@ -148,7 +158,7 @@ export async function construire(job, urlCanonique) {
   const description = job.description_raw || '';
   const sections = Array.isArray(job.sections) ? job.sections : [];
 
-  const premierParagraphe = paragraphesDe(description)[0] || '';
+  const premierParagraphe = resumeDe(paragraphesDe(description || job.description_clean || job.description_html || ''));
   // La description du document dépend d'un seul champ. Si le corps de
   // l'annonce est vide, la page serait publiée sans aucune meta description :
   // invisible dans les résultats de Google, sans que rien ne se plaigne.
