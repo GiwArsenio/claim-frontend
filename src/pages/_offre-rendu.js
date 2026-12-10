@@ -265,10 +265,10 @@ en documentation).
       <span class="consent-sceau" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></svg></span>
       <div>
         <p class="consent-titre" id="consent-titre">Mesure d'audience et parcours</p>
-        <p class="consent-texte" id="consent-texte">Claim! mesure la fréquentation
+        <p class="consent-texte" id="consent-texte"><span class="consent-long">Claim! mesure la fréquentation
            du site avec Google Analytics. Avec votre accord seulement, Microsoft
            Clarity enregistre des parcours anonymisés pour repérer ce qui bloque.
-           Aucun cookie publicitaire, aucune revente de données.</p>
+           Aucun cookie publicitaire, aucune revente de données.</span><span class="consent-court">Mesure d'audience, avec votre accord seulement. Aucun cookie publicitaire. <a href="/confidentialite.html">En savoir plus</a></span></p>
       </div>
     </div>
     <div class="consent-boutons">
@@ -507,12 +507,20 @@ ${societe.logo_url
   .consent-refuser { background: var(--surface); color: var(--encre); border: 1px solid var(--bord-fort); }
   .consent-refuser:hover { background: var(--champ); border-color: var(--bord-fort); }
   
+  /* Version courte du texte : le texte complet reste affiché sur grand écran,
+     et la page Confidentialité le détaille (CLAIM-112). */
+  .consent-court { display: none; }
   @media (max-width: 780px) {
     .consent { padding: .95rem 0; }
     .consent-interieur { grid-template-columns: 1fr; padding: 0 1.1rem; gap: .8rem; }
     .consent-texte { font-size: .8125rem; }
     .consent-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
     .consent button { height: 42px; padding: 0 .75rem; }
+    .consent-sceau, .consent-titre, .consent-long { display: none; }
+    .consent-court { display: inline; }
+    .consent-court a { color: var(--teal); font-weight: 600; text-decoration: underline; }
+    .consent { padding: .7rem 0; }
+    .consent-interieur { gap: .55rem; }
   }
 
   /* Le pied de navigation. La fiche n'en avait aucun : depuis

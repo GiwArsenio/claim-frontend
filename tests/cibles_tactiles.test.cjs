@@ -9,7 +9,9 @@
 
    Ce que ce fichier NE change pas, et vérifie :
      • le bureau garde ses tailles (bascule 34 px, pas de burger) ;
-     • les chips de filtre ne sont pas concernées (décision D3).
+     • les chips de filtre ne sont pas concernées (décision D3, rouverte le
+       10/12/2026 : les boutons de filtre du board mesurent 40 px, voir
+       tests/mobile_grille5.test.cjs).
 
    Chaque page ouverte l'est sur le serveur de test local, jamais en ligne.
    ───────────────────────────────────────────────────────────────────────────── */
@@ -54,7 +56,12 @@ async function mesurer(page) {
       /* L'élément visible juste au-dessus du bouton, dans la barre. */
       let voisin = rechercher.previousElementSibling;
       while (voisin && !visible(voisin)) voisin = voisin.previousElementSibling;
-      if (voisin) ecartRecherche = rechercher.getBoundingClientRect().top - voisin.getBoundingClientRect().bottom;
+      if (voisin) {
+        const a = rechercher.getBoundingClientRect(), v = voisin.getBoundingClientRect();
+        /* Sur une même ligne (recherche compacte du board), l'air se mesure
+           de côté ; sinon, au-dessus. */
+        ecartRecherche = a.top < v.bottom && a.bottom > v.top ? a.left - v.right : a.top - v.bottom;
+      }
     }
 
     const bascule = boite(premier('.bascule-theme'));

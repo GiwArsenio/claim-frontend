@@ -418,6 +418,8 @@ test('M02b — « Réinitialiser » ne vide que les filtres, jamais la recherche
       });
       await aide.attendre(page, 900);
 
+      /* Recherche compacte (CLAIM-112) : la localisation s'ouvre par « Lieu ». */
+      if (await page.locator('#btn-lieu').isVisible()) await page.click('#btn-lieu');
       await page.click('#btn-filtres');
       await aide.attendre(page, 300);
       await aide.choisirFiltre(page, 'experience-filter', 'senior');
@@ -550,8 +552,9 @@ test('M03 — le bloc titre a disparu, la barre complète reste', async () => {
           titreMasque: h1 ? (r(h1).width <= 2 || r(h1).height <= 2) : true,
           promesse: !!sub,
           hauteurHero: Math.round(r(document.querySelector('#hero')).height),
-          /* En haut de page la barre est complète : lieu et bouton présents. */
-          lieuDansBarre: !!(ville && ville.closest('.sbar')) && r(ville).height > 10,
+          /* En haut de page la recherche est compacte (CLAIM-112) : le champ
+             lieu est dans la barre, derrière le bouton « Lieu ». */
+          lieuDansBarre: !!(ville && ville.closest('.sbar')) && getComputedStyle(document.querySelector('#btn-lieu')).display !== 'none',
           rechercheVisible: getComputedStyle(document.querySelector('.btn-srch')).display !== 'none',
           boutonFiltres: getComputedStyle(document.querySelector('#btn-filtres')).display,
           filtresVisibles: [...panneau.querySelectorAll('.msel')]
@@ -579,11 +582,10 @@ test('M03 — le bloc titre a disparu, la barre complète reste', async () => {
         };
       });
       assert.ok(rangee.dansEcran, 'le bouton Filtres sort de l\'écran');
-      /* 30 px : la hauteur commune des entrées de filtre, posée par
-         `.filtre-entree`, `.btn-filtres` et `body.barre-collee .btn-filtres`.
-         Elle reste au-dessus du minimum de cible de WCAG 2.2 AA (24 px). */
-      assert.ok(Math.abs(rangee.hauteur - 30) <= 1,
-        `la rangée mesure ${rangee.hauteur} px au lieu de 30`);
+      /* 40 px au téléphone (décision du propriétaire, 10/12/2026, CLAIM-112) :
+         la hauteur commune des entrées de filtre. */
+      assert.ok(Math.abs(rangee.hauteur - 40) <= 1,
+        `la rangée mesure ${rangee.hauteur} px au lieu de 40`);
 
       /* La mesure de largeur a disparu avec son sujet : les filtres ne sont
          plus des boites de la rangee qui s'elargissent avec le texte, mais
@@ -651,10 +653,11 @@ test('M05 — au défilement, la barre reste et l\'en-tête s\'efface', async ()
       });
       assert.ok(haut.entete > 0, 'l\'en-tête n\'est pas visible au chargement');
       assert.equal(haut.collee, false, 'la barre est déjà signalée comme collée en haut de page');
-      assert.ok(haut.hauteurHero > 150,
-        `le bandeau du haut mesure ${haut.hauteurHero} px : la barre complète n'est pas là`);
+      /* Recherche compacte (CLAIM-112) : une ligne de recherche + la rangée de filtres. */
+      assert.ok(haut.hauteurHero > 100,
+        `le bandeau du haut mesure ${haut.hauteurHero} px : la barre n'est pas là`);
       assert.ok(haut.villeDansBarre, 'la localisation n\'est pas dans la barre avant défilement');
-      assert.ok(haut.villeSousRecherche, 'la localisation n\'est pas empilée sous les mots-clés');
+      assert.equal(haut.villeSousRecherche, false, 'la localisation ne doit plus être empilée sous les mots-clés');
 
       /* C'est la LISTE qui défile sur ce board, pas le document. */
       await page.evaluate(() => { document.querySelector('.pl').scrollTop = 400; });

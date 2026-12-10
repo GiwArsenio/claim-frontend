@@ -1333,10 +1333,10 @@ en documentation).
       <span class="consent-sceau" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></svg></span>
       <div>
         <p class="consent-titre" id="consent-titre">Mesure d'audience et parcours</p>
-        <p class="consent-texte" id="consent-texte">Claim! mesure la fréquentation
+        <p class="consent-texte" id="consent-texte"><span class="consent-long">Claim! mesure la fréquentation
            du site avec Google Analytics. Avec votre accord seulement, Microsoft
            Clarity enregistre des parcours anonymisés pour repérer ce qui bloque.
-           Aucun cookie publicitaire, aucune revente de données.</p>
+           Aucun cookie publicitaire, aucune revente de données.</span><span class="consent-court">Mesure d'audience, avec votre accord seulement. Aucun cookie publicitaire. <a href="/confidentialite.html">En savoir plus</a></span></p>
       </div>
     </div>
     <div class="consent-boutons">
@@ -1407,12 +1407,20 @@ en documentation).
 .consent-refuser { background: var(--surface); color: var(--encre); border: 1px solid var(--bord-fort); }
 .consent-refuser:hover { background: var(--champ); border-color: var(--bord-fort); }
 
+/* Version courte du texte : le texte complet reste affiché sur grand écran,
+   et la page Confidentialité le détaille (CLAIM-112). */
+.consent-court { display: none; }
 @media (max-width: 780px) {
   .consent { padding: .95rem 0; }
   .consent-interieur { grid-template-columns: 1fr; padding: 0 1.1rem; gap: .8rem; }
   .consent-texte { font-size: .8125rem; }
   .consent-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
   .consent button { height: 42px; padding: 0 .75rem; }
+  .consent-sceau, .consent-titre, .consent-long { display: none; }
+  .consent-court { display: inline; }
+  .consent-court a { color: var(--teal); font-weight: 600; text-decoration: underline; }
+  .consent { padding: .7rem 0; }
+  .consent-interieur { gap: .55rem; }
 }
 
 
@@ -1598,6 +1606,44 @@ html[data-theme="nuit"] body {
    pas le contraste du texte, en jour comme en nuit. */
 a.ctitle:hover { text-decoration: underline; text-underline-offset: .18em; }
 a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+
+/* ══ Téléphone — grille 5 (CLAIM-112) ══
+   Recherche sur une ligne (poste + « Lieu » + loupe), filtres à 40 px,
+   barre d'alerte fixe en bas de la liste. Le bureau ne change pas. */
+.btn-lieu, .barre-alerte-rech { display: none; }
+@media (max-width: 768px) {
+  body:not(.barre-collee) .sbar { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .25rem; }
+  body:not(.barre-collee) .sbar > .sf:first-child { order: 1; flex: 1 1 0; min-width: 0; }
+  body:not(.barre-collee) .sbar .btn-lieu {
+    order: 2; display: inline-flex; align-items: center; gap: .3rem; flex: none;
+    height: 44px; padding: 0 .7rem; border: 1px solid var(--bord-doux); border-radius: var(--r-m);
+    background: transparent; color: var(--encre); font: inherit; font-size: .875rem; font-weight: 600; cursor: pointer; }
+  body:not(.barre-collee) .sbar .btn-lieu .ic { color: var(--teal); }
+  body:not(.barre-collee) .sbar .btn-lieu.actif,
+  body:not(.barre-collee) .sbar .btn-lieu[aria-expanded="true"] { border-color: var(--teal); }
+  body:not(.barre-collee) .sbar .btn-srch {
+    order: 3; flex: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; margin: 0;
+    display: inline-flex; align-items: center; justify-content: center; }
+  body:not(.barre-collee) .sbar .srch-txt {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body:not(.barre-collee) .sbar .loc-field { order: 4; flex: 1 0 100%; display: none; border-top: 1px solid var(--bord-doux); }
+  body:not(.barre-collee) .sbar.lieu-ouvert .loc-field { display: flex; }
+
+  /* Boutons de filtre : 40 px (décision du propriétaire, 10/12/2026). */
+  .rangee-filtres.filtres-entrees .filtre-entree { height: 40px; min-height: 40px; }
+
+  /* Barre d'alerte : la liste s'arrête au-dessus, aucune carte n'est recouverte. */
+  .barre-alerte-rech {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 800;
+    box-sizing: border-box; height: calc(52px + env(safe-area-inset-bottom, 0px));
+    padding: 0 1rem env(safe-area-inset-bottom, 0px); align-items: center; justify-content: center; gap: .5rem;
+    border: 0; background: var(--teal); color: #fff; font: inherit; font-size: .9375rem; font-weight: 700; cursor: pointer; }
+  html[data-theme="nuit"] .barre-alerte-rech { color: #06222a; }
+  .pl { padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)); }
+  body.filtres-ouverts .barre-alerte-rech,
+  body:has(#split.detail-open) .barre-alerte-rech,
+  body:has(#claim-consentement:not([hidden])) .barre-alerte-rech { display: none; }
+}
 </style>
 <link rel="stylesheet" href="/assets/filtres-entrees.css">
 </head>
@@ -1637,11 +1683,12 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
         <input id="q-input" type="text" data-clarity-mask="true" placeholder="Mots-clés (ex. Actuaire, Data Scientist)" aria-label="Mots-clés"/>
       </div>
       <div class="sdiv"></div>
-      <div class="sf loc-field">
+      <div class="sf loc-field" id="loc-champ">
         <svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="color:var(--gris-doux)"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
         <input id="city-input" type="text" data-clarity-mask="true" placeholder="Localisation" aria-label="Localisation"/>
       </div>
-      <button class="btn-srch" onclick="applySearch()">Rechercher</button>
+      <button class="btn-lieu" id="btn-lieu" type="button" aria-expanded="false" aria-controls="loc-champ"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span>Lieu</span></button>
+      <button class="btn-srch" onclick="applySearch()"><span class="srch-txt">Rechercher</span><svg class="srch-loupe" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
     </div>
     <div class="voile-filtres" id="voile-filtres" hidden onclick="fermerFiltres(true)"></div>
     <!-- Le bouton et la rangee de filtres vivent dans le meme conteneur : sans
@@ -2119,6 +2166,7 @@ function resetFilters() {
   // rafraichissement, elles gardaient leurs coches et affichaient un choix
   // que la liste ne filtrait plus.
   rafraichirMultiSelects();
+  if (window.majBoutonLieu) window.majBoutonLieu();
   loadJobs(1);
 }
 
@@ -3178,6 +3226,55 @@ function ouvrirAlerte(bouton) {
   mail.focus();
 }
 
+/* ── Recherche compacte (téléphone) : le bouton « Lieu » ouvre le champ. ── */
+document.addEventListener('DOMContentLoaded', function () {
+  var b = document.getElementById('btn-lieu');
+  var barre = document.querySelector('.sbar');
+  var champ = document.getElementById('city-input');
+  if (!b || !barre || !champ) return;
+  function maj() {
+    b.setAttribute('aria-expanded', barre.classList.contains('lieu-ouvert') ? 'true' : 'false');
+    b.classList.toggle('actif', champ.value.trim() !== '');
+  }
+  b.addEventListener('click', function () {
+    barre.classList.toggle('lieu-ouvert');
+    maj();
+    if (barre.classList.contains('lieu-ouvert')) champ.focus();
+  });
+  champ.addEventListener('input', maj);
+  if (champ.value.trim()) barre.classList.add('lieu-ouvert');
+  maj();
+  window.majBoutonLieu = maj;
+});
+
+/* La barre fixe du téléphone ouvre la même modale que la cloche d'une offre,
+   avec les critères de la recherche en cours (mots-clés, lieu, filtres). */
+function criteresRecherche() {
+  var f = currentFilters();
+  var liste = [];
+  if (f.q) liste.push(f.q);
+  if (f.city) liste.push(f.city);
+  ['contract-filter', 'specialty-filter', 'experience-filter', 'ats-filter', 'date-filter'].forEach(function (id) {
+    var champ = document.getElementById(id);
+    String((champ && champ.value) || '').split(',').filter(Boolean).forEach(function (v) {
+      var puce = document.querySelector('#filtres-panneau [data-filtre="' + id + '"] .fp-puce[data-valeur="' + v + '"]');
+      liste.push(puce ? puce.textContent.trim() : v);
+    });
+  });
+  return liste;
+}
+function ouvrirAlerteRecherche() {
+  var criteres = criteresRecherche();
+  var f = currentFilters();
+  var titre = f.q || (criteres.length ? criteres[0] : 'Toutes les offres');
+  var pont = document.createElement('button');
+  pont.setAttribute('data-titre', titre);
+  pont.setAttribute('data-societe', criteres.length ? 'Cette recherche' : 'Toutes les nouvelles offres');
+  pont.setAttribute('data-logo', '🔔');
+  pont.setAttribute('data-criteres', JSON.stringify(criteres));
+  ouvrirAlerte(pont);
+}
+
 function fermerAlerte() {
   alerteEl('voile-alerte').hidden = true;
 }
@@ -3949,6 +4046,8 @@ afficherReleveDuJour();
 </div>
 
 <!-- ══ ALERTE — la modale ouverte par la cloche d'une carte ══ -->
+<button class="barre-alerte-rech" id="barre-alerte-rech" type="button" onclick="ouvrirAlerteRecherche()"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg><span>Créer une alerte pour cette recherche</span></button>
+
 <div class="voile-alerte" id="voile-alerte" hidden>
   <div class="modale-alerte" role="dialog" aria-modal="true" aria-labelledby="titre-alerte">
     <button class="fermer-alerte" type="button" aria-label="Fermer" onclick="fermerAlerte()">✕</button>
