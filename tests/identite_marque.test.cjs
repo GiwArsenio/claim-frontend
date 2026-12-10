@@ -1,0 +1,45 @@
+/* CLAIM-110 : identité de marque (Fraunces pour les grands titres, trait
+   corail, « Relevé du jour » partout). Vérifications statiques. */
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const lire = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
+const E = require('../assets/companies-data.js');
+
+// releveLabel : français, heure de Paris, jamais NaN
+assert.strictEqual(E.releveLabel('2026-12-10T06:00:00Z'), '10 déc., 07 h 00');
+assert.strictEqual(E.releveLabel('2026-07-10T05:30:00Z'), '10 juil., 07 h 30');
+assert.strictEqual(E.releveLabel(''), '');
+assert.strictEqual(E.releveLabel(null), '');
+assert.strictEqual(E.releveLabel('pas une date'), '');
+
+// Fraunces : fichier, licence, déclaration, variable de titrage
+assert.ok(fs.statSync(path.join(__dirname, '../assets/polices/Fraunces-latin-variable.woff2')).size < 50000, 'Fraunces reste légère');
+assert.ok(fs.existsSync(path.join(__dirname, '../assets/polices/Fraunces-LICENSE.txt')), 'licence');
+assert.ok(lire('assets/polices.css').includes("font-family: 'Fraunces'"));
+assert.ok(lire('assets/theme.css').includes('--police-titre:'));
+const accueil = lire('index.html');
+assert.ok(accueil.includes('.hero h1 { font-family: var(--police-titre)'), 'le titre de l\'accueil est en Fraunces');
+assert.ok(accueil.includes('Fraunces-latin-variable.woff2" as="font"'), 'préchargée sur l\'accueil');
+// Le texte courant reste en Inter : la variable n'est posée que sur des titres
+const emplois = (accueil + lire('assets/accueil-pourquoi.css') + lire('assets/accueil-releve.css')).match(/font-family: var\(--police-titre\)/g) || [];
+assert.ok(emplois.length >= 4 && emplois.length <= 8, 'police de titrage sur peu de sélecteurs : ' + emplois.length);
+
+// Trait corail et pastille « Nouveau »
+assert.ok(lire('assets/theme.css').includes('.titre-trait'));
+assert.ok((accueil.match(/class="titre-trait"/g) || []).length >= 5);
+assert.ok(accueil.includes('cdate--nouveau') && lire('job-board.html').includes('cdate--nouveau'));
+
+// Relevé du jour : liste, fiche du board, fiche autonome et Worker
+const board = lire('job-board.html');
+assert.ok(board.includes('id="pl-releve"') && board.includes('afficherReleveDuJour();'));
+assert.ok(board.includes('releveFicheHtml(j)'));
+assert.ok(lire('api/offre.js').includes('releve-fiche'));
+assert.ok(lire('src/pages/_offre-rendu.js').includes('releve-fiche'));
+
+// Image de partage : source et générateur dans le dépôt, aucun chiffre du jour
+const og = lire('tools/og-image/og-image.html');
+assert.ok(og.includes('Fraunces') && og.includes('Relevé du jour'));
+assert.ok(!/\b\d{3}\s*offres/.test(og), 'aucun nombre d\'offres écrit dans l\'image');
+assert.ok(fs.existsSync(path.join(__dirname, '../tools/generer-og-image.cjs')));
+console.log('identite_marque OK');

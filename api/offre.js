@@ -228,6 +228,8 @@ async function construire(job, urlCanonique) {
     // la candidature réelle, pas le souhait.
     directApply: false,
   };
+  const quandReleve = ANNUAIRE && ANNUAIRE.releveLabel ? ANNUAIRE.releveLabel(job.first_seen_at) : '';
+  const releveFiche = quandReleve ? `<p class="releve-fiche">Offre relevée le ${echapper(quandReleve)}</p>` : '';
   const datePublique = job.published_at || job.source_published_at || job.first_seen_at;
   if ((datePublique || '').length >= 10) {
     offre.datePosted = datePublique.slice(0, 10);
@@ -367,6 +369,7 @@ ${societe.logo_url
  .enveloppe { max-width:46rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
  .retour { display:inline-block; margin-bottom:1.25rem; color:var(--teal); text-decoration:none; font-weight:600; font-size:.9375rem; }
  h1 { font-size:1.6rem; margin:0 0 .4rem; line-height:1.25; }
+ .releve-fiche { margin:-.4rem 0 .9rem; font-size:.8125rem; font-weight:600; color:var(--gris); }
  .societe { display:flex; align-items:center; gap:.55rem; color:var(--gris); font-size:1rem; font-weight:600; margin-bottom:.9rem; }
  /* Tuile d'identité de l'employeur. Même dessin que les cartes, à l'échelle
     de la page de lecture : elle situe l'entreprise sans concurrencer le titre. */
@@ -586,6 +589,7 @@ ${BLOC_CONSENTEMENT}
   <a class="retour" id="retour-offre" href="/job-board.html">← Toutes les offres</a>
   <h1>${echapper(titreAffiche)}</h1>
   <div class="societe">${tuileSociete}<span>${echapper(nomSociete)}</span></div>
+  ${releveFiche}
   <div class="pastilles">${pastilles.join('')}</div>
   ${corps || '<p>Description non disponible.</p>'}
   ${competences}

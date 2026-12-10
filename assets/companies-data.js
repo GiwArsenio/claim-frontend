@@ -652,6 +652,19 @@
     return mois <= 1 ? 'publiée il y a 1 mois' : 'publiée il y a ' + mois + ' mois';
   }
 
+  // « 10 déc., 07 h 00 » : le moment d'un relevé, dit en français dans l'heure
+  // de Paris. C'est le repère du « Relevé du jour » (CLAIM-110) : le même mot
+  // sur l'accueil, la liste, la fiche et l'image de partage. Vide si la date
+  // n'est pas exploitable : jamais « NaN » ni une heure inventée.
+  function releveLabel(iso) {
+    var t = Date.parse(iso || '');
+    if (!isFinite(t)) return '';
+    var d = new Date(t);
+    var jour = d.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short' });
+    var hm = d.toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).split(':');
+    return jour + ', ' + hm[0] + ' h ' + hm[1];
+  }
+
 
   /* ── Domaines des employeurs ─────────────────────────────────────────────
      Un slug, un domaine. C'est la donnée vraie. Le service qui fournit
@@ -893,6 +906,7 @@
 
   return {
     publicationLabel: publicationLabel,
+    releveLabel: releveLabel,
     AVANTAGES: AVANTAGES,
     TYPES: TYPES,
     PROFILS: PROFILS,
