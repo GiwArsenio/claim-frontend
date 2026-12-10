@@ -15,7 +15,10 @@
       qu'un pays inventé ; la fonction ne lève jamais d'erreur ;
    4. valeur sans code (« Paris », « Casablanca (Maroc) ») : rendue inchangée,
       donc la fonction est idempotente ;
-   5. valeur vide ou absente : chaîne vide.
+   5. valeur vide ou absente : chaîne vide ;
+   6. résidus de gras markdown (« **** ») : retirés ; une phrase qui n'est pas un
+      lieu (« Poste à pourvoir à partir du… », constatée sur une offre APICIL le
+      10/12/2026) n'est pas affichée : chaîne vide.
 
    Même source pour les trois surfaces : l'accueil, le board et la fiche
    autonome (rendue côté serveur).
@@ -74,10 +77,14 @@
   /* « FR, Paris » : deux lettres capitales, une virgule, le reste est le lieu. */
   const AVEC_CODE = /^([A-Z]{2})\s*,\s*(\S.*)$/;
 
+  /* Une date de prise de poste lue à la place du lieu. */
+  const PAS_UN_LIEU = /pourvoir|à partir du|a partir du/i;
+
   function formaterLieu(brut) {
     if (brut === null || brut === undefined) return '';
-    const texte = String(brut).trim();
+    const texte = String(brut).replace(/\*+/g, '').trim();
     if (!texte) return '';
+    if (PAS_UN_LIEU.test(texte)) return '';
 
     const trouve = AVEC_CODE.exec(texte);
     if (!trouve) return texte;
