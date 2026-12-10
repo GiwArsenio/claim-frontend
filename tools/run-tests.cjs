@@ -122,6 +122,7 @@ const FAMILLES = {
     'tests/accueil_etat_erreur.test.cjs',
     'tests/employeurs_accessibles.test.cjs',
     'tests/cibles_tactiles.test.cjs',
+    'tests/mobile_grille5.test.cjs',
     'tests/board_etat_erreur.test.cjs',
     'tests/pourquoi_structure.test.cjs',
     'tests/accueil_releve.test.cjs',
