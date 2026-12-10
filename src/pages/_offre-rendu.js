@@ -362,14 +362,14 @@ ${societe.logo_url
  * { box-sizing:border-box; }
  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--encre); line-height:1.65; }
  .enveloppe { max-width:46rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
- .retour { display:inline-block; margin-bottom:1.25rem; color:var(--teal); text-decoration:none; font-weight:600; font-size:.9rem; }
+ .retour { display:inline-block; margin-bottom:1.25rem; color:var(--teal); text-decoration:none; font-weight:600; font-size:.9375rem; }
  h1 { font-size:1.6rem; margin:0 0 .4rem; line-height:1.25; }
  .societe { display:flex; align-items:center; gap:.55rem; color:var(--gris); font-size:1rem; font-weight:600; margin-bottom:.9rem; }
  /* Tuile d'identité de l'employeur. Même dessin que les cartes, à l'échelle
     de la page de lecture : elle situe l'entreprise sans concurrencer le titre. */
  .slogo { width:26px; height:26px; border-radius:.375rem; flex-shrink:0; position:relative; overflow:hidden;
    display:inline-flex; align-items:center; justify-content:center; color: var(--blanc); font-weight:900;
-   font-size:11px; letter-spacing:-.02em; }
+   font-size:12px; letter-spacing:-.02em; }
  .slogo img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
    border-radius:inherit; padding:2px; }
  /* Fond clair pour un logo ; la couleur de la marque garde les initiales. */
@@ -388,15 +388,15 @@ ${societe.logo_url
  .competences { margin:1.8rem 0 1.4rem; }
  .competences h2 { font-size:1rem; margin:0 0 .6rem; }
  .comp-famille { display:flex; flex-wrap:wrap; gap:.5rem .8rem; align-items:baseline; margin:0 0 .4rem; }
- .comp-libelle { font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--gris); min-width:9.5rem; }
+ .comp-libelle { font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:var(--gris); min-width:9.5rem; }
  .comp-liste { display:flex; flex-wrap:wrap; gap:.35rem; }
- .comp-tag { display:inline-block; padding:2px 9px; border:1px solid var(--bord-carte); border-radius:9999px; background:var(--surface-2); font-size:.76rem; font-weight:600; color:var(--encre-forte); }
+ .comp-tag { display:inline-block; padding:2px 9px; border:1px solid var(--bord-carte); border-radius:9999px; background:var(--surface-2); font-size:.75rem; font-weight:600; color:var(--encre-forte); }
  .comp-note { font-size:.75rem; color:var(--gris); margin:.7rem 0 0; }
- .pastille { display:inline-block !important; width:fit-content; max-width:100%; padding:3px 10px; border:1px solid var(--bord-carte); border-radius:9999px; background:var(--surface-2); font-size:.78rem; font-weight:600; color:var(--encre-forte); overflow-wrap:anywhere; white-space:normal; line-height:1.4; }
+ .pastille { display:inline-block !important; width:fit-content; max-width:100%; padding:3px 10px; border:1px solid var(--bord-carte); border-radius:9999px; background:var(--surface-2); font-size:.75rem; font-weight:600; color:var(--encre-forte); overflow-wrap:anywhere; white-space:normal; line-height:1.4; }
  .pastille-ville { background:var(--teal-clair); border-color:var(--teal-bord); color:var(--teal-texte); }
  .pastille-salaire { background:var(--vert-clair); border-color:var(--vert-bord); color:var(--vert-texte); }
  .pastille-specialite { background:var(--teal-clair); border-color:var(--teal-bord); color:var(--teal-texte); }
- h2 { font-size:1.05rem; margin:1.8rem 0 .5rem; }
+ h2 { font-size:1.0625rem; margin:1.8rem 0 .5rem; }
  p { margin:0 0 .7rem; color:var(--gris-texte); }
  /* Structure éditoriale venue de la source : listes, emphases, sous-titres. */
  ul, ol { margin:0 0 .9rem; padding-left:1.3rem; color:var(--gris-texte); }
@@ -404,10 +404,10 @@ ${societe.logo_url
  li > ul, li > ol { margin:.25rem 0 .1rem; }
  strong, b { color:var(--encre); }
  em, i { font-style:italic; }
- h3, h4, h5, h6 { font-size:.98rem; margin:1.2rem 0 .4rem; color:var(--encre); }
+ h3, h4, h5, h6 { font-size:1rem; margin:1.2rem 0 .4rem; color:var(--encre); }
  blockquote { margin:0 0 .9rem; padding-left:.8rem; border-left:3px solid var(--teal-bord); color:var(--gris-texte); }
  a { color:var(--teal); }
- .pied { margin-top:2.5rem; padding-top:1.2rem; border-top:1px solid var(--bord); font-size:.85rem; color:var(--gris); }
+ .pied { margin-top:2.5rem; padding-top:1.2rem; border-top:1px solid var(--bord); font-size:.875rem; color:var(--gris); }
  .pied a { color:var(--teal); font-weight:600; }
 
  /* ── La fiche est une carte sur le champ gris ──
@@ -465,18 +465,18 @@ ${societe.logo_url
   .consent-sceau .ic { width: 20px; height: 20px; }
   
   .consent-titre {
-    margin: 0 0 .1rem; font-size: .95rem; font-weight: 700;
+    margin: 0 0 .1rem; font-size: .9375rem; font-weight: 700;
     color: var(--encre); line-height: 1.35; letter-spacing: -.005em;
   }
   .consent-texte {
-    margin: 0; font-size: .845rem; color: var(--gris);
+    margin: 0; font-size: .8125rem; color: var(--gris);
     line-height: 1.55; max-width: 48rem;
   }
   
   .consent-boutons { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
   
   .consent button {
-    font: inherit; font-size: .845rem; font-weight: 600;
+    font: inherit; font-size: .8125rem; font-weight: 600;
     height: 40px; padding: 0 1.1rem; border-radius: .5rem;
     cursor: pointer; white-space: nowrap;
     transition: background .15s ease, border-color .15s ease, color .15s ease;
@@ -496,7 +496,7 @@ ${societe.logo_url
   @media (max-width: 780px) {
     .consent { padding: .95rem 0; }
     .consent-interieur { grid-template-columns: 1fr; padding: 0 1.1rem; gap: .8rem; }
-    .consent-texte { font-size: .82rem; }
+    .consent-texte { font-size: .8125rem; }
     .consent-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
     .consent button { height: 42px; padding: 0 .75rem; }
   }
@@ -509,12 +509,12 @@ ${societe.logo_url
         border-top: 2px solid rgba(255,255,255,.28); }
   #ft .ft-top { display: flex; align-items: center; justify-content: space-between;
                 gap: 1rem; flex-wrap: wrap; max-width: 62rem; margin: 0 auto; width: 100%; }
-  #ft .ft-logo { font-size: .95rem; font-weight: 900; color: var(--blanc);
-                 letter-spacing: -.05em; text-decoration: none; }
+  #ft .ft-logo { font-size: .9375rem; font-weight: 900; color: var(--blanc);
+                 letter-spacing: -.05em; text-decoration: none; display: inline-block; padding: .4rem 0; }
   #ft .ft-logo:hover { color: var(--blanc-survol); }
   #ft .ft-links { display: flex; gap: .4rem; flex-wrap: wrap; }
   #ft .ft-links a { color: rgba(255,255,255,0.9); text-decoration: none; font-size: .75rem;
-                    font-weight: 500; padding: .2rem .5rem; border-radius: .25rem;
+                    font-weight: 500; padding: .4rem .6rem; border-radius: .25rem;
                     border: 1px solid rgba(255,255,255,.15); transition: background .15s, color .15s; }
   #ft .ft-links a:hover { background: var(--surbrillance); color: var(--blanc); }
   #ft .ft-copy { font-size: .75rem; color: rgba(255,255,255,0.9); margin-top: .15rem; }

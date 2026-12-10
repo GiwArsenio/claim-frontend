@@ -53,7 +53,7 @@ console.log('Ville display tests passed');
 
 // Typography aligned across page; resting cards have visible border and shadow.
 // T05 : l'étiquette .kl passe de 10 à 11 px (plancher de lisibilité du site).
-assert.ok(html.includes('.kl { font-size: 11px;'));
+assert.ok(html.includes('.kl { font-size: 12px;'));
 // Les couleurs viennent des jetons du theme : la carte et la colonne
 // doivent rester sur les memes roles de couleur (bordure de carte, fond de
 // colonne), quel que soit le theme actif.
@@ -233,6 +233,10 @@ context.blocks = vm.runInContext('descriptionBlocks(brut)', context);
 // Array.from replacer dans le domaine hote : un tableau cree dans le contexte
 // vm n a pas le meme prototype, et le comparateur strict le refuse.
 assert.deepEqual(Array.from(context.blocks), ['Ligne1', 'Ligne2 suite']);
+// Un bloc sans lettre ni chiffre (« . ») est un résidu : il ne s'affiche pas
+// (description MGEN, constat du 10/12/2026).
+context.brut = 'MGEN\n.\nConnaissez-vous MGEN ?\n•\n2026';
+assert.deepEqual(Array.from(vm.runInContext('descriptionBlocks(brut)', context)), ['MGEN', 'Connaissez-vous MGEN ?', '2026']);
 console.log('Entity decoding tests passed');
 
 // Sections : ordre respecté, chacune dépliable, icône propre.

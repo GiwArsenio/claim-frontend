@@ -41,6 +41,12 @@ for (const [code, pays] of Object.entries(attendus)) {
   assert.equal(rendu, code === 'FR' ? 'Ville' : 'Ville (' + pays + ')', 'code ' + code);
 }
 
+// Une date de prise de poste n'est pas un lieu (offre APICIL, constat du 10/12/2026),
+// et les résidus de gras markdown disparaissent.
+assert.equal(formaterLieu('****Poste à pourvoir à partir du:****'), '', 'phrase de date : pas de lieu');
+assert.equal(formaterLieu('**Paris**'), 'Paris', 'astérisques retirés');
+assert.equal(formaterLieu('FR, Paris'), 'Paris', 'le cas normal ne change pas');
+
 // Code inconnu : la valeur brute, jamais d'erreur ni de pays inventé.
 assert.equal(formaterLieu('XX, Quelquepart'), 'XX, Quelquepart');
 // Vide ou absent : chaîne vide, sans erreur.
