@@ -1610,9 +1610,9 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
 /* ══ Téléphone — grille 5 (CLAIM-112) ══
    Recherche sur une ligne (poste + « Lieu » + loupe), filtres à 40 px,
    barre d'alerte fixe en bas de la liste. Le bureau ne change pas. */
-.btn-lieu, .barre-alerte-rech { display: none; }
+.btn-lieu, .barre-alerte-rech, .btn-srch .srch-loupe { display: none; }
 @media (max-width: 768px) {
-  body:not(.barre-collee) .sbar { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .25rem; }
+  body:not(.barre-collee) .sbar { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .5rem .5rem; }
   body:not(.barre-collee) .sbar > .sf:first-child { order: 1; flex: 1 1 0; min-width: 0; }
   body:not(.barre-collee) .sbar .btn-lieu {
     order: 2; display: inline-flex; align-items: center; gap: .3rem; flex: none;
@@ -1624,6 +1624,7 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
   body:not(.barre-collee) .sbar .btn-srch {
     order: 3; flex: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; margin: 0;
     display: inline-flex; align-items: center; justify-content: center; }
+  body:not(.barre-collee) .sbar .srch-loupe { display: block; }
   body:not(.barre-collee) .sbar .srch-txt {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   body:not(.barre-collee) .sbar .loc-field { order: 4; flex: 1 0 100%; display: none; border-top: 1px solid var(--bord-doux); }
