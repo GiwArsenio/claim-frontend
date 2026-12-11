@@ -500,8 +500,10 @@ html[data-theme="nuit"] select.chip {
     .hero .sbar { display: none; }
     .cta-offres { display: flex; align-items: center; justify-content: center; gap: .7rem;
       box-sizing: border-box; min-height: 60px; margin: .25rem 0; padding: 0 1.25rem;
-      border-radius: 9999px; background: var(--teal-fond); color: var(--blanc); text-decoration: none;
+      border-radius: 9999px; background: var(--corail-vif); color: #fff; text-decoration: none;
       font-size: 1.125rem; font-weight: 800; box-shadow: var(--ombre-2); }
+    /* En nuit, --corail-vif devient un corail clair : on garde l'aplat foncé du jour (blanc dessus : 6,0:1). */
+    html[data-theme="nuit"] .cta-offres { background: #b03c17; color: #fff; }
     .cta-offres:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
     .cta-offres svg { flex: none; }
     .sbar { flex-direction: column; border-radius: var(--r-l); padding: .25rem;
@@ -989,7 +991,7 @@ html[data-theme="nuit"] body {
     <p class="sub">
       Chaque matin, Claim! relève les offres directement sur les sites carrières de
       <strong id="chiffre-sources"><span aria-hidden="true" style="visibility:hidden">00 </span>employeurs</strong>
-      (assureurs, mutuelles, institutions de prévoyance, réassureurs, courtiers, cabinets de conseil…).
+      (assureurs, mutuelles, réassureurs, cabinets de conseil…).
       Vous n'avez rien à trier : tout ce qui est
       ici relève de votre métier.
     </p>
@@ -1006,7 +1008,7 @@ html[data-theme="nuit"] body {
       </div>
       <button class="btn-srch" type="submit">Rechercher</button>
     </form>
-    <a class="cta-offres" id="cta-offres" href="/job-board.html"><span>Découvrir les offres du jour</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+    <a class="cta-offres" id="cta-offres" href="/job-board.html"><span>Découvrez les offres du jour</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
 
     <!-- Les mêmes filtres que le board : ils ouvrent la liste sur le critère
          choisi plutôt que de filtrer une grille qui n'en montre que six. -->
