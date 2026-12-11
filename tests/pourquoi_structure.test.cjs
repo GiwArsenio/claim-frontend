@@ -81,8 +81,12 @@ function mesurer() {
     const cs = getComputedStyle(e);
     const bordureComplete = ['Top', 'Right', 'Bottom', 'Left'].every((c) => cote(cs, c));
     const ombre = cs.boxShadow !== 'none';
-    const rond = parseFloat(cs.borderTopLeftRadius) > 0;
-    return bordureComplete || ombre || (rond && cs.backgroundColor !== 'rgba(0, 0, 0, 0)');
+    /* Depuis le 11/12/2026 le site n'a plus de coins arrondis : une tuile se
+       reconnaît à un fond propre, différent de celui de son parent. */
+    const fond = cs.backgroundColor;
+    const fondParent = e.parentElement ? getComputedStyle(e.parentElement).backgroundColor : fond;
+    const tuile = e !== section && fond !== 'rgba(0, 0, 0, 0)' && fond !== fondParent;
+    return bordureComplete || ombre || tuile;
   }).map((e) => e.className || e.tagName);
 
   const pastilles = [...section.querySelectorAll('svg')].map((svg) => {
