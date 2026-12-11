@@ -1613,14 +1613,24 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
   /* Boutons de filtre : 40 px (décision du propriétaire, 10/12/2026). */
   .rangee-filtres.filtres-entrees .filtre-entree { height: 40px; min-height: 40px; }
 
-  /* Barre d'alerte : la liste s'arrête au-dessus, aucune carte n'est recouverte. */
+  /* Barre d'alerte : pastille corail flottante, deux lignes ; la liste s'arrête au-dessus, aucune carte n'est recouverte. */
   .barre-alerte-rech {
-    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 800;
-    box-sizing: border-box; height: calc(52px + env(safe-area-inset-bottom, 0px));
-    padding: 0 1rem env(safe-area-inset-bottom, 0px); align-items: center; justify-content: center; gap: .5rem;
-    border: 0; background: var(--teal); color: #fff; font: inherit; font-size: .9375rem; font-weight: 700; cursor: pointer; }
-  html[data-theme="nuit"] .barre-alerte-rech { color: #06222a; }
-  .pl { padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)); }
+    display: flex; position: fixed; left: .9rem; right: .9rem; bottom: calc(.8rem + env(safe-area-inset-bottom, 0px)); z-index: 800;
+    box-sizing: border-box; height: 68px; padding: 0 1rem 0 .85rem; align-items: center; justify-content: flex-start; gap: .8rem;
+    border: 0; border-radius: 9999px; background: var(--corail-vif); color: #fff; box-shadow: var(--ombre-forte);
+    font: inherit; text-align: left; cursor: pointer; }
+  html[data-theme="nuit"] .barre-alerte-rech { color: #2a0f08; }
+  .barre-alerte-rech .alerte-rond { flex: none; width: 46px; height: 46px; border-radius: 50%; background: #fff; color: var(--teal-fond);
+    display: flex; align-items: center; justify-content: center; }
+  html[data-theme="nuit"] .barre-alerte-rech .alerte-rond { background: #2a0f08; color: var(--corail-vif); }
+  .barre-alerte-rech .alerte-txt { flex: 1; display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+  .barre-alerte-rech .alerte-txt b { font-size: 1.0625rem; font-weight: 800; }
+  .barre-alerte-rech .alerte-txt small { font-size: .8125rem; font-weight: 500; }
+  .barre-alerte-rech > svg { flex: none; }
+
+  /* Bas de page réduit au téléphone : la mention « Fait avec ♥… » est retirée ; © et le crédit Hunter.io restent. */
+  #ft .ft-copy > span:nth-child(3), #ft .ft-copy > span:nth-child(4) { display: none; }
+  .pl { padding-bottom: calc(68px + 1.6rem + env(safe-area-inset-bottom, 0px)); }
   body.filtres-ouverts .barre-alerte-rech,
   body:has(#split.detail-open) .barre-alerte-rech,
   body:has(#claim-consentement:not([hidden])) .barre-alerte-rech { display: none; }
@@ -3986,7 +3996,7 @@ loadJobs();
 </div>
 
 <!-- ══ ALERTE — la modale ouverte par la cloche d'une carte ══ -->
-<button class="barre-alerte-rech" id="barre-alerte-rech" type="button" onclick="ouvrirAlerteRecherche()"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg><span>Créer une alerte pour cette recherche</span></button>
+<button class="barre-alerte-rech" id="barre-alerte-rech" type="button" onclick="ouvrirAlerteRecherche()"><span class="alerte-rond"><svg class="ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></span><span class="alerte-txt"><b>Ne ratez aucune offre</b><small>Créez une alerte pour cette recherche</small></span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></button>
 
 <div class="voile-alerte" id="voile-alerte" hidden>
   <div class="modale-alerte" role="dialog" aria-modal="true" aria-labelledby="titre-alerte">

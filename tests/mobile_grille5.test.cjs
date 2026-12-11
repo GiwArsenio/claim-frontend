@@ -100,8 +100,9 @@ test('grille 5 — board : la barre fixe ouvre la modale d\'alerte et ne recouvr
       const b = document.querySelector('#barre-alerte-rech').getBoundingClientRect();
       return { h: b.height, bas: b.bottom, haut: b.top, vp: innerHeight, texte: document.querySelector('#barre-alerte-rech').textContent.trim() };
     });
-    assert.ok(barre.h >= 52 && Math.abs(barre.bas - barre.vp) < 1, 'barre de 52 px collée en bas');
-    assert.equal(barre.texte, 'Créer une alerte pour cette recherche');
+    assert.ok(barre.h >= 60 && barre.vp - barre.bas >= 8 && barre.vp - barre.bas <= 24, `pastille flottante près du bas (${barre.h} px de haut, ${barre.vp - barre.bas} px du bas)`);
+    assert.equal(barre.texte, 'Ne ratez aucune offreCréez une alerte pour cette recherche');
+    assert.ok(await page.evaluate(() => document.querySelector('#barre-alerte-rech .alerte-rond svg').getBoundingClientRect().width >= 28), 'la cloche mesure 28 px');
 
     // Au bas de la liste, le dernier élément se termine au-dessus de la barre.
     const finListe = await page.evaluate(async () => {
@@ -117,6 +118,13 @@ test('grille 5 — board : la barre fixe ouvre la modale d\'alerte et ne recouvr
     assert.equal(await page.locator('#voile-alerte').isVisible(), true, 'la modale d\'alerte s\'ouvre');
     const criteres = await page.$$eval('#chips-alerte .chip-alerte:not(.chip-ajout-alerte)', (n) => n.map((c) => c.textContent.replace('✕', '').trim()));
     assert.deepEqual(criteres, ['actuaire'], 'le critère est celui de la recherche en cours');
+    /* Bas de page réduit : © et crédit Hunter.io visibles, « Fait avec… » retiré. */
+    const pied = await page.evaluate(() => {
+      const t = [...document.querySelectorAll('#ft .ft-copy > span')].filter((e) => e.getClientRects().length).map((e) => e.textContent.trim()).join(' ');
+      return { t, fond: getComputedStyle(document.querySelector('#barre-alerte-rech')).backgroundColor };
+    });
+    assert.ok(/© 2026 Claim your job/.test(pied.t) && /Hunter\.io/.test(pied.t) && !/Fait avec/.test(pied.t), `bas de page : ${pied.t}`);
+    assert.equal(pied.fond, 'rgb(176, 60, 23)', 'la barre d\'alerte est en corail');
     await ctx.close();
 
     const bureau = await ouvrir(BUREAU, '/job-board.html');
@@ -126,6 +134,7 @@ test('grille 5 — board : la barre fixe ouvre la modale d\'alerte et ne recouvr
         .filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().height),
     }));
     assert.equal(b.barre, 'none', 'pas de barre d\'alerte au bureau');
+    assert.ok(await bureau.page.evaluate(() => /Fait avec/.test([...document.querySelectorAll('#ft .ft-copy > span')].filter((e) => e.getClientRects().length).map((e) => e.textContent).join(' '))), 'au bureau, la mention « Fait avec » reste');
     assert.ok(b.filtres.every((h) => h === 30), `les filtres gardent 30 px au bureau (${b.filtres})`);
     await bureau.ctx.close();
   } finally {
