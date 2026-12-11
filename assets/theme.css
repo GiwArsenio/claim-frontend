@@ -62,17 +62,17 @@
   --enveloppe-lecture: 46rem;
   --duree: .15s;
 
-  /* ── Rayons de bordure : angles droits partout ──
-     Décision du propriétaire du 11/12/2026 : « des bouts droits et non ronds
-     partout sur le site » (cartes, boutons, pastilles…). Les trois crans
-     restent comme jetons, tous à 0. Avant : 6 / 12 / 18 px (08/12/2026),
-     et 9999 px pour les pastilles.
-     Seule forme ronde conservée : 50 % (un cercle : icônes, pastilles de
-     couleur). Une valeur en dur dans une page est une erreur de revue :
+  /* ── Rayons de bordure : un arrondi très léger, partout ──
+     Décision du propriétaire du 11/12/2026 : 4 px sur tous les coins
+     (cartes, boutons, pastilles, champs…), après un essai en angles droits
+     le même jour. Les trois crans restent des jetons, tous à 4 px.
+     Avant : 6 / 12 / 18 px (08/12/2026) et 9999 px pour les pastilles.
+     Seule autre forme : 50 % (un cercle : icônes, points de couleur).
+     Une valeur en dur dans une page est une erreur de revue :
      tests/jetons_design.test.cjs la refuse. */
-  --r-s: 0;
-  --r-m: 0;
-  --r-l: 0;
+  --r-s: 4px;
+  --r-m: 4px;
+  --r-l: 4px;
 
   /* ── Surfaces ── */
   --fond: #fff;              /* le plan de la page */
@@ -393,7 +393,7 @@ html[data-theme="nuit"] select {
 .bascule-theme {
   display: inline-flex; align-items: center; justify-content: center;
   width: 34px; height: 34px; flex-shrink: 0;
-  border-radius: 0; border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: var(--r-m); border: 1px solid rgba(255, 255, 255, .28);
   background: rgba(255, 255, 255, .12); color: #fff;
   cursor: pointer; padding: 0; transition: background .15s ease;
 }
@@ -449,7 +449,7 @@ html[data-theme="nuit"] .bascule-theme:hover {
   font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
-  border-radius: 0;
+  border-radius: 0 0 var(--r-m) 0;
   transform: translateY(-120%);
   /* Pas de fondu : le lien doit apparaître net au premier Tab. */
   transition: none;
@@ -585,7 +585,7 @@ section.chantier[tabindex="-1"]:focus { outline: none; }
   background: var(--corail-pale);
   color: var(--corail-texte);
   border: 1px solid var(--corail-bord);
-  border-radius: 0;
+  border-radius: var(--r-m);
   padding: 1px 9px;
   font-weight: 700;
 }
