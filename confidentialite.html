@@ -50,14 +50,14 @@
   .nav-links a::before { content: ''; position: absolute; inset: -10px -8px; }
   .nav-links a.on { color: var(--blanc); border-bottom: 2px solid #fff; padding-bottom: 2px; }
   .nav-links a.on:hover { color: var(--blanc); border-bottom-color: var(--blanc-survol); }
-  .btn-cta { background: var(--surface); color: var(--teal); padding: .45rem 1.2rem; border-radius: .5rem;
+  .btn-cta { background: var(--surface); color: var(--teal); padding: .45rem 1.2rem; border-radius: 0;
              font-weight: 700; font-size: .925rem; border: none; cursor: pointer; font-family: inherit;
              white-space: nowrap; text-decoration: none; display: inline-block;
              transition: background .15s, border-color .15s, color .15s; }
   .btn-cta:hover { background: var(--teal-survol-element); border-color: var(--teal); color: var(--encre); }
   .btn-burger { display: none; background: none; border: none; cursor: pointer; padding: .4rem;
                 flex-direction: column; gap: 5px; }
-  .btn-burger span { display: block; width: 22px; height: 2px; background: var(--blanc); border-radius: 2px; }
+  .btn-burger span { display: block; width: 22px; height: 2px; background: var(--blanc); border-radius: 0; }
 
   /* ── Pied de page ── */
   #ft { background: var(--teal-fond); color: rgba(255,255,255,.65);
@@ -68,7 +68,7 @@
   #ft .ft-logo:hover { color: var(--blanc-survol); }
   #ft .ft-links { display: flex; gap: .4rem; flex-wrap: wrap; }
   #ft .ft-links a { color: rgba(255,255,255,.6); text-decoration: none; font-size: .75rem; font-weight: 500;
-                    padding: .4rem .6rem; border-radius: .25rem; border: 1px solid rgba(255,255,255,.15);
+                    padding: .4rem .6rem; border-radius: 0; border: 1px solid rgba(255,255,255,.15);
                     transition: background .15s, color .15s; }
   #ft .ft-links a:hover { background: var(--surbrillance); color: var(--blanc); }
   #ft .ft-copy { font-size: .75rem; color: rgba(255,255,255,.35); display: flex; align-items: center; gap: .3rem; flex-wrap: wrap; }
@@ -124,7 +124,7 @@
                display: flex; flex-direction: column; }
   .bm-footer .btn-cta { display: flex; justify-content: center; align-self: stretch;
                         box-sizing: border-box; width: auto; margin: 0;
-                        padding: .65rem 1rem; font-size: .925rem; border-radius: .5rem; }
+                        padding: .65rem 1rem; font-size: .925rem; border-radius: 0; }
   .bm-mentions { display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap; }
   .bm-mentions a { color: rgba(255,255,255,.6); font-size: .75rem; text-decoration: none; display: inline-block; padding: .5rem 0; }
   .bm-mentions a:hover { color: var(--blanc); text-decoration: underline; }
@@ -147,11 +147,11 @@
   strong { color: var(--encre); }
   a { color: var(--teal); }
   a:hover { color: var(--teal-texte); }
-  .encart { background: var(--surface); border: 1px solid var(--bord); border-radius: .625rem;
+  .encart { background: var(--surface); border: 1px solid var(--bord); border-radius: 0;
             padding: 1.1rem 1.25rem; margin: 1.5rem 0; }
   .encart p:last-child { margin-bottom: 0; }
   .encart-titre { font-weight: 800; color: var(--encre); font-size: .95rem; margin: 0 0 .35rem; }
-  .carte { background: var(--surface); border: 1px solid var(--bord); border-radius: .625rem;
+  .carte { background: var(--surface); border: 1px solid var(--bord); border-radius: 0;
            padding: 1.25rem 1.4rem; margin: 1.2rem 0; }
   .carte h3 { margin-top: 0; }
   .liste-def { display: grid; gap: .1rem; margin: 0 0 1.2rem; }
@@ -160,14 +160,14 @@
   .liste-def dt { font-weight: 700; color: var(--encre); font-size: .9rem; }
   .liste-def dd { margin: 0; color: var(--gris-texte); font-size: .9rem; }
   .bouton { display: inline-block; background: var(--teal-fond); color: var(--blanc);
-            padding: .65rem 1.4rem; border-radius: .5rem; font-weight: 700; font-size: .95rem;
+            padding: .65rem 1.4rem; border-radius: 0; font-weight: 700; font-size: .95rem;
             text-decoration: none; border: 1px solid var(--teal-fond);
             transition: background .15s, border-color .15s; }
   .bouton:hover { background: var(--teal-aplat-survol); border-color: var(--teal-aplat-survol); color: var(--blanc); }
   .form-ligne { display: grid; gap: .35rem; margin-bottom: 1rem; }
   .form-ligne label { font-weight: 700; color: var(--encre); font-size: .9rem; }
   .form-ligne input, .form-ligne textarea { font: inherit; font-size: .95rem; padding: .65rem .8rem;
-    border: 1px solid var(--bord-fort); border-radius: .5rem; background: var(--surface); color: var(--encre); }
+    border: 1px solid var(--bord-fort); border-radius: 0; background: var(--surface); color: var(--encre); }
   .form-ligne input:focus-visible, .form-ligne textarea:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
   .form-ligne textarea { min-height: 9rem; resize: vertical; }
   .aide { font-size: .85rem; color: var(--gris-doux); margin: -.5rem 0 1rem; }
@@ -215,7 +215,7 @@
   #hd .nav-links a.on { color: var(--blanc); border-bottom: 2px solid #fff; padding-bottom: 2px; }
   #hd .nav-links a.on:hover { color: var(--blanc); border-bottom-color: var(--blanc-survol); }
   #hd .btn-cta { background: var(--surface); color: var(--teal); padding: .45rem 1.2rem;
-                 border-radius: .5rem; font-weight: 700; font-size: .925rem; border: none;
+                 border-radius: 0; font-weight: 700; font-size: .925rem; border: none;
                  cursor: pointer; font-family: inherit; white-space: nowrap;
                  text-decoration: none; display: inline-block;
                  transition: background .15s, border-color .15s, color .15s; }
@@ -223,10 +223,10 @@
                        color: var(--encre); }
   #hd .btn-burger { display: none; flex-direction: column; justify-content: center; gap: 5px;
                      width: 36px; height: 36px; background: rgba(255, 255, 255, .15);
-                     border: none; border-radius: .4rem; cursor: pointer;
+                     border: none; border-radius: 0; cursor: pointer;
                      padding: 7px 8px; flex-shrink: 0; }
   #hd .btn-burger span { display: block; height: 2px; background: var(--surface);
-                         border-radius: 2px; transition: transform .25s, opacity .2s; }
+                         border-radius: 0; transition: transform .25s, opacity .2s; }
   #hd .btn-burger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
   #hd .btn-burger.open span:nth-child(2) { opacity: 0; }
   #hd .btn-burger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
@@ -441,7 +441,7 @@ body {
   <style>
     .bouton-retrait {
       background: var(--surface); color: var(--encre); border: 1px solid var(--bord-fort);
-      border-radius: .5rem; padding: .55rem 1rem; font: inherit; cursor: pointer;
+      border-radius: 0; padding: .55rem 1rem; font: inherit; cursor: pointer;
     }
     .bouton-retrait:hover { background: var(--champ); }
     .bouton-retrait:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }

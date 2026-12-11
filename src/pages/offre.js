@@ -34,7 +34,7 @@ function pageAbsente(titre, message, siteUrl) {
   .expir__badge { display: inline-block; font: 700 .75rem/1 var(--police, system-ui);
     text-transform: uppercase; letter-spacing: .12em; color: var(--gris-doux, #5c6870);
     background: var(--surface-2, #f5f8f9); border: 1px solid var(--bord, #e2e9ec);
-    border-radius: 999px; padding: .55rem 1.1rem; margin-bottom: 1.75rem; }
+    border-radius: 0; padding: .55rem 1.1rem; margin-bottom: 1.75rem; }
   .expir h1 { font: 800 clamp(1.75rem, 4vw, 2.5rem)/1.15 var(--police, system-ui);
     color: var(--encre, #191c1d); letter-spacing: -.03em; margin: 0 0 1rem; }
   .expir p { font-size: 1.05rem; line-height: 1.65; color: var(--gris-texte, #3c494c);
@@ -42,7 +42,7 @@ function pageAbsente(titre, message, siteUrl) {
   .expir__actions { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
   .expir__cta { display: inline-flex; align-items: center; gap: .55rem;
     font: 700 .95rem/1 var(--police, system-ui); padding: .95rem 1.65rem;
-    border-radius: 12px; text-decoration: none; }
+    border-radius: 0; text-decoration: none; }
   .expir__cta--principal { background: var(--teal, #006876); color: #fff; }
   .expir__cta--principal:hover { filter: brightness(1.08); }
   .expir__cta--secondaire { background: var(--surface, #fff); color: var(--encre, #191c1d);
