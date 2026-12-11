@@ -158,7 +158,7 @@ test('grille 5 — accueil : phrase d\'introduction courte et bouton d\'appel au
     });
     assert.ok(/mutuelles/.test(t.texte) && /Chaque matin, Claim! relève les offres directement sur les sites carrières de/.test(t.texte) && /relève de votre métier\.$/.test(t.texte), `phrase complète attendue (${t.texte})`);
     assert.equal(t.sbar, 'none', 'pas de barre de recherche au téléphone');
-    assert.equal(t.cta, 'Découvrir les offres du jour');
+    assert.equal(t.cta, 'Découvrez les offres du jour');
     assert.match(t.href, /job-board\.html$/);
     assert.ok(t.h >= 56 && t.l >= 0 && t.r <= t.vw, `bouton d'appel : ${t.h} px de haut, ${t.l} → ${t.r} sur ${t.vw}`);
     await ctx.close();
