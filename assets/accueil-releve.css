@@ -189,6 +189,19 @@
 }
 @media (max-width: 480px) {
   .releve { max-width: none; }
+  /* Téléphone : le panneau est pensé pour tenir en entier dans le premier
+     écran (390 × 844 px), sous la recherche (CLAIM-112, 11/12/2026). La
+     jauge se resserre et les marges aussi ; les textes restent à 12 px au
+     moins. */
+  .hero-grille { gap: 1rem; }
+  .releve-haut { padding-top: .8rem; }
+  .releve-tete { margin-bottom: .35rem; }
+  .releve-jauge { width: min(230px, 100%); }
+  .releve-libelle { margin-top: .15rem; }
+  .releve-bas { padding: .8rem 1rem 1rem; }
+  .releve-tuile { padding: .4rem .7rem; }
+  .releve-tuile dt { font-size: 1.125rem; }
+  .releve-pastilles { margin-top: .7rem; }
 }
 @media (max-width: 360px) {
   .releve-haut, .releve-bas { padding-left: 1rem; padding-right: 1rem; }

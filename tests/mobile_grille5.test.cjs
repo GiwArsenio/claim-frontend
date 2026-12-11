@@ -159,3 +159,24 @@ test('grille 5 — accueil : une seule phrase d\'introduction au téléphone', a
     await aide.arreterServeur();
   }
 });
+
+test('grille 5 — accueil : le « Relevé du jour » tient en entier dans le premier écran (390 × 844)', async () => {
+  await aide.demarrerServeur();
+  await aide.demarrerNavigateur();
+  try {
+    const { ctx, page } = await ouvrir({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, '/index.html');
+    const m = await page.evaluate(() => {
+      const b = document.querySelector('.releve').getBoundingClientRect();
+      const pastilles = [...document.querySelectorAll('.releve-pastilles li')].map((e) => parseFloat(getComputedStyle(e).fontSize));
+      return { bas: b.bottom, vh: innerHeight, pastilles, deborde: document.documentElement.scrollWidth > innerWidth + 1 };
+    });
+    assert.ok(m.bas <= m.vh, `le panneau se termine à ${Math.round(m.bas)} px, l'écran en mesure ${m.vh}`);
+    assert.ok(m.pastilles.every((t) => t >= 12), `texte des pastilles sous 12 px (${m.pastilles})`);
+    assert.equal(m.deborde, false, 'défilement horizontal');
+    await page.screenshot({ path: process.env.CAPTURE_RELEVE || '/dev/null' });
+    await ctx.close();
+  } finally {
+    await aide.arreterNavigateur();
+    await aide.arreterServeur();
+  }
+});
