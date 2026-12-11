@@ -5,8 +5,8 @@
    l'échelle posée dans assets/theme.css et appliquée par
    tools/codemod-jetons-design.cjs :
 
-     rayons  --r-s 6 px · --r-m 12 px · --r-l 18 px (adoucis le 08/12/2026), plus 0, inherit, 50 % (cercle)
-             et 9999 px (pastille) ; aucune autre valeur en dur ;
+     rayons  --r-s · --r-m · --r-l tous à 0 (angles droits partout, décision du 11/12/2026), plus 0, inherit, 50 % (cercle)
+             plus de pilule à 9999 px ; aucune autre valeur en dur ;
      ombres  --ombre-1 · --ombre-2 · --ombre-forte, plus l'anneau d'une carte
              sélectionnée ; deux ombres laissées en l'état et nommées ici
              (bandeau de consentement exclu de la feuille de route ; liséré de
@@ -32,7 +32,7 @@ const PERIMETRE = ['index.html', 'job-board.html', 'assets/theme.css', 'assets/a
 const theme = lire('assets/theme.css');
 const jour = theme.slice(theme.indexOf(':root {'), theme.indexOf('html[data-theme="nuit"] {'));
 const nuit = theme.slice(theme.indexOf('html[data-theme="nuit"] {'));
-for (const [nom, valeur] of [['--r-s', '6px'], ['--r-m', '12px'], ['--r-l', '18px']]) {
+for (const [nom, valeur] of [['--r-s', '0'], ['--r-m', '0'], ['--r-l', '0']]) {
   assert.ok(new RegExp(nom + ':\\s*' + valeur + ';').test(jour), `${nom} vaut ${valeur} dans :root`);
 }
 for (const nom of ['--ombre-1', '--ombre-2', '--ombre-forte']) {
@@ -74,7 +74,7 @@ assert.ok(utilises.size <= 3, `au plus trois ombres distinctes (jetons), trouvé
 assert.ok(utilises.has('var(--ombre-1)') && utilises.has('var(--ombre-2)'), 'les deux jetons principaux servent');
 
 // ── 4. Les valeurs verrouillées par d'autres tests restent ce qu'elles sont ──
-assert.ok(/\.pastille \{[^}]*border-radius: 9999px/.test(lire('job-board.html')), 'la pastille reste une pilule (9999px)');
+assert.ok(/\.pastille \{[^}]*border-radius: 0/.test(lire('job-board.html')), 'la pastille a des angles droits (décision du 11/12/2026)');
 
 // ── 5. Le codemod : table, idempotence, refus des valeurs inconnues ──
 const rayon = (v) => codemod.convertirRayon(v).valeur;

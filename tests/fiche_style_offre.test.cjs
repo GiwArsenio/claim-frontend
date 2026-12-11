@@ -67,7 +67,7 @@ for (const selecteur of ['.pastille', '.pastille-ville', '.pastille-salaire', '.
     );
   }
 }
-assert.equal(valeur(html, '.pastille', 'border-radius'), '9999px', 'une pastille est une pilule');
+assert.equal(valeur(html, '.pastille', 'border-radius'), '0', 'une pastille a des angles droits (décision du 11/12/2026)');
 
 // ── Échelle de titres et espacements ──
 assert.equal(valeur(html, '.dtitle', 'font-size'), valeur(modele, 'h1', 'font-size'),
