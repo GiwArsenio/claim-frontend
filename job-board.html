@@ -1618,8 +1618,11 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
     display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 800;
     box-sizing: border-box; height: calc(52px + env(safe-area-inset-bottom, 0px));
     padding: 0 1rem env(safe-area-inset-bottom, 0px); align-items: center; justify-content: center; gap: .5rem;
-    border: 0; background: var(--teal); color: #fff; font: inherit; font-size: .9375rem; font-weight: 700; cursor: pointer; }
-  html[data-theme="nuit"] .barre-alerte-rech { color: #06222a; }
+    border: 0; background: var(--corail-vif); color: #fff; font: inherit; font-size: .9375rem; font-weight: 700; cursor: pointer; }
+  html[data-theme="nuit"] .barre-alerte-rech { color: #2a0f08; }
+
+  /* Bas de page réduit au téléphone : la mention « Fait avec ♥… » est retirée ; © et le crédit Hunter.io restent. */
+  #ft .ft-copy > span:nth-child(3), #ft .ft-copy > span:nth-child(4) { display: none; }
   .pl { padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)); }
   body.filtres-ouverts .barre-alerte-rech,
   body:has(#split.detail-open) .barre-alerte-rech,
