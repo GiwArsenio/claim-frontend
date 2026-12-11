@@ -136,45 +136,68 @@ test('grille 5 — board : la barre fixe ouvre la modale d\'alerte et ne recouvr
   }
 });
 
-test('grille 5 — accueil : une seule phrase d\'introduction au téléphone', async () => {
+test('grille 5 — accueil : phrase d\'introduction courte et bouton d\'appel au téléphone, barre de recherche au bureau', async () => {
   await aide.demarrerServeur();
   await aide.demarrerNavigateur();
   try {
     const { ctx, page } = await ouvrir(TEL, '/index.html');
     const t = await page.evaluate(() => {
       const sub = document.querySelector('.hero .sub');
-      return { texte: sub.innerText.replace(/\s+/g, ' ').trim(), suite: getComputedStyle(sub.querySelector('.sub-suite')).display };
+      const cta = document.querySelector('#cta-offres');
+      const r = cta.getBoundingClientRect();
+      return { texte: sub.innerText.replace(/\s+/g, ' ').trim(), suite: getComputedStyle(sub.querySelector('.sub-suite')).display,
+        sbar: getComputedStyle(document.querySelector('.hero .sbar')).display,
+        cta: cta.textContent.trim(), href: cta.getAttribute('href'), h: r.height, l: r.left, r: r.right, vw: innerWidth };
     });
     assert.equal(t.suite, 'none');
-    assert.ok(!/mutuelles|courtiers/.test(t.texte), `la liste des employeurs est repliée (${t.texte})`);
-    assert.ok(t.texte.endsWith('.'), 'la phrase se termine par un point');
+    assert.ok(!/mutuelles|courtiers/.test(t.texte) && t.texte.endsWith('.'), `phrase courte attendue (${t.texte})`);
+    assert.equal(t.sbar, 'none', 'pas de barre de recherche au téléphone');
+    assert.equal(t.cta, 'Découvrir les offres du jour');
+    assert.match(t.href, /job-board\.html$/);
+    assert.ok(t.h >= 56 && t.l >= 0 && t.r <= t.vw, `bouton d'appel : ${t.h} px de haut, ${t.l} → ${t.r} sur ${t.vw}`);
     await ctx.close();
 
     const bureau = await ouvrir(BUREAU, '/index.html');
-    const long = await bureau.page.evaluate(() => document.querySelector('.hero .sub').innerText);
-    assert.ok(/mutuelles/.test(long), 'au bureau, le texte complet reste');
+    const b = await bureau.page.evaluate(() => ({
+      long: document.querySelector('.hero .sub').innerText,
+      sbar: getComputedStyle(document.querySelector('.hero .sbar')).display,
+      cta: getComputedStyle(document.querySelector('#cta-offres')).display }));
+    assert.ok(/mutuelles/.test(b.long), 'au bureau, le texte complet reste');
+    assert.notEqual(b.sbar, 'none', 'au bureau, la barre de recherche reste');
+    assert.equal(b.cta, 'none', 'pas de bouton d\'appel au bureau');
     await bureau.ctx.close();
+
+    // Le bouton mène bien à la page des offres.
+    const nav = await ouvrir(TEL, '/index.html');
+    await nav.page.click('#cta-offres');
+    await aide.attendre(nav.page, 800);
+    assert.match(new URL(nav.page.url()).pathname, /job-board\.html$/);
+    await nav.ctx.close();
   } finally {
     await aide.arreterNavigateur();
     await aide.arreterServeur();
   }
 });
 
-test('grille 5 — accueil : le « Relevé du jour » tient en entier dans le premier écran (390 × 844)', async () => {
+test('grille 5 — accueil : le « Relevé du jour » tient en entier dans un écran de 640 à 664 px de haut', async () => {
   await aide.demarrerServeur();
   await aide.demarrerNavigateur();
   try {
-    const { ctx, page } = await ouvrir({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, '/index.html');
-    const m = await page.evaluate(() => {
-      const b = document.querySelector('.releve').getBoundingClientRect();
-      const pastilles = [...document.querySelectorAll('.releve-pastilles li')].map((e) => parseFloat(getComputedStyle(e).fontSize));
-      return { bas: b.bottom, vh: innerHeight, pastilles, deborde: document.documentElement.scrollWidth > innerWidth + 1 };
-    });
-    assert.ok(m.bas <= m.vh, `le panneau se termine à ${Math.round(m.bas)} px, l'écran en mesure ${m.vh}`);
-    assert.ok(m.pastilles.every((t) => t >= 12), `texte des pastilles sous 12 px (${m.pastilles})`);
-    assert.equal(m.deborde, false, 'défilement horizontal');
-    if (process.env.CAPTURE_RELEVE) await page.screenshot({ path: process.env.CAPTURE_RELEVE });
-    await ctx.close();
+    for (const [w, h] of [[390, 664], [360, 640], [390, 844]]) {
+      const { ctx, page } = await ouvrir({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true }, '/index.html');
+      const m = await page.evaluate(() => {
+        const b = document.querySelector('.releve').getBoundingClientRect();
+        const pastilles = [...document.querySelectorAll('.releve-pastilles li')].map((e) => parseFloat(getComputedStyle(e).fontSize));
+        return { bas: b.bottom, vh: innerHeight, pastilles, deborde: document.documentElement.scrollWidth > innerWidth + 1,
+                 tuiles: getComputedStyle(document.querySelector('.releve-tuiles')).display };
+      });
+      assert.ok(m.bas <= m.vh, `${w} × ${h} : le panneau se termine à ${Math.round(m.bas)} px, l'écran en mesure ${m.vh}`);
+      assert.ok(m.pastilles.every((t) => t >= 12), `texte des pastilles sous 12 px (${m.pastilles})`);
+      assert.equal(m.deborde, false, 'défilement horizontal');
+      assert.equal(m.tuiles, 'none');
+      if (process.env.CAPTURE_RELEVE && h === 664) await page.screenshot({ path: process.env.CAPTURE_RELEVE });
+      await ctx.close();
+    }
   } finally {
     await aide.arreterNavigateur();
     await aide.arreterServeur();
