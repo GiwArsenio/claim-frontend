@@ -101,7 +101,8 @@ test('grille 5 — board : la barre fixe ouvre la modale d\'alerte et ne recouvr
       return { h: b.height, bas: b.bottom, haut: b.top, vp: innerHeight, texte: document.querySelector('#barre-alerte-rech').textContent.trim() };
     });
     assert.ok(barre.h >= 52 && Math.abs(barre.bas - barre.vp) < 1, 'barre de 52 px collée en bas');
-    assert.equal(barre.texte, 'Créer une alerte pour cette recherche');
+    assert.equal(barre.texte, 'Créez une alerte');
+    assert.ok(await page.evaluate(() => document.querySelector('#barre-alerte-rech svg').getBoundingClientRect().width >= 28), 'la cloche mesure 28 px');
 
     // Au bas de la liste, le dernier élément se termine au-dessus de la barre.
     const finListe = await page.evaluate(async () => {
