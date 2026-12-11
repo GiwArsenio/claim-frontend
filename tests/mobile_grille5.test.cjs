@@ -149,7 +149,7 @@ test('grille 5 — accueil : phrase d\'introduction courte et bouton d\'appel au
         sbar: getComputedStyle(document.querySelector('.hero .sbar')).display,
         cta: cta.textContent.trim(), href: cta.getAttribute('href'), h: r.height, l: r.left, r: r.right, vw: innerWidth };
     });
-    assert.ok(/mutuelles/.test(t.texte) && /Chaque matin, nous relevons/.test(t.texte) && /relève de votre métier\.$/.test(t.texte), `phrase complète attendue (${t.texte})`);
+    assert.ok(/mutuelles/.test(t.texte) && /Chaque matin, nous relevons les offres de/.test(t.texte) && /relève de votre métier\.$/.test(t.texte), `phrase complète attendue (${t.texte})`);
     assert.equal(t.sbar, 'none', 'pas de barre de recherche au téléphone');
     assert.equal(t.cta, 'Découvrir les offres du jour');
     assert.match(t.href, /job-board\.html$/);
