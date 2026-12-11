@@ -28,6 +28,8 @@ source libre, puis mesuré : la taille naturelle est notée ici.
 | Suravenir | `suravenir.svg` | 300 × 62 | `suravenir.fr/wp-content/uploads/2025/09/logo-2025.svg` |
 | Verlingue | `verlingue.png` | 280 × 96 | `verlingue.fr` — logo courtier en assurances |
 | Natixis | `natixis.png` | 360 × 62 | `recrutement.bpce.fr` — logotype de la marque |
+| Henner | `henner.png` | 757 × 891 | `henner.com/wp-content/uploads/2024/08/logo-henner.png` (relevé le 11/12/2026) |
+| Bessé | `besse.svg` | 90 × 90 (vectoriel) | `besse.fr` — logo dessiné dans la page (SVG en ligne, blanc) ; couleurs reprises de la feuille de style du site (`.Logo--dark #carre { fill: #114979 }`), cadré sur le carré sans l'accroche « Conseil en assurances », illisible à 26 px ; fond blanc ajouté sous le carré (les lettres sont découpées dedans et laissaient voir le fond sombre en mode nuit) (relevé le 11/12/2026) |
 | SMACL | `smacl.png` | 203 × 119 | `smacl.fr/ref-images-web/smacl_logo.png` |
 | Shift Technology | `shift-technology.svg` | — | `shift-technology.com` |
 | Sia Partners | `sia-partners.svg` | — | `sia-partners.com` |

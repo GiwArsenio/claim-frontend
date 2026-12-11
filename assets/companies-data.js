@@ -671,16 +671,15 @@
      l'image est une politique, décidée juste après — les deux ne se
      mélangent plus.
 
-     Quatorze entrées portent une adresse directe, parce que leur logo n'est
+     Certaines entrées portent une adresse directe, parce que leur logo n'est
      pas un favicon : ce sont les fichiers du dossier logos/, servis par
      notre propre domaine. Une valeur qui commence par « / » est un fichier
      du dépôt ; une valeur contenant « :// » est une adresse externe
      (BPCE vient de Wikimedia).
 
-     Ces quatorze fichiers ont été relevés sur le site de l'employeur lui-même
-     ou sur une source libre, puis mesurés : le plus petit fait 185 px de
-     large, le plus grand 3 508. Le dossier logos/CHANGELOG.md dit d'où
-     vient chacun. */
+     Ces fichiers ont été relevés sur le site de l'employeur lui-même ou sur
+     une source libre, puis mesurés. Le dossier logos/CHANGELOG.md dit d'où
+     vient chacun, avec sa taille. */
   var DOMAINES = {
     "abeille": "/logos/abeille.png",
     "acm": "acm.fr",
@@ -754,6 +753,10 @@
     "wtw": "wtwco.com",
     "zelros": "zelros.com",
     "bpce": "/logos/bpce.png",
+    "besse": "/logos/besse.svg",
+    "henner": "/logos/henner.png",
+    "hannover_re": "hannover-re.com",
+    "marsh_france": "marsh.com",
     "shift_technology": "/logos/shift-technology.svg",
     "sia": "/logos/sia-partners.svg",
   };
@@ -773,6 +776,7 @@
     "ca-assurances": "wp_ca_assurances",
     "ca_assurances": "wp_ca_assurances",
     "cnp-assurances": "cnp",
+    "cnp_assurances": "cnp",
     "groupama": "groupama_gan",
     "malakoff_humanis": "malakoff-humanis",
     "sg_assurances": "sg-assurances",
@@ -797,7 +801,7 @@
 
      Hunter exige un lien de retour en contrepartie : il figure en pied de
      page, sur chaque surface qui affiche un logo. */
-  var FOURNISSEUR_HUNTER = { "actelior.fr": true, "addactis.com": true, "ag2rlamondiale.fr": true, "alan.com": true, "aon.com": true, "april.fr": true, "cm-arkea.com": true, "coface.fr": true, "covea.eu": true, "deloitte.com": true, "diot-siaci.com": true, "ey.com": true, "garance.fr": true, "generali.fr": true, "groupagrica.com": true, "kpmg.fr": true, "la-france-mutualiste.fr": true, "macsf.fr": true, "matmut.fr": true, "mazars.fr": true, "milliman.com": true, "natixis.com": true, "suravenir.fr": true, "verlingue.fr": true, "ca-assurances.com": true, "wtwco.com": true, "zelros.com": true };
+  var FOURNISSEUR_HUNTER = { "actelior.fr": true, "addactis.com": true, "ag2rlamondiale.fr": true, "alan.com": true, "aon.com": true, "april.fr": true, "cm-arkea.com": true, "coface.fr": true, "covea.eu": true, "deloitte.com": true, "diot-siaci.com": true, "ey.com": true, "garance.fr": true, "generali.fr": true, "groupagrica.com": true, "kpmg.fr": true, "la-france-mutualiste.fr": true, "macsf.fr": true, "matmut.fr": true, "mazars.fr": true, "milliman.com": true, "natixis.com": true, "suravenir.fr": true, "verlingue.fr": true, "ca-assurances.com": true, "wtwco.com": true, "zelros.com": true, "cnp.fr": true, "hannover-re.com": true, "marsh.com": true };
 
   /* ── Ceux dont aucun fournisseur n'a le logo ─────────────────────────────
      Google ne signale pas une absence : faute de favicon, il sert une icône
@@ -854,6 +858,9 @@
     'seyna.eu': 1,
     'assurances.societegenerale.com': 1,
     'wtwco.com': 1,
+    'marsh.com': 1,
+    '/logos/besse.svg': 1,
+    '/logos/henner.png': 1,
 
   };
 
