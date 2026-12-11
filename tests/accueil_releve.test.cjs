@@ -185,11 +185,11 @@ test('T12 — le panneau montre les valeurs de /stats/published, sans prendre la
 
       /* Les identifiants du bandeau d'origine existent toujours. */
       const ids = await page.evaluate(() => ['f-offres', 'f-employeurs', 'f-sources', 'f-releve',
-        'f-releve-libelle', 'chiffre-hero'].filter((id) => !document.getElementById(id)));
+        'f-releve-libelle', 'chiffre-sources'].filter((id) => !document.getElementById(id)));
       assert.deepEqual(ids, [], 'des identifiants du bandeau ont disparu');
 
-      /* Et le texte d'introduction reprend le total. */
-      assert.equal(await page.locator('#chiffre-hero').innerText(), `${TOTAL} offres`);
+      /* Et le texte d'introduction reprend le nombre de sites carrières. */
+      assert.match(await page.locator('#chiffre-sources').innerText(), /^\d+ sites carrières$/);
     } finally {
       await ctx.close();
     }
@@ -418,11 +418,11 @@ test('T12 — au chargement normal, le hero ne bouge pas quand les chiffres arri
           premiere: window.__premiere,
           fin: window.__mesure(),
           offres: document.getElementById('f-offres').textContent.trim(),
-          texte: document.getElementById('chiffre-hero').textContent.trim(),
+          texte: document.getElementById('chiffre-sources').textContent.trim(),
         }));
         assert.equal(r.offres, String(TOTAL), 'les chiffres ne sont pas arrivés');
         assert.ok(r.premiere, 'aucune mesure avant l\'arrivée des chiffres');
-        assert.notEqual(r.texte, 'Les offres', 'le sous-titre n\'a pas reçu son chiffre');
+        assert.ok(!/^00 /.test(r.texte) && /^\d+ sites carrières$/.test(r.texte), `le sous-titre n'a pas reçu son chiffre (${r.texte})`);
         for (const nom of Object.keys(r.premiere)) {
           const d = r.fin[nom].haut - r.premiere[nom].haut;
           const h = r.fin[nom].hauteur - r.premiere[nom].hauteur;

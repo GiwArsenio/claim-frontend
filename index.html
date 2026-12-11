@@ -117,12 +117,8 @@
              }
   .hero h1 em { color: var(--teal); font-style: normal; }
   .hero .sub { color: var(--gris); font-size: 1.0625rem; max-width: 62ch; margin: 0 0 1.75rem; }
-  /* Téléphone : une seule phrase (CLAIM-112). */
-  .hero .sub .sub-fin { display: none; }
   .cta-offres { display: none; }
   @media (max-width: 768px) {
-    .hero .sub .sub-suite { display: none; }
-    .hero .sub .sub-fin { display: inline; }
     .hero .sub { margin-bottom: 1rem; }
   }
   .hero .sub strong { color: var(--encre); font-weight: 700; }
@@ -991,10 +987,10 @@ html[data-theme="nuit"] body {
    <div class="hero-texte">
     <h1>Toutes les offres en <em>actuariat</em>, <em>data</em> et <em>IA</em> en <span class="surligne">assurance.</span></h1>
     <p class="sub">
-      <strong id="chiffre-hero">Les offres</strong> en ligne, relevées chaque matin sur
-      <strong id="chiffre-sources">les sites carrières</strong> des employeurs<span class="sub-fin" aria-hidden="true">.</span><span class="sub-suite"> — assureurs, mutuelles,
-      courtiers, cabinets de conseil et réassurance. Vous n'avez rien à trier : tout ce qui est
-      ici relève de votre métier.</span>
+      Chaque matin, nous relevons les offres de
+      <strong id="chiffre-sources"><span aria-hidden="true" style="visibility:hidden">00 </span>sites carrières</strong> d'employeurs (assureurs, mutuelles, courtiers,
+      réassureurs, cabinets de conseil…). Vous n'avez rien à trier : tout ce qui est
+      ici relève de votre métier.
     </p>
 
         <form class="sbar" action="/job-board.html" method="get">
@@ -1620,9 +1616,8 @@ async function chargerChiffres() {
     window.addEventListener('resize', lacher);
   }
 
-  document.getElementById('chiffre-hero').textContent = `${stats.jobs_online} offres`;
   if (stats.sources_tracked) {
-    document.getElementById('chiffre-sources').textContent = `${stats.sources_tracked} sources`;
+    document.getElementById('chiffre-sources').textContent = `${stats.sources_tracked} sites carrières`;
   }
 
   const compte = document.getElementById('compte-employeurs');

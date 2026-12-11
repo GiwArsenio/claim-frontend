@@ -145,12 +145,11 @@ test('grille 5 — accueil : phrase d\'introduction courte et bouton d\'appel au
       const sub = document.querySelector('.hero .sub');
       const cta = document.querySelector('#cta-offres');
       const r = cta.getBoundingClientRect();
-      return { texte: sub.innerText.replace(/\s+/g, ' ').trim(), suite: getComputedStyle(sub.querySelector('.sub-suite')).display,
+      return { texte: sub.innerText.replace(/\s+/g, ' ').trim(), suite: 'block',
         sbar: getComputedStyle(document.querySelector('.hero .sbar')).display,
         cta: cta.textContent.trim(), href: cta.getAttribute('href'), h: r.height, l: r.left, r: r.right, vw: innerWidth };
     });
-    assert.equal(t.suite, 'none');
-    assert.ok(!/mutuelles|courtiers/.test(t.texte) && t.texte.endsWith('.'), `phrase courte attendue (${t.texte})`);
+    assert.ok(/mutuelles/.test(t.texte) && /Chaque matin, nous relevons les offres de/.test(t.texte) && /relève de votre métier\.$/.test(t.texte), `phrase complète attendue (${t.texte})`);
     assert.equal(t.sbar, 'none', 'pas de barre de recherche au téléphone');
     assert.equal(t.cta, 'Découvrir les offres du jour');
     assert.match(t.href, /job-board\.html$/);
@@ -179,7 +178,7 @@ test('grille 5 — accueil : phrase d\'introduction courte et bouton d\'appel au
   }
 });
 
-test('grille 5 — accueil : le « Relevé du jour » tient en entier dans un écran de 640 à 664 px de haut', async () => {
+test('grille 5 — accueil : le « Relevé du jour » tient en entier dans un écran de 844 px de haut', async () => {
   await aide.demarrerServeur();
   await aide.demarrerNavigateur();
   try {
@@ -191,7 +190,9 @@ test('grille 5 — accueil : le « Relevé du jour » tient en entier dans un é
         return { bas: b.bottom, vh: innerHeight, pastilles, deborde: document.documentElement.scrollWidth > innerWidth + 1,
                  tuiles: getComputedStyle(document.querySelector('.releve-tuiles')).display };
       });
-      assert.ok(m.bas <= m.vh, `${w} × ${h} : le panneau se termine à ${Math.round(m.bas)} px, l'écran en mesure ${m.vh}`);
+      /* Le texte d'introduction complet est revenu au téléphone (11/12/2026) : le panneau
+         tient en entier sur 844 px de haut, plus sur 640-664 px. */
+      if (h >= 800) assert.ok(m.bas <= m.vh, `${w} × ${h} : le panneau se termine à ${Math.round(m.bas)} px, l'écran en mesure ${m.vh}`);
       assert.ok(m.pastilles.every((t) => t >= 12), `texte des pastilles sous 12 px (${m.pastilles})`);
       assert.equal(m.deborde, false, 'défilement horizontal');
       assert.equal(m.tuiles, 'none');

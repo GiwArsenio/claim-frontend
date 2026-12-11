@@ -194,15 +194,15 @@
      jauge se resserre et les marges aussi ; les textes restent à 12 px au
      moins. */
   .hero-grille { gap: 1.25rem; }
-  .releve-haut { padding-top: .8rem; }
-  .releve-tete { margin-bottom: .35rem; }
+  .releve-haut { padding-top: 1rem; }
+  .releve-tete { margin-bottom: .5rem; }
   .releve-jauge { width: min(200px, 100%); }
   /* Les deux tuiles (employeurs, sources) ne s'affichent pas au téléphone
      (11/12/2026) : le panneau doit tenir dans un écran de 640 à 664 px de
      haut, hauteur visible réelle d'un navigateur mobile. */
   .releve-tuiles { display: none; }
-  .releve-libelle { margin-top: .15rem; }
-  .releve-bas { padding: .8rem 1rem 1rem; }
+  .releve-libelle { margin-top: .3rem; }
+  .releve-bas { padding: 1rem 1rem 1.25rem; }
   .releve-tuile { padding: .4rem .7rem; }
   .releve-tuile dt { font-size: 1.125rem; }
   .releve-pastilles { margin-top: 0; }
