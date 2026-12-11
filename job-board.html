@@ -280,8 +280,6 @@ html[data-theme="nuit"] select.chip {
 .pl { width: var(--colonne-liste); flex-shrink: 0; display: flex; flex-direction: column; background: var(--surface-liste); border-right: 1px solid rgba(187,201,204,.25); overflow-y: auto; overflow-x: hidden; }
 .pl::-webkit-scrollbar { width: 3px; }
 .pl::-webkit-scrollbar-thumb { background: var(--gris-pale); border-radius: var(--r-l); }
-.pl-releve { flex-shrink: 0; margin: 0 1.375rem .35rem; padding: .4rem .7rem; border-radius: var(--r-m); background: var(--teal-pale, #e6f2f3); font-size: .8125rem; font-weight: 600; color: var(--encre); }
-.pl-releve b { font-weight: 800; }
 .releve-fiche { margin: .1rem 0 .5rem; font-size: .8125rem; font-weight: 600; color: var(--gris); }
 .pl-hd { flex-shrink: 0; padding: .625rem 1.375rem .35rem; font-size: .75rem; font-weight: 700; color: var(--gris-doux); text-transform: uppercase; letter-spacing: .1em; background: var(--surface-liste); }
 .feed { padding: .35rem .875rem .875rem; display: flex; flex-direction: column; gap: .65rem; }
@@ -1608,28 +1606,10 @@ a.ctitle:hover { text-decoration: underline; text-underline-offset: .18em; }
 a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
 
 /* ══ Téléphone — grille 5 (CLAIM-112) ══
-   Recherche sur une ligne (poste + « Lieu » + loupe), filtres à 40 px,
-   barre d'alerte fixe en bas de la liste. Le bureau ne change pas. */
-.btn-lieu, .barre-alerte-rech, .btn-srch .srch-loupe { display: none; }
+   Filtres à 40 px, barre d'alerte fixe en bas de la liste. La recherche
+   garde sa forme d'origine (retour du 11/12/2026). Le bureau ne change pas. */
+.barre-alerte-rech { display: none; }
 @media (max-width: 768px) {
-  body:not(.barre-collee) .sbar { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .5rem .5rem; }
-  body:not(.barre-collee) .sbar > .sf:first-child { order: 1; flex: 1 1 0; min-width: 0; }
-  body:not(.barre-collee) .sbar .btn-lieu {
-    order: 2; display: inline-flex; align-items: center; gap: .3rem; flex: none;
-    height: 44px; padding: 0 .7rem; border: 1px solid var(--bord-doux); border-radius: var(--r-m);
-    background: transparent; color: var(--encre); font: inherit; font-size: .875rem; font-weight: 600; cursor: pointer; }
-  body:not(.barre-collee) .sbar .btn-lieu .ic { color: var(--teal); }
-  body:not(.barre-collee) .sbar .btn-lieu.actif,
-  body:not(.barre-collee) .sbar .btn-lieu[aria-expanded="true"] { border-color: var(--teal); }
-  body:not(.barre-collee) .sbar .btn-srch {
-    order: 3; flex: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; margin: 0;
-    display: inline-flex; align-items: center; justify-content: center; }
-  body:not(.barre-collee) .sbar .srch-loupe { display: block; }
-  body:not(.barre-collee) .sbar .srch-txt {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  body:not(.barre-collee) .sbar .loc-field { order: 4; flex: 1 0 100%; display: none; border-top: 1px solid var(--bord-doux); }
-  body:not(.barre-collee) .sbar.lieu-ouvert .loc-field { display: flex; }
-
   /* Boutons de filtre : 40 px (décision du propriétaire, 10/12/2026). */
   .rangee-filtres.filtres-entrees .filtre-entree { height: 40px; min-height: 40px; }
 
@@ -1684,12 +1664,11 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
         <input id="q-input" type="text" data-clarity-mask="true" placeholder="Mots-clés (ex. Actuaire, Data Scientist)" aria-label="Mots-clés"/>
       </div>
       <div class="sdiv"></div>
-      <div class="sf loc-field" id="loc-champ">
+      <div class="sf loc-field">
         <svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="color:var(--gris-doux)"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
         <input id="city-input" type="text" data-clarity-mask="true" placeholder="Localisation" aria-label="Localisation"/>
       </div>
-      <button class="btn-lieu" id="btn-lieu" type="button" aria-expanded="false" aria-controls="loc-champ"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span>Lieu</span></button>
-      <button class="btn-srch" onclick="applySearch()"><span class="srch-txt">Rechercher</span><svg class="srch-loupe" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
+      <button class="btn-srch" onclick="applySearch()">Rechercher</button>
     </div>
     <div class="voile-filtres" id="voile-filtres" hidden onclick="fermerFiltres(true)"></div>
     <!-- Le bouton et la rangee de filtres vivent dans le meme conteneur : sans
@@ -1721,7 +1700,6 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
   <main id="split" tabindex="-1">
     <div class="pl">
       <div class="pl-hd" role="status" aria-live="polite">Chargement…</div>
-      <div class="pl-releve" id="pl-releve" hidden></div>
       <div class="feed" id="feed"></div>
       <!-- Footer riche, visible après scroll des cards.
            C'est un <footer> : un lecteur d'écran doit pouvoir le sauter,
@@ -1844,22 +1822,6 @@ function releveFicheHtml(j) {
   const quand = (typeof CLAIM_ENTREPRISES !== 'undefined' && CLAIM_ENTREPRISES.releveLabel)
     ? CLAIM_ENTREPRISES.releveLabel(j.first_seen_at) : '';
   return quand ? `<p class="releve-fiche">Offre relevée le ${escapeHtml(quand)}</p>` : '';
-}
-
-// Le « Relevé du jour » au-dessus de la liste : même repère que l'accueil.
-// Un appel de plus, sans conséquence s'il échoue : la ligne reste cachée.
-async function afficherReleveDuJour() {
-  const el = document.getElementById('pl-releve');
-  if (!el || typeof CLAIM_ENTREPRISES === 'undefined' || !CLAIM_ENTREPRISES.releveLabel) return;
-  try {
-    const r = await fetch(`${API_BASE}/stats/published`);
-    if (!r.ok) return;
-    const stats = await r.json();
-    const quand = CLAIM_ENTREPRISES.releveLabel(stats && stats.last_collection_at);
-    if (!quand) return;
-    el.innerHTML = 'Relevé du jour · <b class="surligne">' + escapeHtml(quand) + '</b>';
-    el.hidden = false;
-  } catch (e) { /* la ligne reste cachée */ }
 }
 
 function renderCompanyLogo(company, cssClass) {
@@ -2167,7 +2129,6 @@ function resetFilters() {
   // rafraichissement, elles gardaient leurs coches et affichaient un choix
   // que la liste ne filtrait plus.
   rafraichirMultiSelects();
-  if (window.majBoutonLieu) window.majBoutonLieu();
   loadJobs(1);
 }
 
@@ -3227,27 +3188,6 @@ function ouvrirAlerte(bouton) {
   mail.focus();
 }
 
-/* ── Recherche compacte (téléphone) : le bouton « Lieu » ouvre le champ. ── */
-document.addEventListener('DOMContentLoaded', function () {
-  var b = document.getElementById('btn-lieu');
-  var barre = document.querySelector('.sbar');
-  var champ = document.getElementById('city-input');
-  if (!b || !barre || !champ) return;
-  function maj() {
-    b.setAttribute('aria-expanded', barre.classList.contains('lieu-ouvert') ? 'true' : 'false');
-    b.classList.toggle('actif', champ.value.trim() !== '');
-  }
-  b.addEventListener('click', function () {
-    barre.classList.toggle('lieu-ouvert');
-    maj();
-    if (barre.classList.contains('lieu-ouvert')) champ.focus();
-  });
-  champ.addEventListener('input', maj);
-  if (champ.value.trim()) barre.classList.add('lieu-ouvert');
-  maj();
-  window.majBoutonLieu = maj;
-});
-
 /* La barre fixe du téléphone ouvre la même modale que la cloche d'une offre,
    avec les critères de la recherche en cours (mots-clés, lieu, filtres). */
 function criteresRecherche() {
@@ -4017,7 +3957,6 @@ if (document.fonts && document.fonts.ready) {
 ajusterLargeurFiltres();
 plEl.addEventListener('scroll', suivreDefilementListe, { passive: true });
 loadJobs();
-afficherReleveDuJour();
 </script>
 <!-- ══ BURGER MENU DRAWER ══ -->
 <div id="burger-menu">
