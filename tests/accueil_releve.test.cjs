@@ -278,10 +278,12 @@ test('T12 — téléphone : le panneau passe sous la recherche, sans défilement
       await ouvrirAccueil(page);
       const g = await page.evaluate(() => {
         const r = (s) => document.querySelector(s).getBoundingClientRect();
+        /* Au téléphone, l'accueil n'a plus de filtres (11/12/2026) : leur boîte
+           mesure 0 et ne gêne pas la comparaison. */
         const form = r('.hero .sbar'), filtres = r('.filtres-entrees'), p = r('.releve');
         return {
           largeur: window.innerWidth,
-          formBas: form.bottom, filtresBas: filtres.bottom, panneauHaut: p.top,
+          formBas: form.bottom, filtresBas: filtres.height ? filtres.bottom : 0, panneauHaut: p.top,
           panneauGauche: p.left, panneauDroite: p.right,
           deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
         };

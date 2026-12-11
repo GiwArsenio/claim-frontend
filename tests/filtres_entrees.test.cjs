@@ -34,7 +34,9 @@ const {spawn}=require('node:child_process');
  await p.locator('.fp-fermer').click();
  assert.equal(await p.locator('#contract-filter').inputValue(),'');
  await p.goto('http://localhost:8899/index.html');
- assert.equal(await p.locator('.filtres-entrees .filtre-entree:visible').count(),width===390?3:6);
+ /* Pas de filtres sur l'accueil au téléphone (11/12/2026). */
+ assert.equal(await p.locator('.filtres-entrees .filtre-entree:visible').count(),width===390?0:6);
+ if(width===390){ assert.deepEqual(errors,[]); await p.close(); continue; }
  await p.locator('.filtres-entrees a').filter({hasText:'Spécialité'}).click();
  await p.waitForTimeout(300);
  assert(await p.locator('#filtres-panneau').isVisible());
