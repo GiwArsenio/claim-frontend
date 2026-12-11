@@ -219,7 +219,7 @@ select.chip, .msel.chip { min-width: calc(7ch + 3.2rem); }
   gap: .75rem; padding: .9rem 1.1rem .55rem; }
 .msel-feuille-titre { font-size: 1rem; font-weight: 700; color: var(--encre); }
 .msel-feuille-x { display: grid; place-items: center; width: 30px; height: 30px;
-  border: 0; border-radius: 0; background: var(--surface-2); color: var(--gris);
+  border: 0; border-radius: var(--r-m); background: var(--surface-2); color: var(--gris);
   font-size: 1rem; cursor: pointer; }
 .msel-feuille-corps { overflow-y: auto; overscroll-behavior: contain;
   padding: 0 .6rem .35rem; -webkit-overflow-scrolling: touch; }
@@ -268,7 +268,7 @@ html[data-theme="nuit"] select.chip {
    le bouton est masque et la rangee se centre comme avant. Sur telephone,
    c'est lui qui met les trois sur une ligne. */
 .rangee-filtres { display: block; }
-.badge-filtres { min-width: 1.15rem; padding: 0 .3rem; border-radius: 0;
+.badge-filtres { min-width: 1.15rem; padding: 0 .3rem; border-radius: var(--r-m);
   background: var(--teal); color: #fff; font-size: .75rem; font-weight: 700;
   line-height: 1.15rem; text-align: center; }
 .badge-filtres[hidden] { display: none; }
@@ -539,7 +539,7 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
               color: var(--encre); }
 /* Pastilles : chaque badge tient sur sa ligne, sans jamais déborder. */
 .pastille { display: inline-block !important; width: fit-content; max-width: 100%;
-  padding: 3px 10px; border: 1px solid var(--bord-carte); border-radius: 0;
+  padding: 3px 10px; border: 1px solid var(--bord-carte); border-radius: var(--r-m);
   background: var(--surface-2); font-size: .75rem; font-weight: 600; color: var(--encre-forte);
   overflow-wrap: anywhere; white-space: normal; line-height: 1.4; }
 .pastille-ville { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
@@ -580,14 +580,14 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 .desc-attente span.court { width: 58%; }
 @keyframes attente { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .desc-attente span { animation: none; } }
-.desc-more { margin-top: .35rem; padding: .3rem .7rem; border-radius: 0; border: 1px solid rgba(0,104,118,.3);
+.desc-more { margin-top: .35rem; padding: .3rem .7rem; border-radius: var(--r-m); border: 1px solid rgba(0,104,118,.3);
   background: var(--surface); color: var(--teal); font-family: inherit; font-size: .75rem; font-weight: 700; cursor: pointer; }
 .desc-more:hover { background: var(--teal-survol); }
 /* Les puces de mission ne sont plus un encadré : ce sont des listes. */
 .pb { padding: 0; }
 .mi { display: flex; align-items: flex-start; gap: .4rem; }
 .tl { display: flex; flex-wrap: wrap; gap: .3rem; }
-.tt { padding: 3px 10px; border: 1px solid var(--bord-carte); border-radius: 0; background: var(--surface-2); font-size: .75rem; font-weight: 600; color: var(--encre-forte); }
+.tt { padding: 3px 10px; border: 1px solid var(--bord-carte); border-radius: var(--r-m); background: var(--surface-2); font-size: .75rem; font-weight: 600; color: var(--encre-forte); }
 
 /* Pied : filet et texte gris, comme la page d'offre. */
 .pied { margin-top: 2.5rem; padding-top: 1.2rem; border-top: 1px solid var(--bord); font-size: .875rem; color: var(--gris); }
@@ -602,7 +602,7 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 .kl { font-size: 12px; font-weight: 700; color: var(--gris-doux); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
 .kv { font-size: .8125rem; font-weight: 700; color: var(--encre); }
 .toast-claim { position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, 1rem);
-  background: var(--encre); color: var(--blanc); padding: .55rem 1.1rem; border-radius: 0;
+  background: var(--encre); color: var(--blanc); padding: .55rem 1.1rem; border-radius: var(--r-m);
   font-size: .8125rem; font-weight: 600; opacity: 0; pointer-events: none; z-index: 9999;
   transition: opacity .2s ease, transform .2s ease; }
 .toast-claim.vu { opacity: 1; transform: translate(-50%, 0); }
@@ -1252,7 +1252,7 @@ html[data-theme="nuit"] .clogo.fond-logo.logo-inversable img { filter: invert(1)
   font: inherit; font-size: .9375rem; color: var(--gris); cursor: pointer; }
 .fp-tout-effacer:hover { color: var(--encre); text-decoration: underline; }
 .fp-afficher { background: var(--encre); color: var(--surface); border: 0;
-  border-radius: 0; padding: .7rem 1.35rem; font: inherit;
+  border-radius: var(--r-m); padding: .7rem 1.35rem; font: inherit;
   font-size: .9375rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .fp-afficher:hover { background: var(--teal); }
 
@@ -1617,7 +1617,7 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
   .barre-alerte-rech {
     display: flex; position: fixed; left: .9rem; right: .9rem; bottom: calc(.8rem + env(safe-area-inset-bottom, 0px)); z-index: 800;
     box-sizing: border-box; height: 68px; padding: 0 1rem 0 .85rem; align-items: center; justify-content: flex-start; gap: .8rem;
-    border: 0; border-radius: 0; background: var(--corail-vif); color: #fff; box-shadow: var(--ombre-forte);
+    border: 0; border-radius: var(--r-m); background: var(--corail-vif); color: #fff; box-shadow: var(--ombre-forte);
     font: inherit; text-align: left; cursor: pointer; }
   html[data-theme="nuit"] .barre-alerte-rech { color: #2a0f08; }
   .barre-alerte-rech .alerte-rond { flex: none; width: 46px; height: 46px; border-radius: 50%; background: #fff; color: var(--teal-fond);

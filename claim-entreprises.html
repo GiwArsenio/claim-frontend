@@ -43,7 +43,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
 .nav-links a { position: relative; }
 .nav-links a::before { content: ''; position: absolute; inset: -10px -8px; }
 .nav-links a.on { color: var(--blanc); border-bottom: 2px solid #fff; padding-bottom: 2px; }
-.btn-cta { background: var(--surface); color: var(--teal); padding: .45rem 1.2rem; border-radius: 0; font-weight: 700; font-size: .875rem; border: none; cursor: pointer; }
+.btn-cta { background: var(--surface); color: var(--teal); padding: .45rem 1.2rem; border-radius: var(--r-m); font-weight: 700; font-size: .875rem; border: none; cursor: pointer; }
 
 /* ── HERO ── */
 #hero-co {
@@ -68,7 +68,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
 .sbar {
   display: flex; align-items: center;
   background: var(--surface); border: 1px solid var(--bord-carte);
-  border-radius: 0;
+  border-radius: var(--r-m);
   padding: .3rem; max-width: 36rem;
   box-shadow: 0 1px 4px rgba(0,0,0,.07);
   flex: 1;
@@ -76,7 +76,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
 .sf { flex: 1; display: flex; align-items: center; padding: 0 .875rem; gap: .4rem; }
 .sf input { width: 100%; border: none; outline: none; background: transparent; font-family: inherit; font-size: .825rem; color: var(--encre); }
 .sf input::placeholder { color: rgba(108,121,124,.6); }
-.btn-srch { background: linear-gradient(135deg,var(--teal),var(--teal-vif)); color: var(--blanc); border: none; cursor: pointer; padding: .42rem 1.25rem; border-radius: 0; font-weight: 700; font-size: .8rem; white-space: nowrap; }
+.btn-srch { background: linear-gradient(135deg,var(--teal),var(--teal-vif)); color: var(--blanc); border: none; cursor: pointer; padding: .42rem 1.25rem; border-radius: var(--r-m); font-weight: 700; font-size: .8rem; white-space: nowrap; }
 
 /* Séparateur */
 .bar-sep { width: 1px; height: 1.5rem; background: rgba(187,201,204,.3); flex-shrink: 0; margin: 0 .15rem; }
@@ -91,7 +91,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
 .dd-trigger {
   display: inline-flex; align-items: center; gap: .3rem;
   padding: .28rem .75rem;
-  border-radius: 0;
+  border-radius: var(--r-m);
   background: var(--surface);
   color: var(--gris);
   font-size: .72rem;
@@ -136,7 +136,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
   left: 0;
   min-width: 200px;
   background: var(--surface);
-  border-radius: 0;
+  border-radius: var(--r-m);
   border: 1px solid rgba(187,201,204,.25);
   box-shadow: 0 8px 28px rgba(0,0,0,.1);
   padding: .5rem;
@@ -155,7 +155,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
 .dd-option {
   display: flex; align-items: center; gap: .5rem;
   padding: .38rem .625rem;
-  border-radius: 0;
+  border-radius: var(--r-m);
   font-size: .775rem; font-weight: 500; color: var(--gris-texte);
   cursor: pointer;
   transition: background .12s;
@@ -179,7 +179,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
 .chip-toggle {
   display: inline-flex; align-items: center; gap: .3rem;
   padding: .28rem .75rem;
-  border-radius: 0;
+  border-radius: var(--r-m);
   background: var(--vert-pale);
   color: var(--vert-texte);
   font-size: .72rem;
@@ -207,7 +207,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
 .btn-reset {
   display: inline-flex; align-items: center; gap: .2rem;
   padding: .28rem .65rem;
-  border-radius: 0;
+  border-radius: var(--r-m);
   background: transparent; color: var(--gris-doux);
   font-size: .68rem; font-weight: 600;
   border: 1px solid rgba(187,201,204,.3);
@@ -226,7 +226,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
 .co-count strong { color: var(--teal); font-weight: 800; }
 .afs-tag {
   display: inline-flex; align-items: center; gap: .2rem;
-  padding: 1px 7px; border-radius: 0;
+  padding: 1px 7px; border-radius: var(--r-m);
   background: var(--teal-survol); color: var(--teal);
   font-size: .6rem; font-weight: 700;
 }
@@ -234,12 +234,12 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
 /* ── GRILLE ── */
 #grid-wrap { flex: 1; min-height: 0; overflow-y: auto; padding: 0 2rem 1.5rem; }
 #grid-wrap::-webkit-scrollbar { width: 4px; }
-#grid-wrap::-webkit-scrollbar-thumb { background: var(--gris-pale); border-radius: 0; }
+#grid-wrap::-webkit-scrollbar-thumb { background: var(--gris-pale); border-radius: var(--r-m); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1rem; }
 
 /* ── CARD ENTREPRISE ── */
 .ec {
-  background: var(--surface); border-radius: 0;
+  background: var(--surface); border-radius: var(--r-m);
   border: 1.5px solid rgba(187,201,204,.18);
   box-shadow: 0 1px 4px rgba(0,0,0,.04);
   overflow: hidden; cursor: pointer;
@@ -251,7 +251,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
 .ec-banner { height: 68px; position: relative; flex-shrink: 0; }
 .ec-logo {
   position: absolute; bottom: -18px; left: 1.25rem;
-  width: 52px; height: 52px; border-radius: 0;
+  width: 52px; height: 52px; border-radius: var(--r-m);
   display: flex; align-items: center; justify-content: center;
   color: var(--blanc); font-weight: 900; font-size: 11px;
   border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.12);
@@ -262,7 +262,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
   position: absolute; top: .625rem; right: .875rem;
   background: rgba(255,255,255,.92); color: var(--vert);
   font-size: .6rem; font-weight: 800;
-  padding: 2px 8px; border-radius: 0;
+  padding: 2px 8px; border-radius: var(--r-m);
   display: flex; align-items: center; gap: 4px;
 }
 .ec-badge .dot-pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--vert); flex-shrink: 0; animation: pulse 1.8s ease-in-out infinite; }
@@ -278,16 +278,16 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
 .ec-kv { font-size: .775rem; font-weight: 700; color: var(--encre); }
 .ec-remote {
   display: inline-flex; align-items: center; gap: 3px;
-  padding: 2px 8px; border-radius: 0;
+  padding: 2px 8px; border-radius: var(--r-m);
   font-size: .65rem; font-weight: 700;
   background: var(--teal-pale); color: var(--teal);
   border: 1px solid rgba(0,104,118,.15);
 }
 .ec-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: .75rem; }
-.ec-tag { padding: 2px 8px; border-radius: 0; font-size: .65rem; font-weight: 700; background: var(--champ); color: var(--gris); border: 1px solid rgba(187,201,204,.2); }
+.ec-tag { padding: 2px 8px; border-radius: var(--r-m); font-size: .65rem; font-weight: 700; background: var(--champ); color: var(--gris); border: 1px solid rgba(187,201,204,.2); }
 .ec-tag.hl { background: var(--teal-survol); color: var(--teal); border-color: rgba(0,104,118,.15); }
 .ec-avantages { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: .875rem; }
-.ec-av { display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px; border-radius: 0; font-size: .6rem; font-weight: 700; background: var(--ambre-pale); color: var(--ambre-texte); border: 1px solid rgba(234,179,8,.2); }
+.ec-av { display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px; border-radius: var(--r-m); font-size: .6rem; font-weight: 700; background: var(--ambre-pale); color: var(--ambre-texte); border: 1px solid rgba(234,179,8,.2); }
 
 .ec-foot {
   border-top: 1px solid rgba(187,201,204,.15);
@@ -312,7 +312,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
   margin: 1.5rem 0 .5rem;
   background: var(--surface);
   border: 1px solid rgba(187,201,204,.25);
-  border-radius: 0;
+  border-radius: var(--r-m);
   padding: 1.375rem 1.75rem;
   display: flex;
   align-items: center;
@@ -339,7 +339,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
   border: none;
   cursor: pointer;
   padding: .6rem 1.375rem;
-  border-radius: 0;
+  border-radius: var(--r-m);
   font-weight: 700;
   font-size: .825rem;
   white-space: nowrap;
@@ -368,7 +368,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
     height: 36px;
     background: rgba(255,255,255,.15);
     border: none;
-    border-radius: 0;
+    border-radius: var(--r-m);
     cursor: pointer;
     padding: 7px 8px;
     flex-shrink: 0;
@@ -377,7 +377,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
     display: block;
     height: 2px;
     background: var(--surface);
-    border-radius: 0;
+    border-radius: var(--r-m);
     transition: transform .25s, opacity .2s;
   }
   .btn-burger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
@@ -427,7 +427,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
     border: none;
     color: var(--blanc);
     width: 32px; height: 32px;
-    border-radius: 0;
+    border-radius: var(--r-m);
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
   }
@@ -463,7 +463,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
     justify-content: center;
     padding: .65rem 1rem;
     font-size: .875rem;
-    border-radius: 0;
+    border-radius: var(--r-m);
   }
 }
 
@@ -499,7 +499,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
   .chantier .etiquette {
     display: inline-block; font-size: .6875rem; font-weight: 800; letter-spacing: .1em;
     text-transform: uppercase; background: var(--teal, var(--teal)); color: var(--blanc);
-    border-radius: 0; padding: .3rem .9rem; margin-bottom: 1rem;
+    border-radius: var(--r-m); padding: .3rem .9rem; margin-bottom: 1rem;
     animation: chantier-clignote 2.4s steps(1, end) infinite;
   }
   .chantier .h1 {
@@ -509,7 +509,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
   .chantier .h1 em { font-style: normal; color: var(--teal, var(--teal)); }
   .chantier .lede { font-size: 1.05rem; color: var(--gris, var(--gris)); max-width: 54ch; margin: 0 0 2rem; line-height: 1.6; }
   .chantier .form {
-    display: flex; gap: .5rem; background: var(--surface); padding: .4rem; border-radius: 0;
+    display: flex; gap: .5rem; background: var(--surface); padding: .4rem; border-radius: var(--r-m);
     box-shadow: var(--ombre, 0 1px 2px rgba(25, 44, 52, .06), 0 4px 14px rgba(25, 44, 52, .05));
     max-width: 480px; width: 100%; border: 1px solid var(--bord, var(--bord));
   }
@@ -519,7 +519,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
   }
   .chantier .form input::placeholder { color: var(--gris-doux, var(--gris-doux)); }
   .chantier .form button {
-    background: var(--teal, var(--teal)); color: var(--blanc); border: none; border-radius: 0;
+    background: var(--teal, var(--teal)); color: var(--blanc); border: none; border-radius: var(--r-m);
     padding: .65rem 1.3rem; font-weight: 700; font-size: .925rem; font-family: inherit;
     cursor: pointer; white-space: nowrap; min-height: 44px; transition: background .15s;
   }
@@ -536,7 +536,7 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
   }
   @media (prefers-reduced-motion: reduce) { .chantier .etiquette { animation: none; } }
   @media (max-width: 560px) {
-    .chantier .form { flex-direction: column; border-radius: 0; }
+    .chantier .form { flex-direction: column; border-radius: var(--r-m); }
     .chantier .form button { width: 100%; }
     /* Le contenu etait centre verticalement dans min-height: 100vh - 6rem :
        sur telephone, il restait 193 px de vide entre l'en-tete et le mot
@@ -653,7 +653,7 @@ en documentation).
 
 .consent button {
   font: inherit; font-size: .845rem; font-weight: 600;
-  height: 40px; padding: 0 1.1rem; border-radius: 0;
+  height: 40px; padding: 0 1.1rem; border-radius: var(--r-m);
   cursor: pointer; white-space: nowrap;
   transition: background .15s ease, border-color .15s ease, color .15s ease;
 }
@@ -696,7 +696,7 @@ en documentation).
   #ft .ft-logo:hover { color: var(--blanc-survol); }
   #ft .ft-links { display: flex; gap: .4rem; flex-wrap: wrap; }
   #ft .ft-links a { color: rgba(255,255,255,0.9); text-decoration: none; font-size: .75rem; font-weight: 500;
-                    padding: .4rem .6rem; border-radius: 0; border: 1px solid rgba(255,255,255,.15);
+                    padding: .4rem .6rem; border-radius: var(--r-m); border: 1px solid rgba(255,255,255,.15);
                     transition: background .15s, color .15s; }
   #ft .ft-links a:hover { background: var(--surbrillance); color: var(--blanc); }
   #ft .ft-copy { font-size: .75rem; color: rgba(255,255,255,0.9); display: flex; align-items: center; gap: .3rem; flex-wrap: wrap; margin-top: .15rem; }
@@ -778,7 +778,7 @@ en documentation).
   #hd .nav-links a.on { color: var(--blanc); border-bottom: 2px solid #fff; padding-bottom: 2px; }
   #hd .nav-links a.on:hover { color: var(--blanc); border-bottom-color: var(--blanc-survol); }
   #hd .btn-cta { background: var(--surface); color: var(--teal); padding: .45rem 1.2rem;
-                 border-radius: 0; font-weight: 700; font-size: .925rem; border: none;
+                 border-radius: var(--r-m); font-weight: 700; font-size: .925rem; border: none;
                  cursor: pointer; font-family: inherit; white-space: nowrap;
                  text-decoration: none; display: inline-block;
                  transition: background .15s, border-color .15s, color .15s; }
@@ -786,10 +786,10 @@ en documentation).
                        color: var(--encre); }
   #hd .btn-burger { display: none; flex-direction: column; justify-content: center; gap: 5px;
                      width: 36px; height: 36px; background: rgba(255, 255, 255, .15);
-                     border: none; border-radius: 0; cursor: pointer;
+                     border: none; border-radius: var(--r-m); cursor: pointer;
                      padding: 7px 8px; flex-shrink: 0; }
   #hd .btn-burger span { display: block; height: 2px; background: var(--surface);
-                         border-radius: 0; transition: transform .25s, opacity .2s; }
+                         border-radius: var(--r-m); transition: transform .25s, opacity .2s; }
   #hd .btn-burger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
   #hd .btn-burger.open span:nth-child(2) { opacity: 0; }
   #hd .btn-burger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
