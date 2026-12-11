@@ -117,7 +117,7 @@ for (const theme of ['jour', 'nuit']) {
                    theme: document.documentElement.getAttribute('data-theme') };
         });
         if (theme === 'nuit') assert.equal(h1.theme, 'nuit', 'le thème nuit n\'est pas appliqué');
-        assert.equal(h1.texte, 'Toutes les offres en actuariat, data et IA en assurance.');
+        assert.equal(h1.texte, "Toutes les offres en actuariat, data et IA dans l'assurance.");
         assert.deepEqual(h1.mots.map((m) => m.texte), ['actuariat', 'data', 'IA']);
         for (const m of h1.mots) {
           assert.equal(m.couleur, h1.teal, `« ${m.texte} » n'est pas en teal (${theme})`);
