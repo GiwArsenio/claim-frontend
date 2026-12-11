@@ -116,6 +116,8 @@
              line-height: 1.1; margin: 0 0 .9rem; max-width: 20ch;
              }
   .hero h1 em { color: var(--teal); font-style: normal; }
+  /* « dans l'assurance. » ne se coupe jamais après l'apostrophe. */
+  .hero h1 .h1-fin { white-space: nowrap; }
   .hero .sub { color: var(--gris); font-size: 1.0625rem; max-width: 62ch; margin: 0 0 1.75rem; }
   .cta-offres { display: none; }
   @media (max-width: 768px) {
@@ -987,7 +989,7 @@ html[data-theme="nuit"] body {
 <div class="hero">
   <div class="env hero-grille">
    <div class="hero-texte">
-    <h1>Toutes les offres en <em>actuariat</em>, <em>data</em> et <em>IA</em> dans l'<span class="surligne">assurance.</span></h1>
+    <h1>Toutes les offres en <em>actuariat</em>, <em>data</em> et <em>IA</em> <span class="h1-fin">dans l'<span class="surligne">assurance.</span></span></h1>
     <p class="sub">
       Chaque matin, Claim! relève les offres directement sur les sites carrières de
       <strong id="chiffre-sources"><span aria-hidden="true" style="visibility:hidden">00 </span>employeurs</strong>
