@@ -136,19 +136,43 @@ test('grille 5 — board : la barre fixe ouvre la modale d\'alerte et ne recouvr
   }
 });
 
-test('grille 5 — accueil : au téléphone, pas d\'introduction ; au bureau, le texte complet', async () => {
+test('grille 5 — accueil : phrase d\'introduction courte et bouton d\'appel au téléphone, barre de recherche au bureau', async () => {
   await aide.demarrerServeur();
   await aide.demarrerNavigateur();
   try {
     const { ctx, page } = await ouvrir(TEL, '/index.html');
-    const t = await page.evaluate(() => getComputedStyle(document.querySelector('.hero .sub')).display);
-    assert.equal(t, 'none', 'l\'introduction est retirée au téléphone (11/12/2026)');
+    const t = await page.evaluate(() => {
+      const sub = document.querySelector('.hero .sub');
+      const cta = document.querySelector('#cta-offres');
+      const r = cta.getBoundingClientRect();
+      return { texte: sub.innerText.replace(/\s+/g, ' ').trim(), suite: getComputedStyle(sub.querySelector('.sub-suite')).display,
+        sbar: getComputedStyle(document.querySelector('.hero .sbar')).display,
+        cta: cta.textContent.trim(), href: cta.getAttribute('href'), h: r.height, l: r.left, r: r.right, vw: innerWidth };
+    });
+    assert.equal(t.suite, 'none');
+    assert.ok(!/mutuelles|courtiers/.test(t.texte) && t.texte.endsWith('.'), `phrase courte attendue (${t.texte})`);
+    assert.equal(t.sbar, 'none', 'pas de barre de recherche au téléphone');
+    assert.equal(t.cta, 'Découvrir les offres du jour');
+    assert.match(t.href, /job-board\.html$/);
+    assert.ok(t.h >= 56 && t.l >= 0 && t.r <= t.vw, `bouton d'appel : ${t.h} px de haut, ${t.l} → ${t.r} sur ${t.vw}`);
     await ctx.close();
 
     const bureau = await ouvrir(BUREAU, '/index.html');
-    const long = await bureau.page.evaluate(() => document.querySelector('.hero .sub').innerText);
-    assert.ok(/mutuelles/.test(long), 'au bureau, le texte complet reste');
+    const b = await bureau.page.evaluate(() => ({
+      long: document.querySelector('.hero .sub').innerText,
+      sbar: getComputedStyle(document.querySelector('.hero .sbar')).display,
+      cta: getComputedStyle(document.querySelector('#cta-offres')).display }));
+    assert.ok(/mutuelles/.test(b.long), 'au bureau, le texte complet reste');
+    assert.notEqual(b.sbar, 'none', 'au bureau, la barre de recherche reste');
+    assert.equal(b.cta, 'none', 'pas de bouton d\'appel au bureau');
     await bureau.ctx.close();
+
+    // Le bouton mène bien à la page des offres.
+    const nav = await ouvrir(TEL, '/index.html');
+    await nav.page.click('#cta-offres');
+    await aide.attendre(nav.page, 800);
+    assert.match(new URL(nav.page.url()).pathname, /job-board\.html$/);
+    await nav.ctx.close();
   } finally {
     await aide.arreterNavigateur();
     await aide.arreterServeur();

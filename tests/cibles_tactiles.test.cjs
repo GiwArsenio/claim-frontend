@@ -64,6 +64,7 @@ async function mesurer(page) {
       }
     }
 
+    const cta = boite(premier('.cta-offres'));
     const bascule = boite(premier('.bascule-theme'));
     const burger = boite(premier('.btn-burger'));
     const entete = document.querySelector('#hd');
@@ -73,6 +74,7 @@ async function mesurer(page) {
 
     return {
       rechercher: boite(rechercher),
+      cta,
       bascule,
       burger,
       ecartRecherche,
@@ -138,6 +140,13 @@ test('T07 — au téléphone, « Rechercher » mesure 44 px et ne touche pas le 
       for (const url of PAGES_AVEC_RECHERCHE) {
         const m = await ouvrirEtMesurer(format, url);
         const ou = `${url} à ${nom}`;
+        /* Au téléphone, l'accueil n'a plus de barre de recherche mais un
+           bouton d'appel « Découvrir les offres du jour » (11/12/2026). */
+        if (url === '/index.html') {
+          assert.equal(m.rechercher, null, `${ou} : la barre de recherche ne devrait plus s'afficher`);
+          assert.ok(m.cta && m.cta.h >= 56, `${ou} : le bouton d'appel mesure ${m.cta && m.cta.h} px, moins de 56`);
+          continue;
+        }
         assert.ok(m.rechercher, `${ou} : le bouton « Rechercher » est introuvable`);
         assert.ok(m.rechercher.h >= 44,
           `${ou} : « Rechercher » mesure ${m.rechercher.h} px de haut, moins de 44`);

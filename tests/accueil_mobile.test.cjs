@@ -31,7 +31,7 @@ async function ouvrirAccueil(page) {
   });
 }
 
-test('M10 — au téléphone, l\'accueil n\'a pas de rangée de filtres et ne déborde pas', async () => {
+test('M10 — au téléphone, l\'accueil n\'a ni filtres ni barre de recherche, mais un bouton d\'appel', async () => {
   await aide.demarrerServeur();
   await aide.demarrerNavigateur();
 
@@ -45,11 +45,13 @@ test('M10 — au téléphone, l\'accueil n\'a pas de rangée de filtres et ne d�
       const releve = await page.evaluate(() => ({
         entrees: [...document.querySelectorAll('.hero .filtre-entree')]
           .filter((e) => e.getClientRects().length > 0).length,
-        recherche: !!document.querySelector('.hero .sbar') && document.querySelector('.hero .sbar').getClientRects().length > 0,
+        /* Plus de barre de recherche : un bouton d'appel vers les offres. */
+        recherche: !!document.querySelector('.cta-offres') && document.querySelector('.cta-offres').getClientRects().length > 0
+          && document.querySelector('.hero .sbar').getClientRects().length === 0,
         deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
       }));
       assert.equal(releve.entrees, 0, `l'accueil montre ${releve.entrees} entrée(s) de filtre au téléphone`);
-      assert.ok(releve.recherche, 'la barre de recherche a disparu');
+      assert.ok(releve.recherche, 'le bouton d\'appel manque, ou la barre de recherche est encore là');
       assert.equal(releve.deborde, false, 'la page déborde horizontalement');
     } finally {
       await ctx.close();
