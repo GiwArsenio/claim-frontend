@@ -188,8 +188,8 @@ test('T12 — le panneau montre les valeurs de /stats/published, sans prendre la
         'f-releve-libelle', 'chiffre-sources'].filter((id) => !document.getElementById(id)));
       assert.deepEqual(ids, [], 'des identifiants du bandeau ont disparu');
 
-      /* Et le texte d'introduction reprend le nombre de sites carrières. */
-      assert.match(await page.locator('#chiffre-sources').innerText(), /^\d+ sites carrières$/);
+      /* Et le texte d'introduction reprend le nombre d'employeurs. */
+      assert.match(await page.locator('#chiffre-sources').innerText(), /^\d+ employeurs$/);
     } finally {
       await ctx.close();
     }
@@ -422,7 +422,7 @@ test('T12 — au chargement normal, le hero ne bouge pas quand les chiffres arri
         }));
         assert.equal(r.offres, String(TOTAL), 'les chiffres ne sont pas arrivés');
         assert.ok(r.premiere, 'aucune mesure avant l\'arrivée des chiffres');
-        assert.ok(!/^00 /.test(r.texte) && /^\d+ sites carrières$/.test(r.texte), `le sous-titre n'a pas reçu son chiffre (${r.texte})`);
+        assert.ok(!/^00 /.test(r.texte) && /^\d+ employeurs$/.test(r.texte), `le sous-titre n'a pas reçu son chiffre (${r.texte})`);
         for (const nom of Object.keys(r.premiere)) {
           const d = r.fin[nom].haut - r.premiere[nom].haut;
           const h = r.fin[nom].hauteur - r.premiere[nom].hauteur;
