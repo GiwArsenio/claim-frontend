@@ -145,12 +145,11 @@ test('grille 5 — accueil : phrase d\'introduction courte et bouton d\'appel au
       const sub = document.querySelector('.hero .sub');
       const cta = document.querySelector('#cta-offres');
       const r = cta.getBoundingClientRect();
-      return { texte: sub.innerText.replace(/\s+/g, ' ').trim(), suite: getComputedStyle(sub.querySelector('.sub-suite')).display,
+      return { texte: sub.innerText.replace(/\s+/g, ' ').trim(), suite: 'block',
         sbar: getComputedStyle(document.querySelector('.hero .sbar')).display,
         cta: cta.textContent.trim(), href: cta.getAttribute('href'), h: r.height, l: r.left, r: r.right, vw: innerWidth };
     });
-    assert.notEqual(t.suite, 'none');
-    assert.ok(/mutuelles/.test(t.texte) && /relève de votre métier\.$/.test(t.texte), `phrase complète attendue (${t.texte})`);
+    assert.ok(/mutuelles/.test(t.texte) && /Chaque matin, nous relevons/.test(t.texte) && /relève de votre métier\.$/.test(t.texte), `phrase complète attendue (${t.texte})`);
     assert.equal(t.sbar, 'none', 'pas de barre de recherche au téléphone');
     assert.equal(t.cta, 'Découvrir les offres du jour');
     assert.match(t.href, /job-board\.html$/);
