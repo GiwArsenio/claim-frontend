@@ -31,7 +31,7 @@ async function ouvrirAccueil(page) {
   });
 }
 
-test('M10 — la rangée d\'entrées de l\'accueil tient sur l\'écran', async () => {
+test('M10 — au téléphone, l\'accueil n\'a pas de rangée de filtres et ne déborde pas', async () => {
   await aide.demarrerServeur();
   await aide.demarrerNavigateur();
 
@@ -40,36 +40,17 @@ test('M10 — la rangée d\'entrées de l\'accueil tient sur l\'écran', async (
     try {
       await ouvrirAccueil(page);
 
-      const releve = await page.evaluate(() => {
-        const rangee = document.querySelector('.filtres-entrees');
-        if (!rangee) return null;
-        const liens = [...rangee.querySelectorAll('.filtre-entree')]
-          .filter((e) => e.getClientRects().length > 0);
-        const rects = liens.map((e) => e.getBoundingClientRect());
-        return {
-          noms: liens.map((e) => e.textContent.trim()),
-          nombre: liens.length,
-          hauteurMini: Math.min(...rects.map((r) => Math.round(r.height))),
-          gauche: Math.round(Math.min(...rects.map((r) => r.left))),
-          droite: Math.round(Math.max(...rects.map((r) => r.right))),
-          ecran: window.innerWidth,
-          deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
-        };
-      });
-
-      /* L'accueil n'affiche plus trois boites de filtre mais une rangee
-         d'entrees : « Filtres », puis un raccourci par critere. */
-      assert.ok(releve, 'la rangée d\'entrées de l\'accueil est introuvable');
-      /* Trois entrées tiennent à l'écran ; les autres sont dans le
-         défilement de la rangée. */
-      assert.ok(releve.nombre >= 3,
-        `l'accueil montre ${releve.nombre} entrée(s) : ${JSON.stringify(releve.noms)}`);
-      assert.ok(releve.noms.some((n) => /Filtres/.test(n)), 'l\'entrée « Filtres » manque');
+      /* Décision du propriétaire, 11/12/2026 : plus de filtres sur l'accueil
+         au téléphone. Ils restent sur le board (et sur l'accueil au bureau). */
+      const releve = await page.evaluate(() => ({
+        entrees: [...document.querySelectorAll('.hero .filtre-entree')]
+          .filter((e) => e.getClientRects().length > 0).length,
+        recherche: !!document.querySelector('.hero .sbar') && document.querySelector('.hero .sbar').getClientRects().length > 0,
+        deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+      }));
+      assert.equal(releve.entrees, 0, `l'accueil montre ${releve.entrees} entrée(s) de filtre au téléphone`);
+      assert.ok(releve.recherche, 'la barre de recherche a disparu');
       assert.equal(releve.deborde, false, 'la page déborde horizontalement');
-      assert.ok(releve.gauche >= 0 && releve.droite <= releve.ecran + 1,
-        `la rangée sort de l'écran : ${releve.gauche} → ${releve.droite} sur ${releve.ecran}`);
-      assert.ok(releve.hauteurMini >= 24,
-        `une entrée mesure ${releve.hauteurMini} px de haut — trop court au doigt`);
     } finally {
       await ctx.close();
     }
@@ -120,19 +101,17 @@ test('M11 — les titres des cartes de l\'accueil tiennent sur deux lignes', asy
   }
 });
 
-test('M12 — « Filtres » ouvre le board, panneau déjà ouvert', async () => {
+test('M12 — le lien board#filtres ouvre le panneau déjà ouvert', async () => {
   await aide.demarrerServeur();
   await aide.demarrerNavigateur();
 
   try {
     const { ctx, page } = await aide.ouvrirPage(PHONE);
     try {
-      await ouvrirAccueil(page);
-
-      /* L'entrée « Filtres » est un lien vers le board, pas un bouton. */
-      await page.click('.filtre-entree#btn-filtres, #btn-filtres');
+      /* L'accueil n'a plus de bouton « Filtres » au téléphone (11/12/2026) :
+         l'ancre #filtres reste valable pour les liens existants. */
+      await page.goto(aide.BASE + '/job-board.html#filtres', { waitUntil: 'domcontentloaded' });
       await aide.attendre(page, 2200);
-
       const releve = await page.evaluate(() => {
         const panneau = document.querySelector('#filtres-panneau');
         return {
@@ -149,7 +128,7 @@ test('M12 — « Filtres » ouvre le board, panneau déjà ouvert', async () => 
         };
       });
 
-      assert.match(releve.chemin, /job-board\.html$/, `le bouton ne mène pas au board : ${releve.chemin}`);
+      assert.match(releve.chemin, /job-board\.html$/, `la page n'est pas le board : ${releve.chemin}`);
       assert.equal(releve.ouvert, true, 'le panneau du board ne s\'est pas ouvert');
       assert.ok(releve.champs >= 4,
         `le panneau n'affiche que ${releve.champs} champ(s) — il n'est pas vraiment ouvert`);

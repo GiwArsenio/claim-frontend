@@ -193,7 +193,7 @@
      écran (390 × 844 px), sous la recherche (CLAIM-112, 11/12/2026). La
      jauge se resserre et les marges aussi ; les textes restent à 12 px au
      moins. */
-  .hero-grille { gap: 1rem; }
+  .hero-grille { gap: 1.25rem; }
   .releve-haut { padding-top: .8rem; }
   .releve-tete { margin-bottom: .35rem; }
   .releve-jauge { width: min(230px, 100%); }

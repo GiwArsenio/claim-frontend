@@ -173,7 +173,7 @@ test('grille 5 — accueil : le « Relevé du jour » tient en entier dans le pr
     assert.ok(m.bas <= m.vh, `le panneau se termine à ${Math.round(m.bas)} px, l'écran en mesure ${m.vh}`);
     assert.ok(m.pastilles.every((t) => t >= 12), `texte des pastilles sous 12 px (${m.pastilles})`);
     assert.equal(m.deborde, false, 'défilement horizontal');
-    await page.screenshot({ path: process.env.CAPTURE_RELEVE || '/dev/null' });
+    if (process.env.CAPTURE_RELEVE) await page.screenshot({ path: process.env.CAPTURE_RELEVE });
     await ctx.close();
   } finally {
     await aide.arreterNavigateur();
