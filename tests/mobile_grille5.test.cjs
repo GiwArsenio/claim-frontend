@@ -178,7 +178,7 @@ test('grille 5 — accueil : phrase d\'introduction courte et bouton d\'appel au
   }
 });
 
-test('grille 5 — accueil : le « Relevé du jour » tient en entier dans un écran de 844 px de haut', async () => {
+test('grille 5 — accueil : le « Relevé du jour » garde ses dimensions initiales, sans débordement', async () => {
   await aide.demarrerServeur();
   await aide.demarrerNavigateur();
   try {
@@ -190,12 +190,11 @@ test('grille 5 — accueil : le « Relevé du jour » tient en entier dans un é
         return { bas: b.bottom, vh: innerHeight, pastilles, deborde: document.documentElement.scrollWidth > innerWidth + 1,
                  tuiles: getComputedStyle(document.querySelector('.releve-tuiles')).display };
       });
-      /* Le texte d'introduction complet est revenu au téléphone (11/12/2026) : le panneau
-         tient en entier sur 844 px de haut, plus sur 640-664 px. */
-      if (h >= 800) assert.ok(m.bas <= m.vh, `${w} × ${h} : le panneau se termine à ${Math.round(m.bas)} px, l'écran en mesure ${m.vh}`);
+      /* Le panneau a retrouvé ses dimensions d'origine (12/12/2026) : il n'a pas à tenir
+         dans le premier écran, mais il ne doit rien déborder ni écraser. */
       assert.ok(m.pastilles.every((t) => t >= 12), `texte des pastilles sous 12 px (${m.pastilles})`);
       assert.equal(m.deborde, false, 'défilement horizontal');
-      assert.equal(m.tuiles, 'none');
+      assert.notEqual(m.tuiles, 'none', 'les deux tuiles sont visibles');
       if (process.env.CAPTURE_RELEVE && h === 664) await page.screenshot({ path: process.env.CAPTURE_RELEVE });
       await ctx.close();
     }
