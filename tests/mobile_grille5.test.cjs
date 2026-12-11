@@ -60,29 +60,29 @@ test('grille 5 — bandeau cookies : version courte au téléphone, texte comple
   }
 });
 
-test('grille 5 — board : recherche sur une ligne, « Lieu » ouvre la localisation, filtres à 40 px', async () => {
+test('grille 5 — board : recherche d\'origine (champs empilés, « Rechercher »), filtres à 40 px, pas de « Relevé du jour »', async () => {
   await aide.demarrerServeur();
   await aide.demarrerNavigateur();
   try {
     const { ctx, page } = await ouvrir(TEL, '/job-board.html');
     const m = await page.evaluate(() => {
-      const r = (s) => { const e = document.querySelector(s); const b = e.getBoundingClientRect(); return { t: b.top, b: b.bottom, h: b.height, vis: e.getClientRects().length > 0 }; };
+      const r = (s) => { const e = document.querySelector(s); const b = e ? e.getBoundingClientRect() : null; return b ? { t: b.top, b: b.bottom, h: b.height, vis: e.getClientRects().length > 0 } : null; };
+      const btn = document.querySelector('.btn-srch');
       return {
-        q: r('.sbar > .sf'), lieu: r('#btn-lieu'), loupe: r('.btn-srch'), ville: r('#city-input'),
+        q: r('.sbar > .sf'), ville: r('#city-input'), btn: r('.btn-srch'),
+        texte: btn.textContent.trim(), lieuBouton: !!document.querySelector('#btn-lieu'),
+        releve: !!document.querySelector('#pl-releve'),
         filtres: [...document.querySelectorAll('.filtres-entrees .filtre-entree')]
           .filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().height),
       };
     });
-    assert.ok(m.q.vis && m.lieu.vis && m.loupe.vis, 'poste, « Lieu » et loupe sont visibles');
-    assert.ok(Math.abs(m.q.t - m.lieu.t) < 8 && Math.abs(m.lieu.t - m.loupe.t) < 8, 'les trois tiennent sur la même ligne');
-    assert.ok(!m.ville.vis, 'le champ localisation est replié au départ');
-    assert.ok(m.lieu.h >= 44 && m.loupe.h >= 44, '« Lieu » et la loupe mesurent 44 px au moins');
+    assert.ok(m.q.vis && m.ville.vis && m.btn.vis, 'mots-clés, localisation et bouton sont visibles');
+    assert.ok(m.ville.t >= m.q.b - 1, 'la localisation est sous les mots-clés');
+    assert.equal(m.texte, 'Rechercher');
+    assert.ok(m.btn.h >= 44, 'le bouton mesure 44 px au moins');
+    assert.equal(m.lieuBouton, false, 'plus de bouton « Lieu »');
+    assert.equal(m.releve, false, 'plus de ligne « Relevé du jour » au-dessus de la liste');
     assert.ok(m.filtres.length >= 3 && m.filtres.every((h) => h === 40), `les filtres mesurent 40 px (${m.filtres})`);
-
-    await page.click('#btn-lieu');
-    assert.equal(await page.locator('#city-input').isVisible(), true, '« Lieu » ouvre le champ localisation');
-    assert.equal(await page.getAttribute('#btn-lieu', 'aria-expanded'), 'true');
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'city-input', 'le champ reçoit le focus');
     await ctx.close();
   } finally {
     await aide.arreterNavigateur();
@@ -122,12 +122,10 @@ test('grille 5 — board : la barre fixe ouvre la modale d\'alerte et ne recouvr
     const bureau = await ouvrir(BUREAU, '/job-board.html');
     const b = await bureau.page.evaluate(() => ({
       barre: getComputedStyle(document.querySelector('#barre-alerte-rech')).display,
-      lieu: getComputedStyle(document.querySelector('#btn-lieu')).display,
       filtres: [...document.querySelectorAll('.filtres-entrees .filtre-entree')]
         .filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().height),
     }));
     assert.equal(b.barre, 'none', 'pas de barre d\'alerte au bureau');
-    assert.equal(b.lieu, 'none', 'pas de bouton « Lieu » au bureau');
     assert.ok(b.filtres.every((h) => h === 30), `les filtres gardent 30 px au bureau (${b.filtres})`);
     await bureau.ctx.close();
   } finally {
