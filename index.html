@@ -246,6 +246,10 @@ html[data-theme="nuit"] select.chip {
         min-width: 0; overflow: hidden; }
   .oc:hover { transform: translateY(-1px); border-color: var(--bord-carte-survol);
               box-shadow: var(--ombre-2); }
+  /* Le corail marque la carte touchée ou cliquée, et elle seule (12/12/2026). */
+  .oc::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+    background: var(--corail); opacity: 0; transition: opacity .12s; pointer-events: none; }
+  .oc:active::before, .oc.touche::before { opacity: 1; }
   .oc .ct { display: flex; align-items: flex-start; margin-bottom: .45rem; }
   /* Tuile de logo : la teinte de l'employeur dessous, le logo de la source
      dessus, les initiales entre les deux. Le repli n'a jamais de trou. */
@@ -1908,5 +1912,26 @@ chargerChiffres();
 </div>
 
 
+<script>
+/* Téléphone : la carte touchée prend le trait corail le temps du geste. */
+(function () {
+  var liste = document.getElementById('liste');
+  if (!liste) return;
+  var touchee = null, minuterie = null;
+  function lacher() {
+    clearTimeout(minuterie);
+    minuterie = setTimeout(function () { if (touchee) touchee.classList.remove('touche'); touchee = null; }, 180);
+  }
+  liste.addEventListener('touchstart', function (e) {
+    var carte = e.target.closest && e.target.closest('.oc');
+    clearTimeout(minuterie);
+    if (touchee && touchee !== carte) touchee.classList.remove('touche');
+    touchee = carte;
+    if (carte) carte.classList.add('touche');
+  }, { passive: true });
+  liste.addEventListener('touchend', lacher, { passive: true });
+  liste.addEventListener('touchcancel', lacher, { passive: true });
+})();
+</script>
 </body>
 </html>

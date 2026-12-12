@@ -326,13 +326,21 @@ html[data-theme="nuit"] select.chip {
 /* ── CARDS ── */
 .jc { background: var(--surface); border-radius: var(--r-l); padding: .875rem; cursor: pointer; transition: transform .15s, box-shadow .15s; position: relative; border: 1.5px solid var(--bord-carte); box-shadow: var(--ombre-1); flex-shrink: 0; }
 .jc:hover { transform: translateY(-1px); border-color: var(--bord-carte-survol); box-shadow: var(--ombre-2); }
-.jc.on { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(0, 104, 118, .10), var(--ombre-1); }
-/* Offre publiée aujourd'hui : un liseré corail à gauche (12/12/2026). */
-.jc:has(.cdate--nouveau) { border-left: 5px solid var(--corail); }
+.jc.on { border-color: var(--bord-carte); box-shadow: var(--ombre-2); }
+/* Le corail marque la carte sélectionnée (clic) ou touchée (téléphone), et elle
+   seule (décision du propriétaire, 12/12/2026). Un trait posé par-dessus la
+   bordure : la carte ne change pas de largeur, son contenu ne bouge pas. */
+.jc::before { content: ""; position: absolute; left: -1.5px; top: -1.5px; bottom: -1.5px; width: 5px;
+  background: var(--corail); border-radius: var(--r-l) 0 0 var(--r-l); opacity: 0; transition: opacity .12s; pointer-events: none; }
+.jc.on::before, .jc.touche::before { opacity: 1; }
+/* Téléphone : la fiche ne s'affiche pas à côté de la liste. La première offre,
+   sélectionnée d'office au chargement, ne porte donc pas le corail : seul un
+   geste (toucher, ouvrir) l'allume. */
+@media (max-width: 768px) { .jc.on-auto:not(.touche)::before { opacity: 0; } }
 /* La carte SELECTIONNEE ne reagissait plus au survol : sa regle .on
    venait apres .jc:hover, et l'ecrasait. Elle redevient vivante — le
    survol leve la carte et marque sa bordure, comme les autres. */
-.jc.on:hover { transform: translateY(-1px); border-color: var(--teal-fonce);
+.jc.on:hover { transform: translateY(-1px); border-color: var(--bord-carte-survol);
                box-shadow: 0 0 0 3px rgba(0, 104, 118, .16), var(--ombre-2); }
 .ct { display: flex; align-items: flex-start; margin-bottom: .45rem; }
 .clogo { width: 38px; height: 38px; border-radius: var(--r-m); display: flex; align-items: center; justify-content: center; color: var(--blanc); font-weight: 900; font-size: 12px; flex-shrink: 0; position: relative; overflow: hidden; }
@@ -525,22 +533,21 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 .bap, .bsh { display: inline-flex; align-items: center; font-family: inherit;
   font-size: .9375rem; font-weight: 600; line-height: 1; padding: .62rem 1.1rem;
   border-radius: var(--r-m); text-decoration: none; white-space: nowrap; cursor: pointer; }
-/* Postuler : teal de la maison, plein — c'est l'action attendue. */
-.bap { background: var(--teal-fond); color: var(--blanc); border: 1px solid var(--teal); }
+/* Postuler : corail plein, comme tous les boutons d'action (12/12/2026). */
+.bap { background: var(--corail-bouton); color: var(--blanc); border: 1px solid var(--corail-bouton); }
 /* Le survol eclaircit l'APLAT, il ne le remplace pas par la couleur du
    TEXTE de marque. En mode nuit, --teal-texte vaut #7fd4e0 : du texte
    blanc dessus tombait a 1,69 de contraste, et le survol rendait le
    bouton illisible. --teal-aplat-survol reste un aplat. */
-.bap:hover { background: var(--teal-aplat-survol); border-color: var(--teal-aplat-survol); }
+.bap:hover { background: var(--corail-bouton-survol); border-color: var(--corail-bouton-survol); }
 /* Partager : secondaire, en contour, pour ne pas concurrencer Postuler. */
-.bsh { background: var(--surface); color: var(--teal); border: 1px solid var(--teal-bord); }
+.bsh { background: var(--surface); color: var(--corail-texte); border: 1px solid var(--corail-bord); }
 /* Comme les filtres, le survol doit se distinguer du fond de repos. */
 /* L'alerte : un geste comme Partager, qu'il distingue par son icone. */
 .bal { display: inline-flex; align-items: center; gap: .35rem; }
 .bal .ic { width: 16px; height: 16px; }
-.bsh:hover { background: var(--teal-survol-element); border-color: var(--teal);
-              /* Le texte suit le fond, comme sur les filtres. */
-              color: var(--encre); }
+.bsh:hover { background: var(--corail-pale); border-color: var(--corail-texte);
+              color: var(--corail-texte); }
 /* Pastilles : chaque badge tient sur sa ligne, sans jamais déborder. */
 .pastille { display: inline-block !important; width: fit-content; max-width: 100%;
   padding: 3px 10px; border: 1px solid var(--bord-carte); border-radius: var(--r-m);
@@ -2044,6 +2051,26 @@ function estOffreDeTest(j) {
 let KNOWN_SOURCES  = new Set(Object.values(COMPANY_QUERY_ALIASES));
 
 const feedEl  = document.getElementById('feed');
+
+/* Téléphone : la carte que le doigt touche prend le trait corail, le temps du
+   geste (toucher, ou début de défilement). Une seule carte à la fois. */
+(function () {
+  if (!feedEl) return;
+  let touchee = null, minuterie = null;
+  const lacher = () => {
+    clearTimeout(minuterie);
+    minuterie = setTimeout(() => { if (touchee) touchee.classList.remove('touche'); touchee = null; }, 180);
+  };
+  feedEl.addEventListener('touchstart', (e) => {
+    const carte = e.target.closest && e.target.closest('.jc');
+    clearTimeout(minuterie);
+    if (touchee && touchee !== carte) touchee.classList.remove('touche');
+    touchee = carte;
+    if (carte) carte.classList.add('touche');
+  }, { passive: true });
+  feedEl.addEventListener('touchend', lacher, { passive: true });
+  feedEl.addEventListener('touchcancel', lacher, { passive: true });
+})();
 const plEl    = document.querySelector('.pl');
 const prEl    = document.getElementById('pr');
 const splitEl = document.getElementById('split');
@@ -3475,7 +3502,8 @@ function renderFeed() {
 
 
     const el = document.createElement('div');
-    el.className = 'jc' + (j.id === activeId ? ' on' : '');
+    // « on-auto » : la première offre ouverte d'office au chargement, qui n'est pas un choix.
+    el.className = 'jc' + (j.id === activeId ? ' on' + (origineDetail === 'auto' ? ' on-auto' : '') : '');
     /* L'identifiant de l'offre est expose dans le DOM. Sans lui, on ne peut
        pas verifier qu'une offre n'est pas repetee a la pagination, ni
        previsualiser quelle offre on ouvre. */
