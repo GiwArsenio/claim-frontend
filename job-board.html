@@ -956,6 +956,13 @@ html[data-theme="nuit"] .clogo.fond-logo.logo-inversable img { filter: invert(1)
 
   /* — Etat apres defilement : une seule ligne — */
   body.barre-collee #hero { flex-direction: row; align-items: stretch; }
+  /* Depuis le 12/12/2026 : la barre collee prend la place de l'en-tete, elle en
+     prend aussi le fond vert ; « Filtres » a la hauteur de la recherche. */
+  body.barre-collee #hero { background: var(--teal-fond); border-bottom: 0; }
+  body.barre-collee .sbar { box-shadow: none; border-color: transparent; }
+  body.barre-collee .rangee-filtres { margin: 0; padding: 0; }
+  body.barre-collee #btn-filtres { height: auto; min-height: 44px; align-self: stretch; margin: 0;
+    border-color: transparent; box-shadow: none; }
   body.barre-collee .sbar {
     flex: 1;
     min-width: 0;

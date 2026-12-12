@@ -498,6 +498,10 @@ html[data-theme="nuit"] select.chip {
                           padding: .65rem 1rem; font-size: .9375rem; border-radius: var(--r-m); }
 
     .hero { padding: 1.5rem 0 1.25rem; }
+    /* Les offres suivent le bouton : pas de filet ni de grand blanc entre les deux. */
+    .hero { border-bottom: 0; }
+    #dernieres-offres { padding-top: 1.5rem; border-top: 1px solid var(--bord-doux); }
+    .releve-apres { background: var(--champ); padding: 0 0 2rem; }
     .hero h1 { font-size: 1.8rem; margin-bottom: .75rem; }
     /* Pas de filtres sur l'accueil au téléphone (décision du propriétaire,
        11/12/2026) : la recherche, puis le relevé. Les filtres restent sur le
@@ -1102,6 +1106,26 @@ html[data-theme="nuit"] body {
     </div>
   </div>
 </section>
+
+<!-- Au téléphone, le « Relevé du jour » passe APRÈS les dernières offres (décision du
+     propriétaire, 12/12/2026) : une offre est visible dès le premier écran. Le bloc est
+     déplacé tel quel (un seul relevé dans la page), avant le premier affichage. -->
+<div class="releve-apres" id="releve-apres" hidden><div class="env"></div></div>
+<script>
+(function () {
+  var mq = window.matchMedia('(max-width: 900px)');
+  var releve = document.querySelector('.hero-grille > .releve');
+  var grille = document.querySelector('.hero-grille');
+  var apres = document.getElementById('releve-apres');
+  if (!releve || !grille || !apres) return;
+  function placer() {
+    if (mq.matches) { apres.firstElementChild.appendChild(releve); apres.hidden = false; }
+    else { grille.appendChild(releve); apres.hidden = true; }
+  }
+  placer();
+  if (mq.addEventListener) mq.addEventListener('change', placer); else mq.addListener(placer);
+})();
+</script>
 
 <!-- Nouvelles offres sur les 7 derniers jours. Caché tant que /stats/published ne donne pas
      `new_jobs_7d` (ou en cas d'erreur) : voir assets/nouvelles-offres.js. -->
