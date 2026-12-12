@@ -337,6 +337,13 @@ html[data-theme="nuit"] select.chip {
    sélectionnée d'office au chargement, ne porte donc pas le corail : seul un
    geste (toucher, ouvrir) l'allume. */
 @media (max-width: 768px) { .jc.on-auto:not(.touche)::before { opacity: 0; } }
+/* Le titre passe en vert au survol, au toucher et sur la carte dont la fiche
+   est ouverte, comme sur l'accueil (option 2, décision du propriétaire,
+   12/12/2026). Au téléphone, la première offre sélectionnée d'office reste
+   noire tant qu'on ne l'a pas touchée, comme pour le trait corail. */
+.jc .ctitle { transition: color .12s; }
+.jc:hover .ctitle, .jc.touche .ctitle, .jc.on .ctitle { color: var(--teal); }
+@media (max-width: 768px) { .jc.on-auto:not(.touche):not(:hover) .ctitle { color: var(--encre); } }
 /* La carte SELECTIONNEE ne reagissait plus au survol : sa regle .on
    venait apres .jc:hover, et l'ecrasait. Elle redevient vivante — le
    survol leve la carte et marque sa bordure, comme les autres. */
