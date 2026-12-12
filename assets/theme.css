@@ -147,6 +147,12 @@
   --corail-bord: #f3c3b1;
   --corail-texte: #8a2f14;    /* texte sur --corail-pale : 7,0:1 */
   --corail-vif: #b03c17;      /* chiffre et point mis en avant sur fond clair */
+  /* Bouton d'action corail (« Découvrez les offres du jour », « Postuler ») :
+     texte blanc sur #b03c17, 5,9:1. Même valeur de jour comme de nuit. */
+  --corail-bouton: #b03c17;
+  --corail-bouton-survol: #95300f;
+  --vert-nouveau: #1f9d6b;          /* point « publiée aujourd'hui » */
+  --vert-nouveau-halo: rgba(31, 157, 107, .2);
   --blanc: #fff;             /* texte sur fond sombre */
   --sur-accent-texte: #fff;  /* texte sur un accent clair (vert vif) */
 
@@ -328,6 +334,10 @@ html[data-theme="nuit"] {
   --corail-bord: #6b3a2c;
   --corail-texte: #ffb9a3;
   --corail-vif: #ff9a7a;
+  --corail-bouton: #b03c17;
+  --corail-bouton-survol: #c4471f;
+  --vert-nouveau: #34c48b;
+  --vert-nouveau-halo: rgba(52, 196, 139, .25);
   --blanc: #fff;
   --sur-accent-texte: #0f1416;
 
@@ -579,13 +589,22 @@ section.chantier[tabindex="-1"]:focus { outline: none; }
   margin-left: -.12em;
 }
 
-/* « Aujourd'hui » sur une offre du jour : pastille corail. Le texte ne change
-   pas ; seul le signe visuel s'ajoute. */
+/* « Aujourd'hui » sur une offre du jour : un point vert et le texte en gras
+   (décision du propriétaire, 12/12/2026). Plus de corail : il est réservé à la
+   carte sélectionnée et aux boutons d'action. */
 .cdate.cdate--nouveau {
-  background: var(--corail-pale);
-  color: var(--corail-texte);
-  border: 1px solid var(--corail-bord);
-  border-radius: var(--r-m);
-  padding: 1px 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--encre);
   font-weight: 700;
+}
+.cdate.cdate--nouveau::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vert-nouveau);
+  outline: 3px solid var(--vert-nouveau-halo);
 }

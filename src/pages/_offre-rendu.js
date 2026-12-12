@@ -397,6 +397,15 @@ ${societe.logo_url
  .slogo.fond-logo img { padding: 2px; }
  html[data-theme="nuit"] .slogo.fond-logo.logo-inversable img { filter: invert(1) hue-rotate(180deg); }
  .pastilles { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:1.6rem; }
+ /* Les gestes de la fiche, comme sur la page des offres (12/12/2026). */
+ .dact { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:-.4rem 0 1.6rem; }
+ .bap, .bsh { display:inline-flex; align-items:center; justify-content:center; min-height:44px; font-family:inherit;
+   font-size:.9375rem; font-weight:600; line-height:1; padding:0 1.1rem; border-radius:var(--r-m); text-decoration:none; white-space:nowrap; cursor:pointer; }
+ .bap:link, .bap:visited { background:var(--corail-bouton); color:#fff; border:1px solid var(--corail-bouton); }
+ .bap:hover { background:var(--corail-bouton-survol); border-color:var(--corail-bouton-survol); }
+ .bsh { background:var(--surface); color:var(--corail-texte); border:1px solid var(--corail-bord); }
+ .bsh:hover { background:var(--corail-pale); border-color:var(--corail-texte); }
+ .copie-ok { margin:-1rem 0 1.4rem; font-size:.875rem; color:var(--gris); }
  .pastilles:empty { display:none; }
 /* Pastilles : chaque badge tient sur sa ligne, sans jamais déborder. */
  .competences { margin:1.8rem 0 1.4rem; }
@@ -613,6 +622,11 @@ ${BLOC_CONSENTEMENT}
   <div class="societe">${tuileSociete}<span>${echapper(nomSociete)}</span></div>
   ${releveFiche}
   <div class="pastilles">${pastilles.join('')}</div>
+  <div class="dact">
+    ${job.source_url ? `<a class="bap" href="${echapper(job.source_url)}" target="_blank" rel="nofollow noopener" data-sortie="annonce">Postuler</a>` : ''}
+    <button class="bsh" type="button" id="partager-offre" data-url="${echapper(urlCanonique)}" data-titre="${echapper(titreAffiche)}">Partager</button>
+  </div>
+  <p class="copie-ok" id="copie-ok" role="status" aria-live="polite" hidden>Lien de l'offre copié</p>
   ${corps || '<p>Description non disponible.</p>'}
   ${competences}
   ${original}
@@ -648,6 +662,23 @@ ${BLOC_CONSENTEMENT}
     }
   } catch (e) {}
 })();</script>
+<script>
+/* Partager : la feuille de partage du téléphone, sinon la copie du lien. */
+(function () {
+  var b = document.getElementById('partager-offre');
+  if (!b) return;
+  b.addEventListener('click', function () {
+    var url = b.getAttribute('data-url'), titre = b.getAttribute('data-titre') || 'Offre';
+    function copie() {
+      var ok = document.getElementById('copie-ok');
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { if (ok) ok.hidden = false; },
+        function () { window.prompt('Copiez le lien de cette offre :', url); });
+      else window.prompt('Copiez le lien de cette offre :', url);
+    }
+    if (navigator.share) navigator.share({ title: titre, url: url }).catch(copie); else copie();
+  });
+})();
+</script>
 <footer id="ft">
   <div class="ft-top">
     <div>
@@ -676,9 +707,8 @@ ${BLOC_CONSENTEMENT}
     // Le lien vers l'annonce d'origine est la seule sortie de la page. C'est
     // lui qui porte l'intention de candidature — pas une candidature envoyée :
     // Claim! ne voit pas ce qui se passe ensuite chez l'employeur.
-    var sortie = document.querySelector('a[data-sortie="annonce"]');
-    if (sortie) sortie.addEventListener('click', function () {
-      gtag('event', 'job_apply_click', p);
+    document.querySelectorAll('a[data-sortie="annonce"]').forEach(function (sortie) {
+      sortie.addEventListener('click', function () { gtag('event', 'job_apply_click', p); });
     });
   })();
 </script>
