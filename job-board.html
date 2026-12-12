@@ -454,6 +454,7 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 .freq-alerte label:has(input:checked) { border-color: var(--teal); color: var(--teal-texte); background: var(--teal-clair); }
 
 .note-alerte { font-size: .75rem; color: var(--gris-doux); margin: .95rem 0 .9rem; line-height: 1.5; }
+.piege-alerte { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip-path: inset(50%); opacity: 0; pointer-events: none; }
 .btn-alerte { width: 100%; font: inherit; font-size: .875rem; font-weight: 700;
               background: var(--teal-fond); color: var(--blanc); border: 1px solid var(--teal-fond);
               border-radius: var(--r-m); padding: .62rem; cursor: pointer; transition: background .15s; }
@@ -3131,7 +3132,11 @@ function specialtyLabel(j) {
  *
  * Le parcours : la cloche d'une carte reprend ses criteres, l'utilisateur
  * en retire ce qu'il ne veut pas, saisit son email, choisit la frequence.
- * L'envoi appelle POST /api/alertes.
+ * L'envoi appelle POST {API_BASE}/alertes (claim-api). Chaque critere est un
+ * objet { libelle, cle, valeur } : le libelle est montre, la cle et la valeur
+ * sont les filtres de la page des offres (q, city, contract, specialty,
+ * experience, ats), ceux que l'API rejoue pour trouver les offres nouvelles.
+ * L'alerte ne demarre qu'apres le clic dans l'e-mail de confirmation.
  *
  * Regle tenue ici : la confirmation n'apparait QUE sur une reponse 2xx.
  * Annoncer une inscription qu'on n'a pas enregistree serait le pire des
@@ -3230,7 +3235,9 @@ function ouvrirAlerte(bouton) {
   alerteEl('alerte-societe').textContent = societe;
 
   try {
-    ALERTE_CRITERES = JSON.parse(bouton.getAttribute('data-criteres') || '[]');
+    ALERTE_CRITERES = JSON.parse(bouton.getAttribute('data-criteres') || '[]').filter(function (c) {
+      return c && typeof c.libelle === 'string' && typeof c.cle === 'string' && typeof c.valeur === 'string';
+    });
   } catch (e) {
     ALERTE_CRITERES = [];
   }
@@ -3253,13 +3260,21 @@ function ouvrirAlerte(bouton) {
 function criteresRecherche() {
   var f = currentFilters();
   var liste = [];
-  if (f.q) liste.push(f.q);
-  if (f.city) liste.push(f.city);
-  ['contract-filter', 'specialty-filter', 'experience-filter', 'ats-filter', 'date-filter'].forEach(function (id) {
+  if (f.q) liste.push({ libelle: f.q, cle: 'q', valeur: f.q });
+  var ville = normalizeLocationQuery(f.city);
+  if (ville) liste.push({ libelle: f.city, cle: 'city', valeur: ville });
+  // La date de publication n'a pas de sens pour une alerte : elle n'envoie
+  // que les offres nouvelles.
+  [['contract-filter', 'contract'], ['specialty-filter', 'specialty'],
+   ['experience-filter', 'experience'], ['ats-filter', 'ats']].forEach(function (paire) {
+    var id = paire[0];
     var champ = document.getElementById(id);
     String((champ && champ.value) || '').split(',').filter(Boolean).forEach(function (v) {
       var puce = document.querySelector('#filtres-panneau [data-filtre="' + id + '"] .fp-puce[data-valeur="' + v + '"]');
-      liste.push(puce ? puce.textContent.trim() : v);
+      // Une valeur venue d'une adresse (fiche d'offre) n'a pas toujours de
+      // puce : son libelle vient alors des tables de la page.
+      var table = { contract: CONTRACT_LABELS, specialty: JEV_SPECIALTY_LABELS, experience: JEV_EXPERIENCE_LABELS }[paire[1]] || {};
+      liste.push({ libelle: puce ? puce.textContent.trim() : (table[v] || v), cle: paire[1], valeur: v });
     });
   });
   return liste;
@@ -3267,7 +3282,7 @@ function criteresRecherche() {
 function ouvrirAlerteRecherche() {
   var criteres = criteresRecherche();
   var f = currentFilters();
-  var titre = f.q || (criteres.length ? criteres[0] : 'Toutes les offres');
+  var titre = f.q || (criteres.length ? criteres[0].libelle : 'Toutes les offres');
   var pont = document.createElement('button');
   pont.setAttribute('data-titre', titre);
   pont.setAttribute('data-societe', criteres.length ? 'Cette recherche' : 'Toutes les nouvelles offres');
@@ -3296,8 +3311,8 @@ function dessinerCriteres() {
     var c = document.createElement('button');
     c.type = 'button';
     c.className = 'chip-alerte';
-    c.innerHTML = escapeHtml(critere) + ' <span class="x-alerte">✕</span>';
-    c.setAttribute('aria-label', 'Retirer le critère ' + critere);
+    c.innerHTML = escapeHtml(critere.libelle) + ' <span class="x-alerte">✕</span>';
+    c.setAttribute('aria-label', 'Retirer le critère ' + critere.libelle);
     c.onclick = function () {
       ALERTE_CRITERES = ALERTE_CRITERES.filter(function (x) { return x !== critere; });
       dessinerCriteres();
@@ -3308,13 +3323,16 @@ function dessinerCriteres() {
   var ajout = document.createElement('button');
   ajout.type = 'button';
   ajout.className = 'chip-alerte chip-ajout-alerte';
-  ajout.textContent = '+ Ajouter un critère';
+  ajout.textContent = '+ Ajouter un mot-clé';
   ajout.onclick = function () {
-    var v = window.prompt('Quel critère ? (ville, contrat, spécialité…)');
+    var v = window.prompt('Quel mot-clé ? (métier, compétence, employeur…)');
     if (!v) return;
-    v = v.trim();
-    if (!v || ALERTE_CRITERES.indexOf(v) !== -1) return;
-    ALERTE_CRITERES.push(v);
+    v = v.trim().slice(0, 80);
+    if (v.length < 2) return;
+    // Un seul mot-clé par alerte, comme dans la recherche : le nouveau
+    // remplace l'ancien.
+    ALERTE_CRITERES = ALERTE_CRITERES.filter(function (x) { return x.cle !== 'q'; });
+    ALERTE_CRITERES.unshift({ libelle: v, cle: 'q', valeur: v });
     dessinerCriteres();
   };
   zone.appendChild(ajout);
@@ -3333,6 +3351,14 @@ document.addEventListener('DOMContentLoaded', function () {
   if (!location.hash.startsWith('#filtres')) return;
   const categorie = location.hash.startsWith('#filtres-') ? location.hash.slice(9) : null;
   ouvrirFiltres(categorie);
+});
+
+/* La fiche d'une offre (/offre/…) renvoie ici avec ses criteres dans
+   l'adresse et l'ancre #alerte : la modale s'ouvre sur cette recherche. */
+document.addEventListener('DOMContentLoaded', function () {
+  if (location.hash !== '#alerte' || !alerteEl('voile-alerte')) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  ouvrirAlerteRecherche();
 });
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -3383,13 +3409,22 @@ function envoyerAlerte() {
   bouton.disabled = true;
   bouton.textContent = 'Envoi…';
 
-  fetch('/api/alertes', {
+  var piege = alerteEl('alerte-site');
+  fetch(API_BASE + '/alertes', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: email, criteres: ALERTE_CRITERES, frequence: frequence })
+    body: JSON.stringify(corpsAlerte(email, frequence, piege ? piege.value : ''))
   })
     .then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (!r.ok) {
+        var texte = r.status === 429
+          ? "Trop de demandes depuis votre connexion. Réessayez dans quelques minutes."
+          : r.status === 422
+            ? "Cette adresse e-mail n'est pas acceptée. Vérifiez-la."
+            : "L'envoi n'a pas abouti. Rien n'a été conservé.";
+        alerteEl('alerte-echec-texte').textContent = texte;
+        throw new Error('HTTP ' + r.status);
+      }
       return r.json().catch(function () { return {}; });
     })
     .then(function () {
@@ -3397,8 +3432,11 @@ function envoyerAlerte() {
       alerteEl('alerte-form').hidden = true;
       alerteEl('alerte-succes').hidden = false;
     })
-    .catch(function () {
+    .catch(function (e) {
       // On ne fait pas semblant : rien n'a ete enregistre.
+      if (!/^HTTP /.test(String(e && e.message))) {
+        alerteEl('alerte-echec-texte').textContent = "L'envoi n'a pas abouti. Rien n'a été conservé.";
+      }
       alerteEl('alerte-form').hidden = true;
       alerteEl('alerte-echec').hidden = false;
     })
@@ -3408,18 +3446,44 @@ function envoyerAlerte() {
     });
 }
 
+/* Le corps envoye a l'API : les filtres regroupes par cle (plusieurs
+   contrats se joignent par une virgule, comme dans l'adresse de la page des
+   offres) et les libelles, pour les repeter dans les e-mails. */
+function corpsAlerte(email, frequence, piege) {
+  var filtres = {};
+  ALERTE_CRITERES.forEach(function (c) {
+    if (!c.valeur) return;
+    if (c.cle === 'q' || c.cle === 'city') { filtres[c.cle] = c.valeur; return; }
+    filtres[c.cle] = filtres[c.cle] ? filtres[c.cle] + ',' + c.valeur : c.valeur;
+  });
+  return {
+    email: email,
+    filtres: filtres,
+    libelles: ALERTE_CRITERES.map(function (c) { return c.libelle; }).slice(0, 8),
+    frequence: frequence,
+    site_web: piege || ''
+  };
+}
+
 /* Les criteres proposes quand on clique la cloche : ceux de l'offre.
    On ne demande pas a l'utilisateur de construire une requete — on lui
    propose celle qu'il vient de lire, et il en retire ce qui le gene. */
 function criteresAlerte(j) {
   var liste = [];
   var sp = specialtyLabel(j);
-  if (sp) liste.push(sp);
-  if (j.ville) liste.push(j.ville);
+  if (sp && j.jev_specialty) liste.push({ libelle: sp, cle: 'specialty', valeur: j.jev_specialty });
+  // « FR, Paris » s'affiche ; le filtre de ville attend « Paris ».
+  var ville = String(j.ville || '').replace(/^[A-Z]{2},\s*/, '').trim();
+  if (ville) liste.push({ libelle: ville, cle: 'city', valeur: ville });
   var ct = contratAffiche(j.contract_type);
-  if (ct) liste.push(ct);
+  if (ct) liste.push({ libelle: ct, cle: 'contract', valeur: j.contract_type });
+  // L'experience n'est proposee que si elle vient de la curation : c'est sur
+  // elle que filtre l'API.
   var exp = experienceLabel(j);
-  if (exp) liste.push(exp);
+  var publie = (j.jev_publishable || {}).experience;
+  if (exp && publie && j.jev_curation_status === 'done' && j.jev_experience && j.jev_experience !== 'not_specified') {
+    liste.push({ libelle: exp, cle: 'experience', valeur: j.jev_experience });
+  }
   return liste;
 }
 
@@ -4083,9 +4147,13 @@ loadJobs();
         <label><input type="radio" name="alerte-freq" value="hebdomadaire"> Une fois par semaine</label>
       </div>
 
+      <!-- Champ piège : invisible, rempli seulement par les robots. -->
+      <input class="piege-alerte" id="alerte-site" name="site_web" type="text" tabindex="-1"
+             autocomplete="off" aria-hidden="true">
+
       <p class="note-alerte">
-        En validant, vous acceptez de recevoir ces alertes. Chaque email contient un lien
-        pour vous y opposer, en un clic. Cette alerte est conservée un an.
+        Nous vous envoyons d'abord un e-mail pour confirmer votre adresse. Chaque e-mail
+        contient un lien pour vous désinscrire en un clic. Cette alerte est conservée un an.
       </p>
       <button class="btn-alerte" id="alerte-envoyer" type="button" disabled
               onclick="envoyerAlerte()">Créer l'alerte</button>
@@ -4096,11 +4164,11 @@ loadJobs();
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
       </div>
-      <h3>Votre alerte est active</h3>
-      <p>Nous écrirons à <span class="mail-alerte" id="alerte-dest">vous</span> dès qu'une offre
-         correspond à vos critères.</p>
-      <p>Chaque email contient un lien pour vous opposer, en un clic. Nous vous écrirons un mois
-         avant l'échéance pour vous demander si vous souhaitez prolonger.</p>
+      <h3>Vérifiez votre boîte mail</h3>
+      <p>Nous venons d'écrire à <span class="mail-alerte" id="alerte-dest">vous</span>. Cliquez sur
+         le lien de cet e-mail pour activer l'alerte : rien ne vous sera envoyé avant.</p>
+      <p>Pas d'e-mail d'ici quelques minutes ? Regardez dans les indésirables. Nous vous écrirons
+         un mois avant l'échéance pour vous demander si vous souhaitez prolonger.</p>
       <button class="btn-alerte" type="button" style="margin-top:1.1rem" onclick="fermerAlerte()">Compris</button>
     </div>
 
