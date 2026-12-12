@@ -550,7 +550,7 @@ test('M03 — le bloc titre a disparu, la barre complète reste', async () => {
           titreMasque: h1 ? (r(h1).width <= 2 || r(h1).height <= 2) : true,
           promesse: !!sub,
           hauteurHero: Math.round(r(document.querySelector('#hero')).height),
-          /* En haut de page la barre est complète : lieu et bouton présents. */
+          /* En haut de page : lieu présent ; plus de bouton depuis le 12/12/2026 (validation au clavier). */
           lieuDansBarre: !!(ville && ville.closest('.sbar')) && r(ville).height > 10,
           rechercheVisible: getComputedStyle(document.querySelector('.btn-srch')).display !== 'none',
           boutonFiltres: getComputedStyle(document.querySelector('#btn-filtres')).display,
@@ -565,7 +565,7 @@ test('M03 — le bloc titre a disparu, la barre complète reste', async () => {
       assert.equal(releve.promesse, false, 'la promesse est encore dans la page');
 
       assert.ok(releve.lieuDansBarre, 'la localisation n\'est pas dans la barre en haut de page');
-      assert.ok(releve.rechercheVisible, 'le bouton Rechercher a disparu de la barre complète');
+      assert.equal(releve.rechercheVisible, false, 'le bouton Rechercher est revenu sur téléphone');
       assert.notEqual(releve.boutonFiltres, 'none', 'le bouton Filtres est absent');
       assert.deepEqual(releve.filtresVisibles, [],
         'des filtres restent dans la rangée au lieu du seul bouton');
@@ -640,20 +640,20 @@ test('M05 — au défilement, la barre reste et l\'en-tête s\'efface', async ()
           collee: document.body.classList.contains('barre-collee'),
           hauteurHero: Math.round(document.querySelector('#hero').getBoundingClientRect().height),
           villeDansBarre: !!(ville && ville.closest('.sbar')),
-          /* La barre est empilée : la localisation est SOUS les mots-clés. */
-          villeSousRecherche: ville
-            ? Math.round(ville.getBoundingClientRect().top) >
-              Math.round(document.querySelector('#q-input').getBoundingClientRect().top)
+          /* Depuis le 12/12/2026 : la localisation est À CÔTÉ des mots-clés. */
+          villeACote: ville
+            ? Math.round(ville.getBoundingClientRect().left) >
+              Math.round(document.querySelector('#q-input').getBoundingClientRect().right)
             : false,
           barre: Math.round(barre.height),
         };
       });
       assert.ok(haut.entete > 0, 'l\'en-tête n\'est pas visible au chargement');
       assert.equal(haut.collee, false, 'la barre est déjà signalée comme collée en haut de page');
-      assert.ok(haut.hauteurHero > 150,
+      assert.ok(haut.hauteurHero > 100,
         `le bandeau du haut mesure ${haut.hauteurHero} px : la barre complète n'est pas là`);
       assert.ok(haut.villeDansBarre, 'la localisation n\'est pas dans la barre avant défilement');
-      assert.ok(haut.villeSousRecherche, 'la localisation n\'est pas empilée sous les mots-clés');
+      assert.ok(haut.villeACote, 'la localisation n\'est pas à côté des mots-clés');
 
       /* C'est la LISTE qui défile sur ce board, pas le document. */
       await page.evaluate(() => { document.querySelector('.pl').scrollTop = 400; });

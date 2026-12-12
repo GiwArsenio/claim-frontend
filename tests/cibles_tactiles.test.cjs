@@ -147,6 +147,12 @@ test('T07 — au téléphone, « Rechercher » mesure 44 px et ne touche pas le 
           assert.ok(m.cta && m.cta.h >= 56, `${ou} : le bouton d'appel mesure ${m.cta && m.cta.h} px, moins de 56`);
           continue;
         }
+        /* Page des offres : plus de bouton sur téléphone depuis le 12/12/2026, deux champs
+           côte à côte validés au clavier (hauteur des champs : tests/mobile_grille5). */
+        if (url === '/job-board.html') {
+          assert.equal(m.rechercher, null, `${ou} : le bouton « Rechercher » ne devrait plus s'afficher`);
+          continue;
+        }
         assert.ok(m.rechercher, `${ou} : le bouton « Rechercher » est introuvable`);
         assert.ok(m.rechercher.h >= 44,
           `${ou} : « Rechercher » mesure ${m.rechercher.h} px de haut, moins de 44`);

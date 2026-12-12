@@ -853,18 +853,22 @@ html[data-theme="nuit"] .clogo.fond-logo.logo-inversable img { filter: invert(1)
   }
 
   /* — Etat haut : la barre complete, empilee comme avant — */
+  /* Depuis le 12/12/2026 : deux champs cote a cote, sans bouton. La touche
+     « Rechercher » du clavier valide (enterkeyhint="search"). */
   .sbar {
     border-radius: var(--r-l);
     padding: .25rem;
     margin-bottom: 0;
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
     gap: 0;
   }
-  .sf { padding: .4rem .75rem; min-height: 44px; }
-  .sf input { font-size: .9375rem; }
-  .sf.loc-field { border-top: 1px solid var(--bord-doux); }
+  .sf { padding: .4rem .75rem; min-height: 48px; }
+  .sbar > .sf { flex: 1.25 1 0; min-width: 0; }
+  .sf input { font-size: .9375rem; min-width: 0; }
+  .sbar > .sf.loc-field { flex: 1 1 0; border-left: 1px solid var(--bord-doux); }
   .sdiv { display: none; }
+  .sbar .btn-srch { display: none; }
   /* Cible tactile : 44 px de haut au minimum, et 8 px (.5rem) d'air au-dessus
      pour ne pas toucher le champ voisin. */
   .btn-srch {
@@ -1681,12 +1685,12 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
     <div class="sbar">
       <div class="sf">
         <svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="color:var(--gris-doux)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="q-input" type="text" data-clarity-mask="true" placeholder="Mots-clés (ex. Actuaire, Data Scientist)" aria-label="Mots-clés"/>
+        <input id="q-input" type="text" data-clarity-mask="true" placeholder="Mots-clés (ex. Actuaire, Data Scientist)" aria-label="Mots-clés" enterkeyhint="search"/>
       </div>
       <div class="sdiv"></div>
       <div class="sf loc-field">
         <svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="color:var(--gris-doux)"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
-        <input id="city-input" type="text" data-clarity-mask="true" placeholder="Localisation" aria-label="Localisation"/>
+        <input id="city-input" type="text" data-clarity-mask="true" placeholder="Localisation" aria-label="Localisation" enterkeyhint="search"/>
       </div>
       <button class="btn-srch" onclick="applySearch()">Rechercher</button>
     </div>
@@ -2685,9 +2689,11 @@ function placerChampVille() {
   const recherche = document.getElementById('q-input');
   if (recherche) {
     recherche.placeholder = isMobile()
-      ? 'Rechercher un poste'
+      ? 'Poste, mot-clé'
       : 'Mots-clés (ex. Actuaire, Data Scientist)';
   }
+  const champVille = document.getElementById('city-input');
+  if (champVille) champVille.placeholder = isMobile() ? 'Ville' : 'Localisation';
 
   /* Le lieu ne quitte la barre que dans l'etat resserre : en haut de page, la
      barre est complete et il y a sa place. Le deplacer a chaque fois aurait
@@ -3961,8 +3967,12 @@ function closeBurger() {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBurger(); });
 
 // ── Search events ─────────────────────────────────────────────────────────
-document.getElementById('q-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') applySearch(); });
-document.getElementById('city-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') applySearch(); });
+// Sur téléphone il n'y a plus de bouton : Entrée valide et referme le clavier.
+['q-input', 'city-input'].forEach(id => document.getElementById(id)?.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  applySearch();
+  if (isMobile()) e.target.blur();
+}));
 
 // ── Init ───────────────────────────────────────────────────────────────────
 remplirDepuisAdresse();
