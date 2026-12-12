@@ -119,7 +119,10 @@ html, body { height: 100%; overflow: hidden; font-family: 'Inter', 'Inter Fallba
 /* Le focus se voit sur toute la barre, pas par un cadre autour du seul texte
    d'exemple (décision du propriétaire, 12/12/2026) : bordure verte et halo
    pâle. Au clavier comme au toucher, l'indicateur reste visible. */
-.sf input:focus, .sf input:focus-visible { outline: none; }
+/* Le champ actif garde un repère à lui (exigence d'accessibilité, test A04) :
+   un trait vert sous le texte, pas un cadre. Il dit aussi lequel des deux
+   champs est actif. */
+.sf input:focus, .sf input:focus-visible { outline: none; box-shadow: inset 0 -2px 0 var(--teal); }
 .sbar { transition: border-color .15s, box-shadow .15s; }
 .sbar:focus-within { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(0, 104, 118, .10), var(--ombre-1); }
 /* Le placeholder suit le theme : la valeur fixe d'origine tombait a
