@@ -156,6 +156,20 @@ export async function construire(job, urlCanonique) {
     ? ANNUAIRE.couleurEntreprise(societe.slug) : 'var(--teal)';
   const ville = job.ville || job.city || '';
   const contrat = job.contract_type || '';
+  // « Alerte » : la page des offres, filtrée sur les critères de cette offre,
+  // ouvre sa modale d'alerte (ancre #alerte). Seuls les critères publiés
+  // sont repris, comme sur les pastilles.
+  const lienAlerte = (() => {
+    const p = new URLSearchParams();
+    const villeSeule = String(ville).replace(/^[A-Z]{2},\s*/, '').trim();
+    if (villeSeule) p.set('city', villeSeule);
+    if (contrat && contrat !== 'autre') p.set('contract', contrat);
+    const publie = job.jev_publishable || {};
+    if (publie.specialty && job.jev_specialty && job.jev_specialty !== 'autre') p.set('specialty', job.jev_specialty);
+    if (publie.experience && job.jev_experience && job.jev_experience !== 'not_specified') p.set('experience', job.jev_experience);
+    const q = p.toString();
+    return `/job-board.html${q ? `?${q}` : ''}#alerte`;
+  })();
   const description = job.description_raw || '';
   const sections = Array.isArray(job.sections) ? job.sections : [];
 
@@ -405,6 +419,7 @@ ${societe.logo_url
  .bap:hover { background:var(--corail-bouton-survol); border-color:var(--corail-bouton-survol); }
  .bsh { background:var(--surface); color:var(--corail-texte); border:1px solid var(--corail-bord); }
  .bsh:hover { background:var(--corail-pale); border-color:var(--corail-texte); }
+ .bal:link, .bal:visited, .bal:hover { color:var(--corail-texte); }
  .copie-ok { margin:-1rem 0 1.4rem; font-size:.875rem; color:var(--gris); }
  .pastilles:empty { display:none; }
 /* Pastilles : chaque badge tient sur sa ligne, sans jamais déborder. */
@@ -624,6 +639,7 @@ ${BLOC_CONSENTEMENT}
   <div class="pastilles">${pastilles.join('')}</div>
   <div class="dact">
     ${job.source_url ? `<a class="bap" href="${echapper(job.source_url)}" target="_blank" rel="nofollow noopener" data-sortie="annonce">Postuler</a>` : ''}
+    <a class="bsh bal" href="${echapper(lienAlerte)}" rel="nofollow">Alerte</a>
     <button class="bsh" type="button" id="partager-offre" data-url="${echapper(urlCanonique)}" data-titre="${echapper(titreAffiche)}">Partager</button>
   </div>
   <p class="copie-ok" id="copie-ok" role="status" aria-live="polite" hidden>Lien de l'offre copié</p>
