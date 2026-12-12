@@ -1449,8 +1449,11 @@ function bandeauMetadonnees(j) {
     ? (CONTRATS[j.contract_type] || j.contract_type) : '';
   const exp = labelExperience(j);
   const sal = labelSalaire(j);
+  // Télétravail : seulement quand la source le dit (12/12/2026).
+  const teletravail = ({ hybrid: 'Hybride', full_remote: 'Télétravail complet', on_site: 'Sur site' })[j.remote_policy] || '';
   const faits = [badgeLieu(j.ville), contrat ? badge('Contrat', contrat, 'briefcase') : '',
-    exp ? badge('Expérience', exp, 'signal') : '', sal ? badge('Salaire', sal, 'euro') : '']
+    exp ? badge('Expérience', exp, 'signal') : '', sal ? badge('Salaire', sal, 'euro') : '',
+    teletravail ? badge('Télétravail', teletravail, 'home') : '']
     .filter(Boolean).map((html) => ({ html, libelle: '' }));
   if (!faits.length) return '';
   return '<div class="cm">' + CARTES_LIGNES.html(CARTES_LIGNES.repartir(faits), 'cm-l') + '</div>';

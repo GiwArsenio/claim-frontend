@@ -3497,8 +3497,11 @@ function cardMetadataHtml(j) {
   // Les faits : 4 par ligne au plus, 2 au moins, 2 lignes au plus
   // (assets/cartes-lignes.js). Quatre faits tiennent sur une ligne, ou 2 + 2.
   const contract = contratAffiche(j.contract_type);
+  // Télétravail : seulement quand la source le dit (décision du propriétaire,
+  // 12/12/2026). Absent ne veut pas dire « sur site ».
+  const teletravail = ({ hybrid: 'Hybride', full_remote: 'Télétravail complet', on_site: 'Sur site' })[j.remote_policy] || '';
   const faits = [cardLocationHtml(j), contract ? cardFactHtml('Contrat', contract, 'briefcase') : '',
-    cardExperienceHtml(j), cardSalaryHtml(j)]
+    cardExperienceHtml(j), cardSalaryHtml(j), teletravail ? cardFactHtml('Télétravail', teletravail, 'home') : '']
     .filter(Boolean).map(html => ({ html, libelle: '' }));
   if (!faits.length) return '';
   return `<div class="cm">${CARTES_LIGNES.html(CARTES_LIGNES.repartir(faits), 'cm-l')}</div>`;

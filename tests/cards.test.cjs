@@ -74,6 +74,13 @@ assert.ok(!vm.runInContext('cardMetadataHtml(row)', context).includes('Expérien
 assert.equal(vm.runInContext('cardSalaryHtml(row)', context), '');
 console.log('Contract/experience extensible metadata tests passed');
 
+// Télétravail (12/12/2026) : affiché seulement quand la source le dit.
+assert.ok(!metadata.includes('Télétravail'), 'pas de télétravail sans information');
+context.row = {contract_type:'cdi', remote_policy:'hybrid'};
+assert.ok(vm.runInContext('cardMetadataHtml(row)', context).includes('aria-label="Télétravail : Hybride"'));
+context.row = {contract_type:'cdi', remote_policy:'not_specified'};
+assert.ok(!vm.runInContext('cardMetadataHtml(row)', context).includes('Télétravail'));
+
 // Compact independent pills: no visible labels, no full-width band.
 assert.ok(!metadata.includes('card-fact-label'));
 assert.ok(metadata.includes('title="Contrat : CDI"'));

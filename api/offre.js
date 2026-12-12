@@ -190,6 +190,7 @@ async function construire(job, urlCanonique) {
     contrat: '<rect width="20" height="14" x="2" y="6" rx="2"/><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
     experience: '<path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/>',
     salaire: '<path d="M4 10h12"/><path d="M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/>',
+    teletravail: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   };
   const fait = (cle, libelle, valeur) => `<span class="fait-offre" aria-label="${echapper(`${libelle} : ${valeur}`)}"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONES_FAITS[cle]}</svg><span>${echapper(valeur)}</span></span>`;
   const faits = [];
@@ -203,6 +204,9 @@ async function construire(job, urlCanonique) {
   if (job.jev_publishable && job.jev_publishable.salaire && job.jev_salaire_libelle) {
     faits.push(fait('salaire', 'Salaire', job.jev_salaire_libelle));
   }
+  // Télétravail : seulement quand la source le dit (12/12/2026).
+  const teletravail = ({ hybrid: 'Hybride', full_remote: 'Télétravail complet', on_site: 'Sur site' })[job.remote_policy];
+  if (teletravail) faits.push(fait('teletravail', 'Télétravail', teletravail));
   if (job.jev_publishable && job.jev_publishable.specialty && job.jev_specialty) {
     pastilles.push(`<span class="pastille pastille-specialite">${echapper(LABELS_SPECIALITE[job.jev_specialty] || job.jev_specialty)}</span>`);
   }
