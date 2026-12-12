@@ -58,6 +58,7 @@ const JETON = /^var\(--ombre-(1|2|forte)\)$/;
 const LAISSEES = [
   '0 -10px 30px rgba(25, 44, 52, .10)',   // bandeau de consentement (exclu, point 12)
   '0 8px 12px -10px rgba(0,0,0,.28)',     // liséré de l'en-tête de fiche collé
+  'inset 0 -2px 0 var(--teal)',           // trait sous le champ de recherche actif (12/12/2026)
 ];
 const utilises = new Set();
 for (const rel of PERIMETRE) {

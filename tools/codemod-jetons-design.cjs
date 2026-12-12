@@ -141,10 +141,13 @@ const OMBRES = new Map(Object.entries({
 /* Ombres LAISSÉES EN L'ÉTAT, sciemment (voir tests/jetons_design.test.cjs).
    – le bandeau de consentement : exclu de la feuille de route (point 12) ;
    – le liséré de l'en-tête de fiche collé en haut : une ombre vers le bas, à
-     rayon étalé négatif, qui n'est pas une élévation mais un trait de séparation. */
+     rayon étalé négatif, qui n'est pas une élévation mais un trait de séparation ;
+   – le trait vert sous le champ de recherche actif (12/12/2026) : un repère de
+     focus, pas une élévation. */
 const LAISSEES = new Set([
   '0 -10px 30px rgba(25,44,52,.10)',
   '0 8px 12px -10px rgba(0,0,0,.28)',
+  'inset 0 -2px 0 var(--teal)',
 ]);
 
 function convertirOmbre(valeur) {
