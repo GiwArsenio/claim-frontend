@@ -129,7 +129,7 @@
       const yt = 0;
       s += '<rect class="nv-we" x="' + pos(x0) + '" y="' + yt + '" width="' + pos(x1 - x0) + '" height="' + (H - yt) + '" rx="8"/>'
         + '<text class="nv-we-t" x="' + pos((x0 + x1) / 2) + '" y="' + (yt + (mobile ? 14 : 15))
-        + '" text-anchor="middle" style="font-size:' + (mobile ? 11 : 12.5) + 'px;font-weight:600">week-end</text>';
+        + '" text-anchor="middle" style="font-size:' + (mobile ? 12 : 12.5) + 'px;font-weight:600">week-end</text>';
     }
     s += '<path class="nv-haut" d="' + aire + '" clip-path="url(#nv-haut)"/><path class="nv-bas" d="' + aire + '" clip-path="url(#nv-bas)"/>';
     s += '<line class="nv-axe" x1="' + l + '" x2="' + (W - r) + '" y1="' + base + '" y2="' + base + '"/>'
@@ -146,7 +146,7 @@
         + '" text-anchor="middle" style="font-size:' + fs + 'px">' + fr(x) + '</text>';
       s += '<text x="' + pos(pts[i][0]) + '" y="' + (base + 22) + '" text-anchor="middle" style="font-size:13px">' + m.jours[i].nom + '</text>'
         + '<text class="nv-date" x="' + pos(pts[i][0]) + '" y="' + (base + 38) + '" text-anchor="middle" style="font-size:'
-        + (mobile ? 11 : 11.5) + 'px">' + m.jours[i].court + '</text>';
+        + 12 + 'px">' + m.jours[i].court + '</text>';
     });
     return s + '</svg>';
   }

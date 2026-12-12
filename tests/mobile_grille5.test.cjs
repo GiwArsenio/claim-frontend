@@ -60,7 +60,7 @@ test('grille 5 — bandeau cookies : version courte au téléphone, texte comple
   }
 });
 
-test('grille 5 — board : recherche d\'origine (champs empilés, « Rechercher »), filtres à 40 px, pas de « Relevé du jour »', async () => {
+test('grille 5 — board : recherche sur une ligne (deux champs côte à côte, validation au clavier), filtres à 40 px, pas de « Relevé du jour »', async () => {
   await aide.demarrerServeur();
   await aide.demarrerNavigateur();
   try {
@@ -69,17 +69,21 @@ test('grille 5 — board : recherche d\'origine (champs empilés, « Rechercher 
       const r = (s) => { const e = document.querySelector(s); const b = e ? e.getBoundingClientRect() : null; return b ? { t: b.top, b: b.bottom, h: b.height, vis: e.getClientRects().length > 0 } : null; };
       const btn = document.querySelector('.btn-srch');
       return {
-        q: r('.sbar > .sf'), ville: r('#city-input'), btn: r('.btn-srch'),
+        q: r('.sbar > .sf'), ville: r('#city-input'), btn: r('.btn-srch'), barre: r('.sbar'),
+        indices: ['q-input', 'city-input'].map((i) => document.getElementById(i).getAttribute('enterkeyhint')),
         texte: btn.textContent.trim(), lieuBouton: !!document.querySelector('#btn-lieu'),
         releve: !!document.querySelector('#pl-releve'),
         filtres: [...document.querySelectorAll('.filtres-entrees .filtre-entree')]
           .filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().height),
       };
     });
-    assert.ok(m.q.vis && m.ville.vis && m.btn.vis, 'mots-clés, localisation et bouton sont visibles');
-    assert.ok(m.ville.t >= m.q.b - 1, 'la localisation est sous les mots-clés');
+    /* Depuis le 12/12/2026 (choix du propriétaire) : deux champs côte à côte, sans bouton. */
+    assert.ok(m.q.vis && m.ville.vis, 'mots-clés et localisation sont visibles');
+    assert.ok(!m.btn.vis, 'plus de bouton « Rechercher » sur téléphone');
+    assert.ok(m.ville.t < m.q.b && m.ville.b > m.q.t, 'la localisation est à côté des mots-clés');
+    assert.ok(m.q.h >= 44 && m.barre.h <= 64, `la barre tient sur une ligne (${m.barre.h})`);
+    assert.deepEqual(m.indices, ['search', 'search'], 'le clavier propose « Rechercher »');
     assert.equal(m.texte, 'Rechercher');
-    assert.ok(m.btn.h >= 44, 'le bouton mesure 44 px au moins');
     assert.equal(m.lieuBouton, false, 'plus de bouton « Lieu »');
     assert.equal(m.releve, false, 'plus de ligne « Relevé du jour » au-dessus de la liste');
     assert.ok(m.filtres.length >= 3 && m.filtres.every((h) => h === 40), `les filtres mesurent 40 px (${m.filtres})`);

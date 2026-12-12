@@ -41,5 +41,5 @@
   .nv-kpis3--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nv-kpi { padding: .5rem .55rem; }
   .nv-kpi strong { font-size: 1.2rem; }
-  .nv-kpi span { font-size: .72rem; }
+  .nv-kpi span { font-size: .75rem; }
 }

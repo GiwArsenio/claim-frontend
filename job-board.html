@@ -5,6 +5,7 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Offres d'emploi Actuariat & IA en assurance — Claim your job</title>
 <link rel="preload" href="/assets/polices/Inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin/>
+<link rel="preload" href="/assets/polices/Fraunces-latin-variable.woff2" as="font" type="font/woff2" crossorigin/>
 <link rel="stylesheet" href="/assets/polices.css"/>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -281,7 +282,8 @@ html[data-theme="nuit"] select.chip {
 .pl::-webkit-scrollbar { width: 3px; }
 .pl::-webkit-scrollbar-thumb { background: var(--gris-pale); border-radius: var(--r-l); }
 .releve-fiche { margin: .1rem 0 .5rem; font-size: .8125rem; font-weight: 600; color: var(--gris); }
-.pl-hd { flex-shrink: 0; padding: .625rem 1.375rem .35rem; font-size: .75rem; font-weight: 700; color: var(--gris-doux); text-transform: uppercase; letter-spacing: .1em; background: var(--surface-liste); }
+.pl-hd { flex-shrink: 0; padding: .625rem 1.375rem .35rem; font-family: var(--police-titre); font-size: 1.05rem; font-weight: 700; color: var(--encre); background: var(--surface-liste); }
+.pl-hd b { background: linear-gradient(transparent 55%, var(--corail-pale) 55%); padding: 0 .15em; }
 .feed { padding: .35rem .875rem .875rem; display: flex; flex-direction: column; gap: .65rem; }
 
 /* Colonne droite */
@@ -325,6 +327,8 @@ html[data-theme="nuit"] select.chip {
 .jc { background: var(--surface); border-radius: var(--r-l); padding: .875rem; cursor: pointer; transition: transform .15s, box-shadow .15s; position: relative; border: 1.5px solid var(--bord-carte); box-shadow: var(--ombre-1); flex-shrink: 0; }
 .jc:hover { transform: translateY(-1px); border-color: var(--bord-carte-survol); box-shadow: var(--ombre-2); }
 .jc.on { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(0, 104, 118, .10), var(--ombre-1); }
+/* Offre publiée aujourd'hui : un liseré corail à gauche (12/12/2026). */
+.jc:has(.cdate--nouveau) { border-left: 5px solid var(--corail); }
 /* La carte SELECTIONNEE ne reagissait plus au survol : sa regle .on
    venait apres .jc:hover, et l'ecrasait. Elle redevient vivante — le
    survol leve la carte et marque sa bordure, comme les autres. */
@@ -338,14 +342,14 @@ html[data-theme="nuit"] select.chip {
    distingue l'offre ; trois mangeraient la liste. Le texte complet reste dans
    le lien : rien n'est tronque en JavaScript, et un lecteur d'ecran annonce
    le titre entier. */
-.ctitle { font-size: .875rem; font-weight: 700; color: var(--encre);
+.ctitle { font-size: .875rem; font-family: var(--police-titre); font-weight: 700; color: var(--encre);
   display: -webkit-box; -webkit-box-orient: vertical;
   -webkit-line-clamp: 2; line-clamp: 2;
   overflow: hidden; overflow-wrap: anywhere; line-height: 1.3; }
 /* Le titre est un bouton pour le clavier et les lecteurs d'écran, mais il
    se lit comme un titre : aucun fond, aucune bordure, aucune police
    d'interface. Le laisser tel quel aurait changé le rendu de chaque carte. */
-a.ctitle { width: 100%; text-align: left; font-family: inherit; color: inherit; text-decoration: none;
+a.ctitle { width: 100%; text-align: left; font-family: var(--police-titre); color: inherit; text-decoration: none;
   background: none; border: 0; padding: 0; cursor: pointer; }
 a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: var(--r-s); }
 .csub { font-size: .75rem; color: var(--gris); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -483,7 +487,7 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 
    .ki/.kl/.kv et .toast-claim restent définis : ils servent la proposition
    IA et la copie du lien, conservées dans le code pour être réactivées. */
-.dtitle { font-size: 1.6rem; font-weight: 700; line-height: 1.25; margin: 0 0 .4rem; color: var(--encre); }
+.dtitle { font-family: var(--police-titre); font-size: 1.6rem; font-weight: 700; line-height: 1.25; margin: 0 0 .4rem; color: var(--encre); }
 .dco { color: var(--gris); font-size: 1rem; font-weight: 600; margin-bottom: .9rem; }
 .btn-back { display: inline-block; margin: 0 0 .75rem -.5rem; padding: .5rem; background: none;
   border: none; color: var(--teal); font-weight: 600; font-size: .9375rem; cursor: pointer;
@@ -849,18 +853,22 @@ html[data-theme="nuit"] .clogo.fond-logo.logo-inversable img { filter: invert(1)
   }
 
   /* — Etat haut : la barre complete, empilee comme avant — */
+  /* Depuis le 12/12/2026 : deux champs cote a cote, sans bouton. La touche
+     « Rechercher » du clavier valide (enterkeyhint="search"). */
   .sbar {
     border-radius: var(--r-l);
     padding: .25rem;
     margin-bottom: 0;
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
     gap: 0;
   }
-  .sf { padding: .4rem .75rem; min-height: 44px; }
-  .sf input { font-size: .9375rem; }
-  .sf.loc-field { border-top: 1px solid var(--bord-doux); }
+  .sf { padding: .4rem .75rem; min-height: 48px; }
+  .sbar > .sf { flex: 1.25 1 0; min-width: 0; }
+  .sf input { font-size: .9375rem; min-width: 0; }
+  .sbar > .sf.loc-field { flex: 1 1 0; border-left: 1px solid var(--bord-doux); }
   .sdiv { display: none; }
+  .sbar .btn-srch { display: none; }
   /* Cible tactile : 44 px de haut au minimum, et 8 px (.5rem) d'air au-dessus
      pour ne pas toucher le champ voisin. */
   .btn-srch {
@@ -1334,7 +1342,7 @@ en documentation).
         <p class="consent-texte" id="consent-texte"><span class="consent-long">Claim! mesure la fréquentation
            du site avec Google Analytics. Avec votre accord seulement, Microsoft
            Clarity enregistre des parcours anonymisés pour repérer ce qui bloque.
-           Aucun cookie publicitaire, aucune revente de données.</span><span class="consent-court">Mesure d'audience, avec votre accord seulement. Aucun cookie publicitaire. <a href="/confidentialite.html">En savoir plus</a></span></p>
+           Aucun cookie publicitaire, aucune revente de données.</span><span class="consent-court">Mesure d'audience, avec votre accord. <a href="/confidentialite.html">En savoir plus</a></span></p>
       </div>
     </div>
     <div class="consent-boutons">
@@ -1419,6 +1427,12 @@ en documentation).
   .consent-court a { color: var(--teal); font-weight: 600; text-decoration: underline; }
   .consent { padding: .7rem 0; }
   .consent-interieur { gap: .55rem; }
+  /* Téléphone : une carte détachée des bords, plus basse (12/12/2026). */
+  .consent { left: .7rem; right: .7rem; bottom: .7rem; padding: .6rem 0; border: 1px solid var(--bord-carte);
+    border-radius: var(--r-m); box-shadow: var(--ombre-forte); }
+  .consent-interieur { padding: 0 .8rem; gap: .5rem; }
+  .consent-texte { font-size: .75rem; }
+  .consent button { height: 44px; }
 }
 
 
@@ -1671,12 +1685,12 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
     <div class="sbar">
       <div class="sf">
         <svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="color:var(--gris-doux)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="q-input" type="text" data-clarity-mask="true" placeholder="Mots-clés (ex. Actuaire, Data Scientist)" aria-label="Mots-clés"/>
+        <input id="q-input" type="text" data-clarity-mask="true" placeholder="Mots-clés (ex. Actuaire, Data Scientist)" aria-label="Mots-clés" enterkeyhint="search"/>
       </div>
       <div class="sdiv"></div>
       <div class="sf loc-field">
         <svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="color:var(--gris-doux)"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
-        <input id="city-input" type="text" data-clarity-mask="true" placeholder="Localisation" aria-label="Localisation"/>
+        <input id="city-input" type="text" data-clarity-mask="true" placeholder="Localisation" aria-label="Localisation" enterkeyhint="search"/>
       </div>
       <button class="btn-srch" onclick="applySearch()">Rechercher</button>
     </div>
@@ -2675,9 +2689,11 @@ function placerChampVille() {
   const recherche = document.getElementById('q-input');
   if (recherche) {
     recherche.placeholder = isMobile()
-      ? 'Rechercher un poste'
+      ? 'Poste, mot-clé'
       : 'Mots-clés (ex. Actuaire, Data Scientist)';
   }
+  const champVille = document.getElementById('city-input');
+  if (champVille) champVille.placeholder = isMobile() ? 'Ville' : 'Localisation';
 
   /* Le lieu ne quitte la barre que dans l'etat resserre : en haut de page, la
      barre est complete et il y a sa place. Le deplacer a chaque fois aurait
@@ -2773,8 +2789,8 @@ async function loadJobs(forcedPage) {
     SERVER_PAGE   = urlPage;
     VISIBLE_COUNT = ALL_JOBS.length; // on affiche tout ce qu'on a chargé
 
-    document.querySelector('.pl-hd').textContent =
-      `${TOTAL_SERVER} offre${TOTAL_SERVER > 1 ? 's' : ''} disponible${TOTAL_SERVER > 1 ? 's' : ''}`;
+    document.querySelector('.pl-hd').innerHTML =
+      `<b>${Number(TOTAL_SERVER) || 0}</b> offre${TOTAL_SERVER > 1 ? 's' : ''} disponible${TOTAL_SERVER > 1 ? 's' : ''}`;
 
     // Injecter les liens SEO invisibles vers toutes les pages
     injectSeoLinks(SERVER_PAGES);
@@ -3951,8 +3967,12 @@ function closeBurger() {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBurger(); });
 
 // ── Search events ─────────────────────────────────────────────────────────
-document.getElementById('q-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') applySearch(); });
-document.getElementById('city-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') applySearch(); });
+// Sur téléphone il n'y a plus de bouton : Entrée valide et referme le clavier.
+['q-input', 'city-input'].forEach(id => document.getElementById(id)?.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  applySearch();
+  if (isMobile()) e.target.blur();
+}));
 
 // ── Init ───────────────────────────────────────────────────────────────────
 remplirDepuisAdresse();
