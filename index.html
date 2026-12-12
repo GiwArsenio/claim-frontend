@@ -118,6 +118,14 @@
   .hero h1 em { color: var(--teal); font-style: normal; }
   /* « dans l'assurance. » ne se coupe jamais après l'apostrophe. */
   .hero h1 .h1-fin { white-space: nowrap; }
+  /* Deux grands arcs très pâles derrière le titre, sur grand écran (12/12/2026). */
+  @media (min-width: 781px) {
+    .hero { position: relative; overflow: hidden; }
+    .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+    .hero::before { left: -180px; bottom: -420px; width: 760px; height: 760px; border: 70px solid var(--teal); opacity: .06; }
+    .hero::after { left: -60px; bottom: -300px; width: 520px; height: 520px; border: 40px solid var(--corail); opacity: .10; }
+    .hero > * { position: relative; z-index: 1; }
+  }
   .hero .sub { color: var(--gris); font-size: 1.0625rem; max-width: 62ch; margin: 0 0 1.75rem; }
   .cta-offres { display: none; }
   @media (max-width: 768px) {
@@ -635,7 +643,7 @@ en documentation).
         <p class="consent-texte" id="consent-texte"><span class="consent-long">Claim! mesure la fréquentation
            du site avec Google Analytics. Avec votre accord seulement, Microsoft
            Clarity enregistre des parcours anonymisés pour repérer ce qui bloque.
-           Aucun cookie publicitaire, aucune revente de données.</span><span class="consent-court">Mesure d'audience, avec votre accord seulement. Aucun cookie publicitaire. <a href="/confidentialite.html">En savoir plus</a></span></p>
+           Aucun cookie publicitaire, aucune revente de données.</span><span class="consent-court">Mesure d'audience, avec votre accord. <a href="/confidentialite.html">En savoir plus</a></span></p>
       </div>
     </div>
     <div class="consent-boutons">
@@ -720,6 +728,12 @@ en documentation).
   .consent-court a { color: var(--teal); font-weight: 600; text-decoration: underline; }
   .consent { padding: .7rem 0; }
   .consent-interieur { gap: .55rem; }
+  /* Téléphone : une carte détachée des bords, plus basse (12/12/2026). */
+  .consent { left: .7rem; right: .7rem; bottom: .7rem; padding: .6rem 0; border: 1px solid var(--bord-carte);
+    border-radius: var(--r-m); box-shadow: var(--ombre-forte); }
+  .consent-interieur { padding: 0 .8rem; gap: .5rem; }
+  .consent-texte { font-size: .75rem; }
+  .consent button { height: 44px; }
 }
 
   /* ══ EN-TÊTE ET PIED — alignés sur le board ══ */
