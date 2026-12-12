@@ -116,10 +116,12 @@ html, body { height: 100%; overflow: hidden; font-family: 'Inter', 'Inter Fallba
 .sf { flex: 1; display: flex; align-items: center; padding: 0 1rem; gap: .4rem; }
 .sf input { width: 100%; border: none; outline: none; background: transparent; font-family: inherit; font-size: .9375rem; color: var(--encre);
            border-radius: var(--r-s); }
-/* Le champ disparaissait du parcours clavier : `outline: none` supprimait
-   l'indicateur sans rien mettre a la place. Le focus se voit desormais sur
-   le champ lui-meme. */
-.sf input:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+/* Le focus se voit sur toute la barre, pas par un cadre autour du seul texte
+   d'exemple (décision du propriétaire, 12/12/2026) : bordure verte et halo
+   pâle. Au clavier comme au toucher, l'indicateur reste visible. */
+.sf input:focus, .sf input:focus-visible { outline: none; }
+.sbar { transition: border-color .15s, box-shadow .15s; }
+.sbar:focus-within { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(0, 104, 118, .10), var(--ombre-1); }
 /* Le placeholder suit le theme : la valeur fixe d'origine tombait a
    2,2:1 dans les deux modes, sous le seuil AA. A .90 du gris doux, il
    passe a 4,6:1 le jour et 5,0:1 la nuit. */
@@ -408,13 +410,14 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 .voile-alerte[hidden] { display: none; }
 .modale-alerte { background: var(--surface); border: 1px solid var(--bord-carte);
                  border-radius: var(--r-l); box-shadow: var(--ombre-2);
-                 width: min(29rem, 100%); max-height: 88vh; overflow: auto;
+                 width: min(29rem, 100%); max-height: 88vh; max-height: 88dvh; overflow: auto;
                  padding: 1.35rem 1.35rem 1.2rem; position: relative; text-align: left; }
 .fermer-alerte { position: absolute; top: .7rem; right: .7rem; width: 30px; height: 30px;
                  display: grid; place-items: center; background: transparent;
                  border: 1px solid transparent; border-radius: var(--r-m); color: var(--gris);
                  font: inherit; font-size: 1rem; cursor: pointer; }
 .fermer-alerte:hover { background: var(--surface-2); border-color: var(--bord-carte); color: var(--encre); }
+.modale-alerte:focus { outline: none; }
 .modale-alerte h2 { font-size: 1.0625rem; font-weight: 800; letter-spacing: -.015em;
                     color: var(--encre-forte); margin: 0 2.2rem .3rem 0; line-height: 1.3; }
 .modale-alerte .sous-alerte { font-size: .8125rem; color: var(--gris); margin: 0 0 1rem; }
@@ -448,6 +451,9 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 .champ-alerte { width: 100%; font: inherit; font-size: .875rem; padding: .58rem .68rem;
                 border: 1px solid var(--bord); border-radius: var(--r-m);
                 background: var(--surface); color: var(--encre); }
+/* 16 px au téléphone : en dessous, Safari (iPhone) agrandit la page au toucher
+   du champ, et la fenêtre paraît trop grande avant de se remettre en place. */
+@media (max-width: 768px) { .champ-alerte { font-size: 16px; } }
 .champ-alerte:focus { outline: 2px solid var(--teal); outline-offset: 1px; border-color: var(--teal); }
 .champ-alerte.invalide { border-color: var(--alerte-rouge); outline: 2px solid var(--alerte-rouge-voile); outline-offset: 1px; }
 .err-alerte { font-size: .75rem; color: var(--alerte-rouge); margin: .32rem 0 0; font-weight: 600; }
@@ -462,10 +468,12 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 
 .note-alerte { font-size: .75rem; color: var(--gris-doux); margin: .95rem 0 .9rem; line-height: 1.5; }
 .piege-alerte { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip-path: inset(50%); opacity: 0; pointer-events: none; }
+/* Bouton d'action en corail, comme « Postuler » (décision du propriétaire,
+   12/12/2026). */
 .btn-alerte { width: 100%; font: inherit; font-size: .875rem; font-weight: 700;
-              background: var(--teal-fond); color: var(--blanc); border: 1px solid var(--teal-fond);
+              background: var(--corail-bouton); color: var(--blanc); border: 1px solid var(--corail-bouton);
               border-radius: var(--r-m); padding: .62rem; cursor: pointer; transition: background .15s; }
-.btn-alerte:hover { background: var(--teal-aplat-survol); }
+.btn-alerte:hover { background: var(--corail-bouton-survol); border-color: var(--corail-bouton-survol); }
 .btn-alerte:disabled { opacity: .5; cursor: not-allowed; }
 
 .succes-alerte { text-align: center; padding: .6rem 0 .3rem; }
@@ -478,23 +486,6 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 .echec-alerte h3 { font-size: 1rem; font-weight: 800; color: var(--encre-forte); margin: 0 0 .35rem; }
 .echec-alerte p { font-size: .8125rem; color: var(--gris); margin: 0 0 .3rem; }
 
-/* La cloche : un bouton, pas un ornement. */
-/* Ajouter a la liste de suivi. Le trait de liste se distingue de la
-   cloche d'alerte : l'une dit « garde cette offre », l'autre « previens-
-   moi ». Deux gestes distincts, deux icones distinctes. */
-.bel { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 auto;
-       background: transparent; border: 1px solid transparent; border-radius: var(--r-m);
-       color: var(--gris-doux); cursor: pointer;
-       transition: background .15s, color .15s, border-color .15s; }
-.bel:hover, .bel:focus-visible { background: var(--teal-clair); color: var(--teal-texte);
-       border-color: var(--teal-bord); }
-.bel svg { width: 17px; height: 17px; }
-/* L'offre est deja dans la liste : l'icone se remplit et prend la
-   teinte de la marque. Sans elle, on ne sait pas si le clic a porte. */
-.bel.suivi { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
-/* Le marque-page plein : le geste laisse une trace visible, sans quoi on
-   ne sait pas si l'offre est deja sauvegardee. */
-.bel.suivi svg { fill: currentColor; }
 
 /* ── FICHE — alignée sur la page d'offre (/offre/{slug}) ──
    Échelle de titres, marges, couleurs et pastilles reprennent les valeurs
@@ -564,6 +555,13 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 .pastille-ville { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
 .pastille-salaire { background: var(--vert-clair); border-color: var(--vert-bord); color: var(--vert-texte); }
 .pastille-specialite { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
+/* Les faits de l'offre, comme la ligne 1 d'une carte : icône grise, texte. */
+.faits-offre { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1.1rem; margin-bottom: .7rem; }
+.faits-offre:empty { display: none; }
+/* Sans pastille de spécialité dessous, les faits gardent l'écart des pastilles. */
+.faits-offre:has(+ .pastilles:empty) { margin-bottom: 1.6rem; }
+.fait-offre { display: inline-flex; align-items: center; gap: .35rem; font-size: .875rem; font-weight: 600; color: var(--encre-forte); }
+.fait-offre .ic { flex: none; width: 16px; height: 16px; color: var(--gris-icone); }
 
 /* Corps : même échelle et mêmes espacements que la page d'offre. */
 .ds { margin-bottom: 1.25rem; }
@@ -880,7 +878,8 @@ html[data-theme="nuit"] .clogo.fond-logo.logo-inversable img { filter: invert(1)
   }
   .sf { padding: .4rem .75rem; min-height: 48px; }
   .sbar > .sf { flex: 1.25 1 0; min-width: 0; }
-  .sf input { font-size: .9375rem; min-width: 0; }
+  /* 16 px : en dessous, Safari (iPhone) agrandit la page au toucher du champ. */
+  .sf input { font-size: 16px; min-width: 0; }
   .sbar > .sf.loc-field { flex: 1 1 0; border-left: 1px solid var(--bord-doux); }
   .sdiv { display: none; }
   .sbar .btn-srch { display: none; }
@@ -1094,9 +1093,6 @@ html[data-theme="nuit"] .clogo.fond-logo.logo-inversable img { filter: invert(1)
     background: rgba(9, 26, 33, .45); }
   .voile-filtres[hidden] { display: none; }
 
-  /* Le favori garde son icone de 17 px, sa cible grandit : 32 px est plus
-     petit qu'un doigt, et le geste rate a cote. */
-  .bel { width: 44px; height: 44px; }
 
   /* Split : les deux colonnes prennent 100% de largeur,
      positionnées côte à côte en dehors du viewport */
@@ -1260,6 +1256,12 @@ html[data-theme="nuit"] .clogo.fond-logo.logo-inversable img { filter: invert(1)
 .fp-groupe:last-child { border-bottom: 0; }
 .fp-groupe-titre { margin: 0 0 .75rem; font-size: 1.0625rem; font-weight: 800;
   color: var(--encre); letter-spacing: -.01em; }
+/* Panneau ouvert sur un seul filtre (« Contrats », « Spécialité »…) : l'en-tête
+   porte déjà son nom. Le titre du groupe n'est plus montré, pour ne pas le
+   lire deux fois ; il reste lu par les lecteurs d'écran. */
+#filtres-panneau[data-mode="categorie"] .fp-groupe-titre {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
 .fp-choix { display: flex; flex-wrap: wrap; gap: .5rem; }
 .fp-puce { display: inline-flex; align-items: center; min-height: 40px;
@@ -3153,84 +3155,8 @@ var ALERTE_CRITERES = [];
 
 function alerteEl(id) { return document.getElementById(id); }
 
-/* ── LES SAUVEGARDES ──────────────────────────────────────────────────
- *
- * Ce que la cloche faisait avant : la carte portait un geste unique, qui
- * ouvrait une modale d'alerte. Deux gestes distincts demande deux signes
- * distincts — la carte porte desormais « ajoute a ma liste », et l'alerte
- * trouve sa place ailleurs.
- *
- * La liste est LOCALE, et c'est un choix assume : elle vit dans le
- * stockage du navigateur, sans compte ni serveur. Elle repond a une
- * question simple — « quelles offres je garde ? » — et ne prejuge pas de
- * l'alerte, qui exige une adresse.
- *
- * L'identite de l'offre est son slug : stable d'une visite a l'autre.
- */
-const CLE_SUIVI = 'claim-suivi-v1';
-
-function lireSuivi() {
-  try {
-    const brut = localStorage.getItem(CLE_SUIVI);
-    const liste = brut ? JSON.parse(brut) : [];
-    return Array.isArray(liste) ? liste : [];
-  } catch (e) { return []; }
-}
-
-function ecrireSuivi(liste) {
-  try { localStorage.setItem(CLE_SUIVI, JSON.stringify(liste)); } catch (e) { /* stockage refuse */ }
-}
-
-/* Une breve apparition, en bas de l'ecran : assez pour confirmer le
-   geste, trop courte pour interrompre la lecture. */
-function direSuivi(message) {
-  let bulle = document.getElementById('bulle-suivi');
-  if (!bulle) {
-    bulle = document.createElement('div');
-    bulle.id = 'bulle-suivi';
-    bulle.className = 'toast-claim';
-    bulle.setAttribute('role', 'status');
-    document.body.appendChild(bulle);
-  }
-  bulle.textContent = message;
-  bulle.classList.add('vu');
-  clearTimeout(bulle._minuteur);
-  bulle._minuteur = setTimeout(() => bulle.classList.remove('vu'), 2600);
-}
-
-/* Le clic sur l'icone ne doit pas ouvrir la fiche : le geste porte sur
-   l'offre qu'on garde, pas sur celle qu'on lit. */
-function ajouterALaListe(bouton) {
-  const carte = bouton.closest('.jc');
-  if (!carte) return;
-  const slug = carte.getAttribute('data-slug');
-  const titre = (carte.querySelector('.ctitle') || {}).textContent || '';
-  if (!slug) return;
-
-  const liste = lireSuivi();
-  const deja = liste.indexOf(slug) !== -1;
-  if (deja) {
-    ecrireSuivi(liste.filter(s => s !== slug));
-    bouton.classList.remove('suivi');
-    bouton.setAttribute('aria-label', 'Ajouter cette offre à mes sauvegardes');
-    direSuivi('Retirée de vos sauvegardes.');
-  } else {
-    liste.push(slug);
-    ecrireSuivi(liste);
-    bouton.classList.add('suivi');
-    bouton.setAttribute('aria-label', 'Retirer cette offre de mes sauvegardes');
-    direSuivi('Ajoutée à vos sauvegardes.');
-  }
-}
-
-/* Au rendu d'une carte, l'icone dit deja si l'offre est suivie. */
-function majEtatSuivi(bouton, slug) {
-  if (!bouton || !slug) return;
-  const suivi = lireSuivi().indexOf(slug) !== -1;
-  bouton.classList.toggle('suivi', suivi);
-  bouton.setAttribute('aria-label',
-    suivi ? 'Retirer cette offre de mes sauvegardes' : 'Ajouter cette offre à mes sauvegardes');
-}
+/* Le marque-page des cartes (sauvegarde locale) a été retiré le 12/12/2026,
+   à la demande du propriétaire. */
 
 function ouvrirAlerte(bouton) {
   var titre = bouton.getAttribute('data-titre') || '';
@@ -3259,7 +3185,14 @@ function ouvrirAlerte(bouton) {
   alerteEl('alerte-envoyer').disabled = true;
 
   alerteEl('voile-alerte').hidden = false;
-  mail.focus();
+  /* Au téléphone, pas de curseur posé d'office dans l'e-mail : le clavier
+     s'ouvrait aussitôt, la fenêtre était poussée puis réajustée. On touche
+     le champ quand on veut écrire. Sur ordinateur, le curseur y va. */
+  if (isMobile()) {
+    alerteEl('voile-alerte').querySelector('.modale-alerte').focus({ preventScroll: true });
+  } else {
+    mail.focus();
+  }
 }
 
 /* La barre fixe du téléphone ouvre la même modale que la cloche d'une offre,
@@ -3499,22 +3432,31 @@ function initialesSociete(nom) {
   return String(nom).replace(/[^\p{L}\s]/gu, '').trim().slice(0, 3).toUpperCase() || '—';
 }
 
-function pastillesOffreHtml(j) {
-  const p = [];
+/* Haut de la fiche : mêmes règles que la carte (décision du propriétaire,
+   12/12/2026). Lieu, contrat, expérience et salaire en icône + texte, sans
+   pastille ; la spécialité seule en pastille. */
+function faitOffreHtml(icone, libelle, valeur) {
+  const nom = escapeHtml(`${libelle} : ${valeur}`);
+  return `<span class="fait-offre" aria-label="${nom}">${ICONES.icone(icone, { taille: 16 })}<span>${escapeHtml(valeur)}</span></span>`;
+}
+const TELETRAVAIL_LABELS = { hybrid: 'Hybride', full_remote: 'Télétravail complet', on_site: 'Sur site' };
+function faitsOffreHtml(j) {
+  const f = [];
   const lieu = formaterLieu(j.ville);
-  if (lieu) p.push(`<span class="pastille pastille-ville">${escapeHtml(lieu)}</span>`);
+  if (lieu) f.push(faitOffreHtml('map-pin', 'Localisation', lieu));
   const ct = contratAffiche(j.contract_type);
-  if (ct) p.push(`<span class="pastille">${escapeHtml(ct)}</span>`);
+  if (ct) f.push(faitOffreHtml('briefcase', 'Contrat', ct));
   const exp = experienceLabel(j);
-  if (exp) p.push(`<span class="pastille">${escapeHtml(exp)}</span>`);
+  if (exp) f.push(faitOffreHtml('signal', 'Expérience', exp));
   const sal = salaryLabel(j);
-  if (sal) p.push(`<span class="pastille pastille-salaire">${escapeHtml(sal)}</span>`);
+  if (sal) f.push(faitOffreHtml('euro', 'Salaire', sal));
+  const tt = TELETRAVAIL_LABELS[j.remote_policy];
+  if (tt) f.push(faitOffreHtml('home', 'Télétravail', tt));
+  return f.join('');
+}
+function pastillesOffreHtml(j) {
   const sp = specialtyLabel(j);
-  if (sp) p.push(`<span class="pastille pastille-specialite">${escapeHtml(sp)}</span>`);
-  if (j.remote_policy && j.remote_policy !== 'not_specified') {
-    p.push(`<span class="pastille">${escapeHtml(j.remote_policy)}</span>`);
-  }
-  return p.join('');
+  return sp ? `<span class="pastille pastille-specialite">${escapeHtml(sp)}</span>` : '';
 }
 
 function cardFactHtml(label, value, icone) {
@@ -3638,26 +3580,16 @@ function renderFeed() {
           <a class="ctitle" href="${urlOffre(j.slug)}">${escapeHtml(enCasseDeTitre(j.title))}</a>
           <div class="csub">${co.name || j.source}</div>
         </div>
-        <button class="bel" type="button"
-                aria-label="Ajouter cette offre à mes sauvegardes"
-                data-slug="${escapeHtml(j.slug || '')}"
-                onclick="event.stopPropagation(); ajouterALaListe(this)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 4.5h12a1 1 0 0 1 1 1v14.2a.6.6 0 0 1-.95.49L12 16.3l-6.05 3.89A.6.6 0 0 1 5 19.7V5.5a1 1 0 0 1 1-1z"></path>
-          </svg>
-        </button>
       </div>
       ${cardMetadataHtml(j)}
       <div class="cpied">
         ${cardTagsHtml(sp, j)}
-        <div class="cdate${dateCarte === "Aujourd'hui" ? ' cdate--nouveau' : ''}">${dateCarte}</div>
+        <div class="cdate${(dateCarte === "Aujourd'hui" || dateCarte === 'Il y a 1 jour') ? ' cdate--nouveau' : ''}">${dateCarte}</div>
       </div>
     `;
     // Le titre est un vrai lien pour l'exploration. Le clic de la carte
     // gère le panneau ; sur ce lien, il ne doit pas l'ouvrir deux fois.
     el.querySelector('a.ctitle').addEventListener('click', (e) => e.preventDefault());
-    majEtatSuivi(el.querySelector('.bel'), el.dataset.slug);
     feedEl.appendChild(el);
   });
 
@@ -3896,6 +3828,7 @@ function dessinerDetail(j, sansCorps) {
           <h2 class="dtitle">${escapeHtml(enCasseDeTitre(j.title))}</h2>
           <div class="dco">${co.name || j.source}</div>
           ${releveFicheHtml(j)}
+          <div class="faits-offre">${faitsOffreHtml(j)}</div>
           <div class="pastilles">${pastillesOffreHtml(j)}</div>
         </div>
         <div class="dact">
@@ -4125,7 +4058,7 @@ loadJobs();
 <button class="barre-alerte-rech" id="barre-alerte-rech" type="button" onclick="ouvrirAlerteRecherche()"><span class="alerte-rond"><svg class="ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></span><span class="alerte-txt"><b>Ne ratez aucune offre</b><small>Créez une alerte pour cette recherche</small></span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></button>
 
 <div class="voile-alerte" id="voile-alerte" hidden>
-  <div class="modale-alerte" role="dialog" aria-modal="true" aria-labelledby="titre-alerte">
+  <div class="modale-alerte" role="dialog" aria-modal="true" aria-labelledby="titre-alerte" tabindex="-1">
     <button class="fermer-alerte" type="button" aria-label="Fermer" onclick="fermerAlerte()">✕</button>
 
     <div id="alerte-form">

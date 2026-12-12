@@ -151,8 +151,11 @@
      texte blanc sur #b03c17, 5,9:1. Même valeur de jour comme de nuit. */
   --corail-bouton: #b03c17;
   --corail-bouton-survol: #95300f;
-  --vert-nouveau: #1f9d6b;          /* point « publiée aujourd'hui » */
-  --vert-nouveau-halo: rgba(31, 157, 107, .2);
+  /* Pastille jaune pâle des offres de moins de 48 h (« Aujourd'hui »,
+     « Il y a 1 jour ») : texte #5c4300 sur #fff3c4, 8,6:1. */
+  --recent-fond: #fff3c4;
+  --recent-bord: #e9cf6a;
+  --recent-texte: #5c4300;
   --blanc: #fff;             /* texte sur fond sombre */
   --sur-accent-texte: #fff;  /* texte sur un accent clair (vert vif) */
 
@@ -336,8 +339,9 @@ html[data-theme="nuit"] {
   --corail-vif: #ff9a7a;
   --corail-bouton: #b03c17;
   --corail-bouton-survol: #c4471f;
-  --vert-nouveau: #34c48b;
-  --vert-nouveau-halo: rgba(52, 196, 139, .25);
+  --recent-fond: #3b3212;
+  --recent-bord: #6b5a1c;
+  --recent-texte: #f3dc8a;
   --blanc: #fff;
   --sur-accent-texte: #0f1416;
 
@@ -589,22 +593,16 @@ section.chantier[tabindex="-1"]:focus { outline: none; }
   margin-left: -.12em;
 }
 
-/* « Aujourd'hui » sur une offre du jour : un point vert et le texte en gras
-   (décision du propriétaire, 12/12/2026). Plus de corail : il est réservé à la
-   carte sélectionnée et aux boutons d'action. */
+/* Offre de moins de 48 h (« Aujourd'hui », « Il y a 1 jour », « publiée
+   aujourd'hui », « publiée hier ») : pastille jaune pâle, texte en gras
+   (décision du propriétaire, 12/12/2026). Une couleur que la carte n'emploie
+   nulle part ailleurs ; le corail reste aux boutons et à la carte choisie. */
 .cdate.cdate--nouveau {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  color: var(--encre);
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid var(--recent-bord);
+  border-radius: var(--r-s);
+  background: var(--recent-fond);
+  color: var(--recent-texte);
   font-weight: 700;
-}
-.cdate.cdate--nouveau::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--vert-nouveau);
-  outline: 3px solid var(--vert-nouveau-halo);
 }
