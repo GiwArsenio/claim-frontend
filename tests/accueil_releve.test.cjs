@@ -398,6 +398,9 @@ test('T12 — au chargement normal, le hero ne bouge pas quand les chiffres arri
             const m = {};
             for (const [nom, sel] of Object.entries(SEL)) {
               const el = document.querySelector(sel);
+              /* Au téléphone, le relevé n'est plus dans le hero : il suit les dernières
+                 offres (12/12/2026), et descend donc quand elles arrivent. */
+              if (!el && nom === 'panneau') continue;
               if (!el) return null;
               const r = el.getBoundingClientRect();
               m[nom] = { haut: r.top + window.scrollY, hauteur: r.height };
