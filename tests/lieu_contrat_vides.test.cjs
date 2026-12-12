@@ -20,17 +20,19 @@ const cas = {
   contratAbsent: { ...base, ville: '', contract_type: '' },
 };
 
+// Haut de la fiche (12/12/2026) : lieu et contrat en icône + texte
+// (.faits-offre), la spécialité seule en pastille (.pastilles).
 function pastillesDe(html) {
-  const m = html.match(/<div class="pastilles">([\s\S]*?)<\/div>/);
-  assert.ok(m, 'bloc .pastilles présent');
-  return m[1];
+  const f = html.match(/<div class="faits-offre">([\s\S]*?)<\/div>\s*<div class="pastilles">([\s\S]*?)<\/div>/);
+  assert.ok(f, 'blocs .faits-offre et .pastilles présents');
+  return f[1] + f[2];
 }
 function verifierFiche(nom, html, c) {
   const p = pastillesDe(html);
   assert.ok(!html.includes('Lieu non précisé'), nom + ' : « Lieu non précisé » affiché');
   assert.ok(!p.includes('Non précisé'), nom + ' : « Non précisé » dans les pastilles');
-  const lieu = p.includes('pastille-ville');
-  const contrat = /<span class="pastille">(CDI|CDD)<\/span>/.test(p);
+  const lieu = p.includes('aria-label="Localisation : ');
+  const contrat = /aria-label="Contrat : (CDI|CDD)"/.test(p);
   assert.equal(lieu, Boolean(c.ville), nom + ' : pastille de lieu');
   assert.equal(contrat, c.contract_type === 'cdi', nom + ' : pastille de contrat');
   if (c.ville) assert.ok(p.includes('Paris'));
@@ -82,16 +84,17 @@ function verifierFiche(nom, html, c) {
     function escapeHtml(x){return String(x);} function experienceLabel(){return '';}
     function salaryLabel(){return '';} function specialtyLabel(){return '';}
     function cardExperienceHtml(){return '';} function cardSalaryHtml(){return '';}
-    ${['contratAffiche', 'cardFactHtml', 'cardLocationHtml', 'cardMetadataHtml', 'pastillesOffreHtml']
+    const TELETRAVAIL_LABELS = {};
+    ${['contratAffiche', 'cardFactHtml', 'cardLocationHtml', 'cardMetadataHtml', 'faitOffreHtml', 'faitsOffreHtml', 'pastillesOffreHtml']
       .map((n) => extraire(board, n)).join('\n')}`, ctx);
   for (const [nom, c] of Object.entries(cas)) {
     ctx.j = c;
     const carte = vm.runInContext('cardMetadataHtml(j)', ctx);
-    const det = vm.runInContext('pastillesOffreHtml(j)', ctx);
+    const det = vm.runInContext('faitsOffreHtml(j) + pastillesOffreHtml(j)', ctx);
     assert.ok(!/non précisé/i.test(carte + det), 'board/' + nom + ' : texte « non précisé »');
     assert.equal(carte.includes('Localisation'), Boolean(c.ville), 'board/' + nom + ' : lieu sur la carte');
     assert.equal(carte.includes('Contrat'), c.contract_type === 'cdi', 'board/' + nom + ' : contrat sur la carte');
-    assert.equal(det.includes('pastille-ville'), Boolean(c.ville), 'board/' + nom + ' : lieu dans le détail');
+    assert.equal(det.includes('Localisation'), Boolean(c.ville), 'board/' + nom + ' : lieu dans le détail');
     assert.equal(det.includes('CDI'), c.contract_type === 'cdi', 'board/' + nom + ' : contrat dans le détail');
     if (!c.ville && c.contract_type !== 'cdi') {
       assert.equal(carte, '', 'board/' + nom + ' : aucune carte de faits vide');

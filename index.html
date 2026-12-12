@@ -118,19 +118,15 @@
   .hero h1 em { color: var(--teal); font-style: normal; }
   /* « dans l'assurance. » ne se coupe jamais après l'apostrophe. */
   .hero h1 .h1-fin { white-space: nowrap; }
-  /* Deux grands arcs très pâles derrière le titre (12/12/2026). Au téléphone,
-     les mêmes arcs à un peu plus de la moitié de leur taille, pour qu'on voie
-     leurs courbes en entier (option A, décision du propriétaire, 12/12/2026). */
+  /* Deux grands arcs très pâles derrière le titre, sur ordinateur seulement
+     (12/12/2026). Au téléphone, plus d'arcs : fond uni (décision du
+     propriétaire, 12/12/2026). */
   .hero { position: relative; overflow: hidden; }
-  .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
   .hero > * { position: relative; z-index: 1; }
   @media (min-width: 781px) {
+    .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
     .hero::before { left: -180px; bottom: -420px; width: 760px; height: 760px; border: 70px solid var(--teal); opacity: .06; }
     .hero::after { left: -60px; bottom: -300px; width: 520px; height: 520px; border: 40px solid var(--corail); opacity: .10; }
-  }
-  @media (max-width: 780px) {
-    .hero::before { left: -120px; bottom: -260px; width: 440px; height: 440px; border: 42px solid var(--teal); opacity: .06; }
-    .hero::after { left: -40px; bottom: -190px; width: 300px; height: 300px; border: 24px solid var(--corail); opacity: .10; }
   }
   .hero .sub { color: var(--gris); font-size: 1.0625rem; max-width: 62ch; margin: 0 0 1.75rem; }
   .cta-offres { display: none; }
@@ -151,10 +147,15 @@
   .sf input { width: 100%; border: none; outline: none; background: transparent;
               font-family: inherit; font-size: .9375rem; color: var(--encre);
               border-radius: var(--r-s); }
-  /* Le champ disparaissait du parcours clavier : `outline: none` supprimait
-     l'indicateur sans rien mettre a la place. Le focus se voit desormais sur
-     le champ lui-meme. */
-  .sf input:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  /* Le focus se voit sur toute la barre, pas par un cadre autour du seul texte
+     d'exemple (décision du propriétaire, 12/12/2026) : bordure verte et halo
+     pâle. Au clavier comme au toucher, l'indicateur reste visible. */
+  .sf input:focus, .sf input:focus-visible { outline: none; }
+  .sbar { transition: border-color .15s, box-shadow .15s; }
+  .sbar:focus-within { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(0, 104, 118, .10), var(--ombre-1); }
+  /* 16 px au téléphone : en dessous, Safari (iPhone) agrandit la page quand on
+     touche le champ, et la barre déborde de l'écran. */
+  @media (max-width: 780px) { .sf input { font-size: 16px; } }
   /* Le placeholder suit le theme : la valeur fixe d'origine tombait a
      2,2:1 dans les deux modes, sous le seuil AA. */
   .sf input::placeholder { color: rgba(var(--gris-doux-rgb), .9); }
@@ -1779,7 +1780,7 @@ async function chargerOffres(apresReessai) {
           ${bandeauMetadonnees(j)}
           <div class="cpied">
             ${etiquettes}
-            <div class="cdate${quand === "publiée aujourd'hui" ? ' cdate--nouveau' : ''}">${echapper(quand)}</div>
+            <div class="cdate${(quand === "publiée aujourd'hui" || quand === 'publiée hier') ? ' cdate--nouveau' : ''}">${echapper(quand)}</div>
           </div>
         </a>`;
     }).join('');

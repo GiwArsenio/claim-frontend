@@ -189,16 +189,27 @@ export async function construire(job, urlCanonique) {
     ? `${titreAffiche} — ${nomSociete} (${ville}) | Claim!`
     : `${titreAffiche} — ${nomSociete} | Claim!`;
 
-  // Lieu ou contrat vide (ou contrat « autre » = inconnu) : aucune pastille.
+  // Haut de la fiche : mêmes règles que la carte (décision du propriétaire,
+  // 12/12/2026). Lieu, contrat, expérience, salaire en icône + texte ; la
+  // spécialité seule en pastille. Lieu ou contrat vide (ou contrat « autre » =
+  // inconnu) : rien.
+  const ICONES_FAITS = {
+    lieu: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+    contrat: '<rect width="20" height="14" x="2" y="6" rx="2"/><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+    experience: '<path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/>',
+    salaire: '<path d="M4 10h12"/><path d="M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/>',
+  };
+  const fait = (cle, libelle, valeur) => `<span class="fait-offre" aria-label="${echapper(`${libelle} : ${valeur}`)}"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONES_FAITS[cle]}</svg><span>${echapper(valeur)}</span></span>`;
+  const faits = [];
   const pastilles = [];
   const lieuAffiche = formaterLieu(ville);
-  if (lieuAffiche) pastilles.push(`<span class="pastille pastille-ville">${echapper(lieuAffiche)}</span>`);
-  if (contrat && contrat !== 'autre') pastilles.push(`<span class="pastille">${echapper(LABELS_CONTRAT[contrat] || contrat)}</span>`);
+  if (lieuAffiche) faits.push(fait('lieu', 'Localisation', lieuAffiche));
+  if (contrat && contrat !== 'autre') faits.push(fait('contrat', 'Contrat', LABELS_CONTRAT[contrat] || contrat));
   if (job.jev_publishable && job.jev_publishable.experience && job.jev_experience) {
-    pastilles.push(`<span class="pastille">${echapper(LABELS_EXPERIENCE[job.jev_experience] || job.jev_experience)}</span>`);
+    faits.push(fait('experience', 'Expérience', LABELS_EXPERIENCE[job.jev_experience] || job.jev_experience));
   }
   if (job.jev_publishable && job.jev_publishable.salaire && job.jev_salaire_libelle) {
-    pastilles.push(`<span class="pastille pastille-salaire">${echapper(job.jev_salaire_libelle)}</span>`);
+    faits.push(fait('salaire', 'Salaire', job.jev_salaire_libelle));
   }
   if (job.jev_publishable && job.jev_publishable.specialty && job.jev_specialty) {
     pastilles.push(`<span class="pastille pastille-specialite">${echapper(LABELS_SPECIALITE[job.jev_specialty] || job.jev_specialty)}</span>`);
@@ -434,6 +445,11 @@ ${societe.logo_url
  .pastille-ville { background:var(--teal-clair); border-color:var(--teal-bord); color:var(--teal-texte); }
  .pastille-salaire { background:var(--vert-clair); border-color:var(--vert-bord); color:var(--vert-texte); }
  .pastille-specialite { background:var(--teal-clair); border-color:var(--teal-bord); color:var(--teal-texte); }
+ .faits-offre { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem 1.1rem; margin-bottom:.7rem; }
+ .faits-offre:empty { display:none; }
+ .faits-offre:has(+ .pastilles:empty) { margin-bottom:1.6rem; }
+ .fait-offre { display:inline-flex; align-items:center; gap:.35rem; font-size:.875rem; font-weight:600; color:var(--encre-forte); }
+ .fait-offre .ic { flex:none; width:16px; height:16px; color:var(--gris-icone); }
  h2 { font-size:1.0625rem; margin:1.8rem 0 .5rem; }
  p { margin:0 0 .7rem; color:var(--gris-texte); }
  /* Structure éditoriale venue de la source : listes, emphases, sous-titres. */
@@ -636,6 +652,7 @@ ${BLOC_CONSENTEMENT}
   <h1>${echapper(titreAffiche)}</h1>
   <div class="societe">${tuileSociete}<span>${echapper(nomSociete)}</span></div>
   ${releveFiche}
+  <div class="faits-offre">${faits.join('')}</div>
   <div class="pastilles">${pastilles.join('')}</div>
   <div class="dact">
     ${job.source_url ? `<a class="bap" href="${echapper(job.source_url)}" target="_blank" rel="nofollow noopener" data-sortie="annonce">Postuler</a>` : ''}

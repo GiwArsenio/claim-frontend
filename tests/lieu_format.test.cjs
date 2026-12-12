@@ -88,7 +88,7 @@ assert.ok(accueil.includes('<script src="/assets/lieu.js"></script>'), "l'accuei
 assert.ok(board.includes('<script src="/assets/lieu.js"></script>'), 'le board charge lieu.js');
 assert.ok(/function badgeLieu\(brut\) \{\s*const ville = formaterLieu\(brut\);/.test(accueil), "carte de l'accueil");
 assert.ok(/function cardLocationHtml\(j\) \{[\s\S]*?const ville = formaterLieu\(j\.ville\);/.test(board), 'carte du board');
-assert.ok(/const lieu = formaterLieu\(j\.ville\);\s*if \(lieu\) p\.push/.test(board), 'pastille du détail');
+assert.ok(/const lieu = formaterLieu\(j\.ville\);\s*if \(lieu\) f\.push/.test(board), 'lieu du détail');
 const offreJs = lire('api/offre.js');
 assert.ok(offreJs.includes("require('../assets/lieu.js')"), 'la fiche autonome charge lieu.js');
 assert.ok(lire('src/pages/_offre-rendu.js').includes("import formaterLieu from '../../assets/lieu.js';"), 'rendu du Worker');
@@ -127,9 +127,9 @@ assert.ok(!/<div class="societe">.*ville/.test(offreJs.replace(/\n/g, ' ')), 'la
   assert.equal(rendu.statusCode, 200);
   const h = rendu.corps;
 
-  const pastille = /<span class="pastille pastille-ville">([^<]*)<\/span>/.exec(h);
-  assert.ok(pastille, 'pastille de ville absente');
-  assert.equal(pastille[1], 'Casablanca (Maroc)', 'la pastille affiche le lieu lisible');
+  const pastille = /<span class="fait-offre" aria-label="Localisation : [^"]*"><svg[\s\S]*?<\/svg><span>([^<]*)<\/span>/.exec(h);
+  assert.ok(pastille, 'lieu de la fiche absent');
+  assert.equal(pastille[1], 'Casablanca (Maroc)', 'la fiche affiche le lieu lisible');
 
   // Texte visible (hors scripts, styles et balises <head>) : « Casablanca »
   // n'y figure qu'une fois.

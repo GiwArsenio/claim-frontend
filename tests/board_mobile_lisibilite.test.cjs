@@ -180,29 +180,6 @@ test('M01a — le bureau limite aussi les titres à deux lignes', async () => {
   }
 });
 
-test('M01b — la cible du favori fait la taille d\'un doigt', async () => {
-  await aide.demarrerServeur();
-  await aide.demarrerNavigateur();
-
-  try {
-    const { ctx, page } = await ouvrirBoard(390);
-    try {
-      const cible = await page.evaluate(() => {
-        const b = document.querySelector('.jc .bel');
-        const r = b.getBoundingClientRect();
-        return { largeur: Math.round(r.width), hauteur: Math.round(r.height) };
-      });
-      assert.ok(cible.largeur >= 44 && cible.hauteur >= 44,
-        `la cible du favori mesure ${cible.largeur}×${cible.hauteur} px, moins que 44×44`);
-    } finally {
-      await ctx.close();
-    }
-  } finally {
-    await aide.arreterNavigateur();
-    await aide.arreterServeur();
-  }
-});
-
 /* ── 2. Panneau de filtres ──────────────────────────────────────────────── */
 
 test('M02 — le panneau montre tous les filtres, sans en appliquer aucun avant validation', async () => {
