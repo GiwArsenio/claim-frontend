@@ -42,12 +42,13 @@
 
 /* ── Le panneau ───────────────────────────────────────────────────────────── */
 .releve {
-  /* Les quatre parts : du teal de marque au gris, de la plus foncée à la plus
-     claire. La jauge et les ronds des pastilles lisent les mêmes variables. */
+  /* Les trois parts : deux teals de la marque, puis le gris des offres pas
+     encore classées. La jauge et les ronds des pastilles lisent les mêmes
+     variables. (La part « Souscription » a disparu le 13/12/2026 : elle est
+     comptée dans Actuariat.) */
   --c1: var(--teal);
   --c2: color-mix(in srgb, var(--teal) 70%, var(--surface));
-  --c3: color-mix(in srgb, var(--teal) 42%, var(--surface));
-  --c4: color-mix(in srgb, var(--gris) 45%, var(--surface));
+  --c3: color-mix(in srgb, var(--gris) 45%, var(--surface));
   --piste: color-mix(in srgb, var(--gris) 16%, var(--teal-pale));
   --ecart: 1.8deg; /* petit blanc entre deux parts */
 
@@ -93,7 +94,7 @@
   /* Avant l'arrivée des chiffres, et en panne : une piste neutre. */
   background: conic-gradient(from 270deg, var(--piste) 0deg 180deg, transparent 180deg 360deg);
 }
-/* Chiffres chargés : le script pose --a1, --a2, --a3 (fin de chaque part, en
+/* Chiffres chargés : le script pose --a1, --a2 (fin de chaque part, en
    degrés sur 180) ; la dernière part va jusqu'à 180°. */
 .releve--charge .releve-arc {
   background: conic-gradient(from 270deg,
@@ -101,9 +102,7 @@
     transparent calc(var(--a1) - var(--ecart)) var(--a1),
     var(--c2) var(--a1) calc(var(--a2) - var(--ecart)),
     transparent calc(var(--a2) - var(--ecart)) var(--a2),
-    var(--c3) var(--a2) calc(var(--a3) - var(--ecart)),
-    transparent calc(var(--a3) - var(--ecart)) var(--a3),
-    var(--c4) var(--a3) 180deg,
+    var(--c3) var(--a2) 180deg,
     transparent 180deg 360deg);
 }
 
@@ -171,7 +170,6 @@
 .releve-pastilles li:nth-child(1) .releve-pt { background: var(--c1); }
 .releve-pastilles li:nth-child(2) .releve-pt { background: var(--c2); }
 .releve-pastilles li:nth-child(3) .releve-pt { background: var(--c3); }
-.releve-pastilles li:nth-child(4) .releve-pt { background: var(--c4); }
 
 @container (max-width: 330px) {
   .releve-pastilles li { font-size: .75rem; gap: .35rem; padding: .28rem .55rem .28rem .45rem; }

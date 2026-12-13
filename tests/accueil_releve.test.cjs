@@ -58,7 +58,7 @@ function lirePanneau() {
   });
   /* La jauge : fin de chaque part, en degrés sur 180 (posée par le script). */
   const arc = document.querySelector('.releve-arc');
-  const angles = arc ? ['--a1', '--a2', '--a3'].map((v) => parseFloat(arc.style.getPropertyValue(v))) : [];
+  const angles = arc ? ['--a1', '--a2'].map((v) => parseFloat(arc.style.getPropertyValue(v))) : [];
   const h1 = document.querySelector('h1');
   return {
     offres: txt('#f-offres'),
@@ -162,7 +162,8 @@ test('T12 — le panneau montre les valeurs de /stats/published, sans prendre la
       assert.match(repos.classes, /releve--charge/, 'la jauge n\'est pas passée en mode chargé');
       assert.doesNotMatch(repos.classes, /releve--panne/);
 
-      assert.deepEqual(p.nombres, { actuariat: '21', ia_data: '11', souscription_technique: '6', autres: String(AUTRES) });
+      assert.deepEqual(p.nombres, { actuariat: '27', ia_data: '11', autres: String(AUTRES) });
+      /* /stats garde « souscription_technique » (6) à part : l'accueil l'additionne à Actuariat (21 + 6 = 27). */
 
       /* La somme des spécialités (38) est inférieure au total : le total affiché reste le total, l'écart a sa propre ligne. */
       const somme = CLASSEES;
@@ -171,17 +172,16 @@ test('T12 — le panneau montre les valeurs de /stats/published, sans prendre la
       assert.equal(Number(p.nombres.autres), TOTAL - somme, 'la ligne « Pas encore classées » doit porter l\'écart');
 
       /* La jauge se mesure sur le total, pas sur la somme des spécialités : les
-         trois premières parts, puis « autres » jusqu'à 180°. */
-      const [a1, a2, a3] = p.angles;
-      assert.equal(p.angles.length, 3, 'les angles de la jauge n\'ont pas été posés');
-      assert.ok(Math.abs(a1 - 180 * 21 / TOTAL) < 0.05, `part actuariat : ${a1}°`);
+         deux premières parts, puis « autres » jusqu'à 180°. */
+      const [a1, a2] = p.angles;
+      assert.equal(p.angles.length, 2, 'les angles de la jauge n\'ont pas été posés');
+      assert.ok(Math.abs(a1 - 180 * 27 / TOTAL) < 0.05, `part actuariat : ${a1}°`);
       assert.ok(Math.abs((a2 - a1) - 180 * 11 / TOTAL) < 0.05, `part IA / Data : ${a2 - a1}°`);
-      assert.ok(Math.abs((a3 - a2) - 180 * 6 / TOTAL) < 0.05, `part souscription : ${a3 - a2}°`);
-      assert.ok(Math.abs((180 - a3) - 180 * AUTRES / TOTAL) < 0.05, `part « autres » : ${180 - a3}°`);
-      assert.ok(a3 < 180, 'la jauge se ferme sur la somme des spécialités au lieu du total');
+      assert.ok(Math.abs((180 - a2) - 180 * AUTRES / TOTAL) < 0.05, `part « autres » : ${180 - a2}°`);
+      assert.ok(a2 < 180, 'la jauge se ferme sur la somme des spécialités au lieu du total');
 
       /* Le texte alternatif redit ce que la jauge montre : rien ne tient à la couleur seule. */
-      assert.match(p.texteJauge, new RegExp(`actuariat 21, IA / Data 11, souscription 6, pas encore classées ${AUTRES}`));
+      assert.match(p.texteJauge, new RegExp(`actuariat 27, IA / Data 11, pas encore classées ${AUTRES}`));
 
       /* Les identifiants du bandeau d'origine existent toujours. */
       const ids = await page.evaluate(() => ['f-offres', 'f-employeurs', 'f-sources', 'f-releve',
@@ -218,7 +218,7 @@ test('T12 — les chiffres sont à chasse fixe et les libellés en casse normale
             .map((e) => parseFloat(getComputedStyle(e).fontSize)).filter((px) => px < 12),
         };
       });
-      assert.ok(r.nums.length >= 7, 'les nombres du panneau sont introuvables');
+      assert.ok(r.nums.length >= 6, 'les nombres du panneau sont introuvables');
       for (const v of r.nums) assert.match(v, /tabular-nums/, `un nombre n'est pas à chasse fixe : ${v}`);
       assert.deepEqual(r.capitales, [], 'des libellés sont en capitales');
       assert.deepEqual(r.espaces, [], 'des libellés ont des lettres espacées');
@@ -542,7 +542,7 @@ for (const theme of ['jour', 'nuit']) {
             const c = getComputedStyle(t).backgroundColor; t.remove(); return c;
           };
           const ronds = [...document.querySelectorAll('.releve-pt')].map((e) => getComputedStyle(e).backgroundColor);
-          const parts = ['--c1', '--c2', '--c3', '--c4'].map(lire);
+          const parts = ['--c1', '--c2', '--c3'].map(lire);
           const fondJauge = getComputedStyle(document.querySelector('.releve-arc')).backgroundImage;
           const mouvement = [...document.querySelectorAll('.releve, .releve *')].filter((e) => {
             const s = getComputedStyle(e);
@@ -555,7 +555,7 @@ for (const theme of ['jour', 'nuit']) {
         if (theme === 'nuit') assert.equal(r.theme, 'nuit', 'le thème nuit n\'est pas appliqué');
         for (const m of r.mesures) assert.ok(m.rapport >= 4.5, `${m.sel} : contraste ${m.rapport}:1 (${theme})`);
         assert.deepEqual(r.ronds, r.parts, `les ronds des pastilles n'ont pas la couleur de leur part (${theme})`);
-        assert.equal(r.distinctes, 4, `deux parts de la jauge ont la même couleur (${theme})`);
+        assert.equal(r.distinctes, 3, `deux parts de la jauge ont la même couleur (${theme})`);
         assert.ok(r.jaugeReprendLesParts, `la jauge ne reprend pas les couleurs des parts (${theme})`);
         assert.equal(r.mouvement, 0, 'le panneau contient un mouvement (transition ou animation)');
       } finally {
@@ -602,7 +602,7 @@ test('T12 — les pastilles des spécialités tiennent sur deux lignes, texte en
             deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
           };
         });
-        assert.equal(r.nombre, 4, `${largeur} px : quatre pastilles attendues`);
+        assert.equal(r.nombre, 3, `${largeur} px : trois pastilles attendues`);
         assert.equal(r.lignes, 2, `${largeur} px : les pastilles sont sur ${r.lignes} lignes au lieu de 2`);
         assert.deepEqual(r.coupees, [], `${largeur} px : texte de pastille coupé`);
         assert.deepEqual(r.petits, [], `${largeur} px : texte de pastille sous 12 px`);

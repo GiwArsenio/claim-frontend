@@ -230,7 +230,10 @@ test('M02 — le panneau montre tous les filtres, sans en appliquer aucun avant 
         const p = document.querySelector('#filtres-panneau');
         /* Quatre listes a choix multiples et un select : cinq filtres. */
         /* Cinq groupes de filtres, tous rendus en pastilles. */
-        const selects = [...p.querySelectorAll('.fp-groupe, .msel, select')];
+        /* Expertise et Branche (CLAIM-59) n'apparaissent que si l'API les fournit :
+           ce serveur de test joue l'ancienne API, ils sont masqués (voir
+           tests/expertises_branches_navigateur.test.cjs). */
+        const selects = [...p.querySelectorAll('.fp-groupe:not(.fp-api-absente), .msel, select')];
         return {
           display: getComputedStyle(p).display,
           role: p.getAttribute('role'),

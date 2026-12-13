@@ -51,6 +51,8 @@ const FAMILLES = {
     // Dashboard de monitoring : contrôles statiques (aucun réseau).
     'tests/monitoring.test.cjs',
     'tests/cards.test.cjs',
+    // CLAIM-59 : expertises et branches (panneau de filtres, fiche rendue, API ancienne).
+    'tests/expertises_branches.test.cjs',
     // La règle des lignes des cartes : 3 par ligne au plus, 2 au moins, 2 lignes, « +N ».
     'tests/cartes_lignes.test.cjs',
     // Hooks de vérification des affirmations de l'agent (.claude/hooks) : avertissent, ne bloquent jamais.
@@ -97,6 +99,7 @@ const FAMILLES = {
   navigateur: [
     'tests/etiquettes_cartes.test.cjs',
     'tests/filtres_entrees.test.cjs',
+    'tests/expertises_branches_navigateur.test.cjs',
     'tests/accessibilite-a02.test.cjs',
     'tests/migration-navigateur.test.cjs',
     'tests/affichage-a05.test.cjs',
