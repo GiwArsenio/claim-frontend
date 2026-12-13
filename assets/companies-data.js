@@ -766,7 +766,7 @@
     "ornikar": "ornikar.com",
     "partnerre": "partnerre.com",
     "pericles_consulting": "pericles-group.com",
-    "prepar_vie": "prepar-vie.fr",
+    "prepar_vie": "/logos/prepar-vie.png",
     "prevoir": "prevoir.fr",
     "primact": "primact.fr",
     "primexis": "primexis.fr",
@@ -848,7 +848,7 @@
        affichait un globe), ou quand son logo se lit mieux dans la tuile.
        Ailleurs Google reste : son icône carrée se lit mieux qu'un nom écrit
        en petit (Redion, Relyens, Kereis, Gallagher Re, Opteven, Axeria). */
-    "banque-france.fr": true, "verspieren.com": true, "entoria.fr": true, "unmi.eu": true, "leocare.eu": true, "primexis.fr": true, "8advisory.com": true, "mapa-assurances.fr": true, "prepar-vie.fr": true, "zurich.com": true, "pericles-group.com": true, "quarzo-life.com": true, "groupeonepoint.com": true };
+    "banque-france.fr": true, "verspieren.com": true, "entoria.fr": true, "unmi.eu": true, "leocare.eu": true, "primexis.fr": true, "8advisory.com": true, "mapa-assurances.fr": true, "zurich.com": true, "pericles-group.com": true, "quarzo-life.com": true, "groupeonepoint.com": true };
 
   /* ── Ceux dont aucun fournisseur n'a le logo ─────────────────────────────
      Google ne signale pas une absence : faute de favicon, il sert une icône
