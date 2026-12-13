@@ -671,7 +671,10 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
     font-size: clamp(1.7rem, 3.6vw, 2.6rem); font-weight: 900; letter-spacing: -.03em;
     color: var(--encre, var(--encre)); margin: 0 0 .9rem; max-width: 22ch; line-height: 1.12;
   }
-  .chantier .h1 em { font-style: normal; color: var(--teal, var(--teal)); }
+  /* « en construction » : texte sombre, trait corail pâle posé dessous, comme
+     « assurance. » dans le titre de l'accueil (décision du propriétaire, 13/12/2026). */
+  .chantier .h1 em { font-style: normal; color: inherit; position: relative; display: inline-block; isolation: isolate; padding: 0 .08em; }
+  .chantier .h1 em::before { content: ""; position: absolute; left: 0; right: 0; top: 54%; height: .4em; background: var(--corail-surligne); transform: rotate(-1.5deg); z-index: -1; }
   .chantier .lede { font-size: 1.05rem; color: var(--gris, var(--gris)); max-width: 54ch; margin: 0 0 2rem; line-height: 1.6; }
   .chantier .form {
     display: flex; gap: .5rem; background: var(--surface); padding: .4rem; border-radius: var(--r-m);
@@ -683,12 +686,13 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
     font-size: .95rem; color: var(--encre, var(--encre)); padding: .65rem .75rem; min-width: 0;
   }
   .chantier .form input::placeholder { color: var(--gris-doux, var(--gris-doux)); }
+  /* Bouton d'action corail, comme les autres CTA (décision du propriétaire, 13/12/2026). */
   .chantier .form button {
-    background: var(--teal, var(--teal)); color: var(--blanc); border: none; border-radius: var(--r-m);
+    background: var(--corail-bouton); color: var(--blanc); border: none; border-radius: var(--r-m);
     padding: .65rem 1.3rem; font-weight: 700; font-size: .925rem; font-family: inherit;
     cursor: pointer; white-space: nowrap; min-height: 44px; transition: background .15s;
   }
-  .chantier .form button:hover { background: var(--teal-fonce); }
+  .chantier .form button:hover { background: var(--corail-bouton-survol); }
   .chantier .form:focus-within { outline: 3px solid var(--teal, var(--teal)); outline-offset: 2px; }
   .chantier .note { font-size: .78rem; color: var(--gris-doux, var(--gris-doux)); margin-top: .75rem; }
   .chantier .retour { font-size: .9rem; color: var(--gris, var(--gris)); margin-top: 2.5rem;
