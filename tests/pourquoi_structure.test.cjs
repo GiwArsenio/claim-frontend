@@ -3,7 +3,7 @@
 
    Refonte du 08/12/2026, décidée par le propriétaire sur maquette : la section
    ne se lit plus en trois colonnes séparées par un filet, mais en trois
-   tuiles chiffrées (« 75 », « 7 j/7 », « 4 ») posées dans l'encadré blanc.
+   tuiles chiffrées (« 75 », « 7 j/7 », « 2 ») posées dans l'encadré blanc.
    Une colonne sur téléphone.
 
    Ce fichier tient :
@@ -30,11 +30,11 @@ const TITRES = ['sources relevées une par une', 'un relevé chaque matin', 'sp�
 const TEXTES = [
   'Y compris les sites carrières que les agrégateurs laissent de côté. L\'offre d\'un assureur régional y figure comme celle d\'un grand groupe.',
   'La collecte tourne avant l\'ouverture. Une offre retirée par l\'employeur quitte Claim! le lendemain, pas dans trois semaines.',
-  'Actuariat, data, IA, souscription. Le tri est fait à la collecte : vous n\'avez pas à le refaire à la main.',
+  'Actuariat et IA / Data. Le tri est fait à la collecte : vous n\'avez pas à le refaire à la main.',
 ];
 // Le serveur de test répond sources_tracked: 23 (tests/serveur-test.cjs) : le premier
 // chiffre doit être celui-là, preuve qu'il vient de l'API.
-const CHIFFRES = ['23', '7 j/7', '4'];
+const CHIFFRES = ['23', '7 j/7', '2'];
 
 async function ouvrir(format, theme) {
   const { ctx, page } = await aide.ouvrirPage(format, { theme });
