@@ -841,10 +841,12 @@
      Hunter exige un lien de retour en contrepartie : il figure en pied de
      page, sur chaque surface qui affiche un logo. */
   var FOURNISSEUR_HUNTER = { "actelior.fr": true, "addactis.com": true, "ag2rlamondiale.fr": true, "alan.com": true, "aon.com": true, "april.fr": true, "cm-arkea.com": true, "coface.fr": true, "covea.eu": true, "deloitte.com": true, "diot-siaci.com": true, "ey.com": true, "garance.fr": true, "generali.fr": true, "groupagrica.com": true, "kpmg.fr": true, "la-france-mutualiste.fr": true, "macsf.fr": true, "matmut.fr": true, "mazars.fr": true, "milliman.com": true, "natixis.com": true, "suravenir.fr": true, "verlingue.fr": true, "ca-assurances.com": true, "wtwco.com": true, "zelros.com": true, "cnp.fr": true, "hannover-re.com": true, "marsh.com": true,
-    /* Ajoutés le 13/12/2026 : employeurs qui n'avaient aucun logo. Google
-       n'a pas pu être mesuré depuis l'environnement de travail (service
-       bloqué) ; Hunter a été relevé et regardé logo par logo. */
-    "mgen.fr": true, "banque-france.fr": true, "rsmfrance.fr": true, "comptalents.fr": true, "emerique-partners.com": true, "altrion.world": true, "filhetallard.com": true, "assurance-mutuelle-poitiers.fr": true, "redion.com": true, "skills-rh.fr": true, "relyens.eu": true, "ornikar.com": true, "verspieren.com": true, "fondsdegarantie.fr": true, "mutualia.fr": true, "corumbutler.com": true, "generation.fr": true, "entoria.fr": true, "helvetia.fr": true, "maf.fr": true, "kereis.com": true, "lolivier.fr": true, "primexis.fr": true, "groupe-ima.com": true, "gallagherre.com": true, "leocare.eu": true, "pericles-group.com": true, "actuelia.fr": true, "unmi.eu": true, "axeria-iard.fr": true, "chubb.com": true, "8advisory.com": true, "mapa-assurances.fr": true, "opteven.com": true, "prepar-vie.fr": true, "quarzo-life.com": true, "swissre.com": true, "thelem-assurances.fr": true, "zurich.com": true };
+    /* 13/12/2026 : Google et Hunter comparés logo par logo. Hunter est retenu
+       quand Google n'a qu'un globe générique ou une image floue (One Point
+       affichait un globe), ou quand son logo se lit mieux dans la tuile.
+       Ailleurs Google reste : son icône carrée se lit mieux qu'un nom écrit
+       en petit (Redion, Relyens, Kereis, Gallagher Re, Opteven, Axeria). */
+    "banque-france.fr": true, "verspieren.com": true, "entoria.fr": true, "unmi.eu": true, "leocare.eu": true, "primexis.fr": true, "filhetallard.com": true, "8advisory.com": true, "mapa-assurances.fr": true, "prepar-vie.fr": true, "zurich.com": true, "pericles-group.com": true, "quarzo-life.com": true, "groupeonepoint.com": true };
 
   /* ── Ceux dont aucun fournisseur n'a le logo ─────────────────────────────
      Google ne signale pas une absence : faute de favicon, il sert une icône
@@ -904,7 +906,7 @@
     'marsh.com': 1,
     '/logos/besse.svg': 1,
     '/logos/henner.png': 1,
-    /* 13/12/2026 : logos Hunter en aplat de couleur, encre claire. */
+    /* 13/12/2026 : logos en aplat de couleur, encre claire. */
     'mgen.fr': 1,
     'ornikar.com': 1,
     'assurance-mutuelle-poitiers.fr': 1,
@@ -914,6 +916,8 @@
     'leocare.eu': 1,
     'chubb.com': 1,
     'zurich.com': 1,
+    'redion.com': 1,
+    'gallagherre.com': 1,
 
   };
 
