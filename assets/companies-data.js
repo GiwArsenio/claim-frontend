@@ -696,6 +696,7 @@
     "aon": "/logos/aon.png",
     "apicil": "/logos/apicil.png",
     "april": "april.fr",
+    "avb": "avb.team",
     "axa": "axa.fr",
     "axeria_iard": "axeria-iard.fr",
     "banque_de_france": "banque-france.fr",
@@ -720,7 +721,7 @@
     "exiom": "exiompartners.com",
     "ey": "ey.com",
     "fgao": "fondsdegarantie.fr",
-    "filhet_allard": "filhetallard.com",
+    "filhet_allard": "/logos/filhet-allard.svg",
     "forsides": "forsides.fr",
     "galea": "galea-associes.eu",
     "gallagher_re": "gallagherre.com",
@@ -740,6 +741,7 @@
     "l_olivier_assurance": "lolivier.fr",
     "la_france_mutualiste": "la-france-mutualiste.fr",
     "la_mutuelle_generale": "/logos/la-mutuelle-generale.svg",
+    "legal_hr_talents": "legaltalents.fr",
     "leocare": "leocare.eu",
     "luko": "luko.eu",
     "macif": "macif.fr",
@@ -846,7 +848,7 @@
        affichait un globe), ou quand son logo se lit mieux dans la tuile.
        Ailleurs Google reste : son icône carrée se lit mieux qu'un nom écrit
        en petit (Redion, Relyens, Kereis, Gallagher Re, Opteven, Axeria). */
-    "banque-france.fr": true, "verspieren.com": true, "entoria.fr": true, "unmi.eu": true, "leocare.eu": true, "primexis.fr": true, "filhetallard.com": true, "8advisory.com": true, "mapa-assurances.fr": true, "prepar-vie.fr": true, "zurich.com": true, "pericles-group.com": true, "quarzo-life.com": true, "groupeonepoint.com": true };
+    "banque-france.fr": true, "verspieren.com": true, "entoria.fr": true, "unmi.eu": true, "leocare.eu": true, "primexis.fr": true, "8advisory.com": true, "mapa-assurances.fr": true, "prepar-vie.fr": true, "zurich.com": true, "pericles-group.com": true, "quarzo-life.com": true, "groupeonepoint.com": true };
 
   /* ── Ceux dont aucun fournisseur n'a le logo ─────────────────────────────
      Google ne signale pas une absence : faute de favicon, il sert une icône
@@ -906,6 +908,8 @@
     'marsh.com': 1,
     '/logos/besse.svg': 1,
     '/logos/henner.png': 1,
+    '/logos/filhet-allard.svg': 1,
+    'avb.team': 1,
     /* 13/12/2026 : logos en aplat de couleur, encre claire. */
     'mgen.fr': 1,
     'ornikar.com': 1,

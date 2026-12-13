@@ -33,6 +33,7 @@ source libre, puis mesuré : la taille naturelle est notée ici.
 | SMACL | `smacl.png` | 203 × 119 | `smacl.fr/ref-images-web/smacl_logo.png` |
 | Shift Technology | `shift-technology.svg` | — | `shift-technology.com` |
 | Sia Partners | `sia-partners.svg` | — | `sia-partners.com` |
+| Filhet-Allard | `filhet-allard.svg` | 32 × 33 (vectoriel) | `filhetallard.com` — logo dessiné dans l'en-tête (SVG en ligne) ; cadré sur le symbole, sans le nom « Filhet-Allard », illisible dans la tuile (relevé le 13/12/2026) |
 
 ## Deux points de droit
 
