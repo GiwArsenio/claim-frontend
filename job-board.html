@@ -289,6 +289,23 @@ html[data-theme="nuit"] select.chip {
 .releve-fiche { margin: .1rem 0 .5rem; font-size: .8125rem; font-weight: 600; color: var(--gris); }
 .pl-hd { flex-shrink: 0; padding: .625rem 1.375rem .35rem; font-family: var(--police-titre); font-size: 1.05rem; font-weight: 700; color: var(--encre); background: var(--surface-liste); }
 .pl-hd b { background: linear-gradient(transparent 55%, var(--corail-pale) 55%); padding: 0 .15em; }
+/* Tampon « Relevé du 13 déc. · 04 h 38 » (13/12/2026), rempli par
+   assets/releve.js. Caché tant que l'heure du relevé n'est pas connue. */
+.pl-tampon { flex-shrink: 0; padding: 0 1.375rem .5rem; background: var(--surface-liste); }
+.pl-tampon span { display: inline-block; padding: 1px 8px; border: 1.5px solid var(--corail); border-radius: var(--r-s);
+  background: var(--corail-pale); color: var(--corail-texte); font-size: .75rem; line-height: 1.5; font-weight: 700;
+  letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; transform: rotate(-2deg); transform-origin: left center; }
+/* Les deux arcs pâles de l'accueil, repris derrière la recherche, sur
+   ordinateur seulement (13/12/2026). Dessinés en fond : aucun élément ajouté,
+   le panneau des filtres n'est pas concerné. */
+@media (min-width: 781px) {
+  #hero {
+    background-image:
+      radial-gradient(circle at calc(100% - 150px) -40px, transparent 157.5px, color-mix(in srgb, var(--corail) 12%, transparent) 158px, color-mix(in srgb, var(--corail) 12%, transparent) 190px, transparent 190.5px),
+      radial-gradient(circle at calc(100% - 140px) -50px, transparent 225.5px, color-mix(in srgb, var(--teal) 7%, transparent) 226px, color-mix(in srgb, var(--teal) 7%, transparent) 280px, transparent 280.5px);
+    background-repeat: no-repeat;
+  }
+}
 .feed { padding: .35rem .875rem .875rem; display: flex; flex-direction: column; gap: .65rem; }
 
 /* Colonne droite */
@@ -1647,6 +1664,7 @@ html[data-theme="nuit"] body {
 <link rel="stylesheet" href="/assets/theme.css">
 <script>(function(){try{var t=localStorage.getItem('claim-theme-v2');if(t==='nuit'){document.documentElement.setAttribute('data-theme','nuit');}}catch(e){}})();</script>
 <script src="/assets/theme.js" defer></script>
+<script src="/assets/releve.js" defer></script>
 <style>
 /* Le titre est un bouton autonome : son survol doit être perceptible,
    même si la carte entière est déjà survolée. Le soulignement ne réduit
@@ -1759,6 +1777,7 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
   <main id="split" tabindex="-1">
     <div class="pl">
       <div class="pl-hd" role="status" aria-live="polite">Chargement…</div>
+      <div class="pl-tampon" id="pl-tampon" hidden><span></span></div>
       <div class="feed" id="feed"></div>
       <!-- Footer riche, visible après scroll des cards.
            C'est un <footer> : un lecteur d'écran doit pouvoir le sauter,
