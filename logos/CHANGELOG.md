@@ -33,6 +33,8 @@ source libre, puis mesuré : la taille naturelle est notée ici.
 | SMACL | `smacl.png` | 203 × 119 | `smacl.fr/ref-images-web/smacl_logo.png` |
 | Shift Technology | `shift-technology.svg` | — | `shift-technology.com` |
 | Sia Partners | `sia-partners.svg` | — | `sia-partners.com` |
+| Filhet-Allard | `filhet-allard.svg` | 32 × 33 (vectoriel) | `filhetallard.com` — logo dessiné dans l'en-tête (SVG en ligne) ; cadré sur le symbole, sans le nom « Filhet-Allard », illisible dans la tuile (relevé le 13/12/2026) |
+| Prépar-Vie | `prepar-vie.png` | 27 × 27 | `prepar-vie.fr/wp-content/uploads/2016/05/logo.png` (202 × 40) — cadré sur le « P », le nom entier était illisible dans la tuile ; le pied du « R » voisin effacé (relevé le 13/12/2026) |
 
 ## Deux points de droit
 
