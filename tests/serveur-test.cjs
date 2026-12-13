@@ -47,7 +47,21 @@ const etat = {
   statsKO: false,
   /* Champ new_jobs_7d ajouté à /stats/published (absent par défaut, comme avant l'API). */
   nouvelles7j: null,
+  /* Champs `expertises` et `branches` et filtres `expertise=` / `branche=` :
+     absents par défaut, comme avant l'API de CLAIM-59 (PR claim-api n°303). */
+  expertises: false,
 };
+
+const EXPERTISES_FIXTURE = [
+  { expertises: ['Tarification / Pricing', 'Réassurance'], branches: ['IARD'] },
+  { expertises: ['Data scientist'], branches: ['Santé-Prévoyance'] },
+  { expertises: [], branches: [] },
+];
+const sansAccents = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function avecExpertises(o) {
+  if (!etat.expertises) return o;
+  return { ...o, ...EXPERTISES_FIXTURE[TOUTES.indexOf(o) % 3] };
+}
 
 function reinitialiser() {
   etat.pannes.clear();
@@ -57,6 +71,7 @@ function reinitialiser() {
   etat.appelsDetail = 0;
   etat.statsKO = false;
   etat.nouvelles7j = null;
+  etat.expertises = false;
 }
 
 /* ── Filtrage, comme le backend ──────────────────────────────────────────── */
@@ -81,6 +96,13 @@ function filtrer(q) {
   if (contrat) offres = offres.filter((o) => o.contract_type === contrat);
   const specialite = q.get('specialty');
   if (specialite) offres = offres.filter((o) => o.specialty === specialite);
+  /* Comme l'API : libellés exacts, casse et accents ignorés, virgule = OU. */
+  for (const [param, champ] of [['expertise', 'expertises'], ['branche', 'branches']]) {
+    const voulus = (q.get(param) || '').split(',').map(sansAccents).filter(Boolean);
+    if (voulus.length && etat.expertises) {
+      offres = offres.filter((o) => (avecExpertises(o)[champ] || []).some((x) => voulus.includes(sansAccents(x))));
+    }
+  }
   const experience = q.get('experience');
   if (experience) offres = offres.filter((o) => o.experience_level === experience);
 
@@ -167,7 +189,7 @@ async function traiterAPI(req, res, url) {
       const cle = o.companies?.slug || o.source;
       if (vus.has(cle)) continue;
       vus.add(cle);
-      data.push(o);
+      data.push(avecExpertises(o));
       if (data.length >= limite) break;
     }
     repondreJSON(res, 200, { data });
@@ -180,7 +202,7 @@ async function traiterAPI(req, res, url) {
     const perPage = Number(q.get('per_page') || q.get('limit') || PAGE_SIZE);
     const toutes = filtrer(q);
     const debut = (page - 1) * perPage;
-    const data = toutes.slice(debut, debut + perPage);
+    const data = toutes.slice(debut, debut + perPage).map(avecExpertises);
     repondreJSON(res, 200, {
       query: q.get('q') || '',
       data,
@@ -204,7 +226,7 @@ async function traiterAPI(req, res, url) {
     if (delaiOffre) await new Promise((r) => setTimeout(r, delaiOffre));
 
     repondreJSON(res, 200, {
-      ...offre,
+      ...avecExpertises(offre),
       description_html: offre.description_html || offre.description_raw,
       sections: [],
     });
@@ -255,6 +277,7 @@ const serveur = http.createServer(async (req, res) => {
       if (ordre.ordreDetail) etat.ordreDetail = ordre.ordreDetail;
       if (ordre.statsKO !== undefined) etat.statsKO = !!ordre.statsKO;
       if (ordre.nouvelles7j !== undefined) etat.nouvelles7j = ordre.nouvelles7j;
+      if (ordre.expertises !== undefined) etat.expertises = !!ordre.expertises;
       repondreJSON(res, 200, { ok: true });
       return;
     }

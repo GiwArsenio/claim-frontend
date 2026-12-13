@@ -309,6 +309,7 @@ html[data-theme="nuit"] select.chip {
   .etq--plus { flex: none; }
   .etq--spec { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
   .etq--comp { background: var(--surface-2); border-color: var(--bord-carte); color: var(--encre-forte); }
+  .etq--branche { background: transparent; border-style: dashed; }
   .oc .ctags { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
   .ctags-l { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
   /* Le pied : les étiquettes et la date. La date se range à droite des étiquettes
@@ -1086,7 +1087,6 @@ html[data-theme="nuit"] body {
       <ul class="releve-pastilles" aria-label="Répartition des offres par spécialité">
         <li><span class="releve-pt" aria-hidden="true"></span><span class="releve-nom">Actuariat</span><b class="n attente" data-nombre="actuariat">—</b></li>
         <li><span class="releve-pt" aria-hidden="true"></span><span class="releve-nom">IA / Data</span><b class="n attente" data-nombre="ia_data">—</b></li>
-        <li><span class="releve-pt" aria-hidden="true"></span><span class="releve-nom">Souscription</span><b class="n attente" data-nombre="souscription_technique">—</b></li>
         <li><span class="releve-pt" aria-hidden="true"></span><span class="releve-nom">Autres offres</span><b class="n attente" data-nombre="autres">—</b></li>
       </ul>
     </div>
@@ -1404,8 +1404,9 @@ const couleur = (slug) => (annuaire ? annuaire.couleurEntreprise(slug) : 'var(--
 // La carte de l'accueil est celle du board, au paramètre de grille près. Les
 // règles de publication sont les mêmes : une valeur que la curation ne juge
 // pas publiable n'est jamais présentée comme un attribut de l'offre.
+// « souscription_technique » : ancienne valeur, devenue une expertise d'Actuariat (13/12/2026).
 const SPECIALITES_CARTE = { actuariat: 'Actuariat', ia_data: 'IA / Data',
-                            souscription_technique: 'Souscription technique', autre: 'Autre' };
+                            souscription_technique: 'Actuariat', autre: 'Autre' };
 const EXPERIENCES_CARTE = { junior: 'Junior', confirmed: 'Confirmé', senior: 'Senior', lead: 'Lead' };
 const FAMILLES_COMPETENCES = { outils: 'Outils', reglementation: 'Réglementation' };
 
@@ -1470,6 +1471,13 @@ function etiquettesCarte(specialite, j) {
   const s = j.skills || {};
   const elements = [];
   if (specialite) elements.push({ html: badgeSpecialite(specialite), libelle: specialite });
+  // Expertises puis branches (listes de libellés de l'API ; absentes d'une API
+  // plus ancienne : rien n'est ajouté).
+  [['expertises', 'etq--expertise', 'Expertise'], ['branches', 'etq--branche', 'Branche']].forEach(([champ, classe, nom]) => {
+    (Array.isArray(j[champ]) ? j[champ] : []).filter((x) => typeof x === 'string' && x.trim()).forEach((l) => {
+      elements.push({ html: '<span class="etq etq--comp ' + classe + '" title="' + nom + ' : ' + echapper(l) + '">' + echapper(l) + '</span>', libelle: l });
+    });
+  });
   // Ordre : spécialité, puis les étiquettes corail (hors outils), puis les outils.
   // Les familles hors outils sont en corail (décision du 08/12/2026) ; même
   // règle que sur le board (`cardTagsHtml` dans job-board.html).
@@ -1620,7 +1628,7 @@ async function chargerChiffres() {
   }
 
   // Répartition par spécialité. La jauge se mesure sur le TOTAL des offres en
-  // ligne : la somme des trois spécialités peut lui être inférieure (offres pas
+  // ligne : la somme des deux spécialités peut lui être inférieure (offres pas
   // encore classées), et ne doit jamais passer pour le total. La dernière part,
   // « Pas encore classées », rend cet écart lisible. Chaque part est un angle
   // de la demi-jauge (180°) que la feuille accueil-releve.css transforme en
@@ -1630,20 +1638,26 @@ async function chargerChiffres() {
   if (repart && Number.isFinite(total)) {
     let somme = 0;
     const valeurs = {};
+    // /stats garde « souscription_technique » à part : c'est une expertise
+    // d'Actuariat (13/12/2026), on l'additionne ici à l'affichage.
     for (const code of ['actuariat', 'ia_data', 'souscription_technique']) {
       const n = Number(repart[code]);
       if (Number.isFinite(n) && n >= 0) { valeurs[code] = n; somme += n; }
     }
+    if ('actuariat' in valeurs || 'souscription_technique' in valeurs) {
+      valeurs.actuariat = (valeurs.actuariat || 0) + (valeurs.souscription_technique || 0);
+    }
+    delete valeurs.souscription_technique;
     valeurs.autres = Math.max(0, total - somme);
     for (const [code, n] of Object.entries(valeurs)) {
       poser(document.querySelector(`[data-nombre="${code}"]`), nombre(n));
     }
     const arc = document.querySelector('.releve-arc');
     if (arc && total > 0) {
-      // Angles cumulés : fin de la part 1, de la part 2, de la part 3. La part 4
+      // Angles cumulés : fin de la part 1, de la part 2. La part 3
       // va jusqu'à 180°. Jamais au-delà, même si l'API se contredit.
       let cumul = 0;
-      ['actuariat', 'ia_data', 'souscription_technique'].forEach((code, i) => {
+      ['actuariat', 'ia_data'].forEach((code, i) => {
         cumul = Math.min(1, cumul + (valeurs[code] || 0) / total);
         arc.style.setProperty(`--a${i + 1}`, `${(cumul * 180).toFixed(2)}deg`);
       });
@@ -1652,7 +1666,6 @@ async function chargerChiffres() {
       // Le texte dit ce que la jauge montre : l'information ne dépend pas de la couleur.
       arc.setAttribute('aria-label', 'Répartition des offres par spécialité : '
         + `actuariat ${nombre(valeurs.actuariat || 0)}, IA / Data ${nombre(valeurs.ia_data || 0)}, `
-        + `souscription ${nombre(valeurs.souscription_technique || 0)}, `
         + `pas encore classées ${nombre(valeurs.autres)}`);
     }
   }

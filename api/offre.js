@@ -70,10 +70,21 @@ function blocCompetences(job) {
     <p class="comp-note">Repérées dans le texte de l'offre. Ce ne sont pas des valeurs validées par la curation.</p></section>`;
 }
 
+// « Souscription technique » n'est plus une spécialité (13/12/2026) : c'est une
+// expertise d'Actuariat. L'entrée reste pour les anciennes données, que l'API
+// renvoyait avec cette valeur : elles s'affichent « Actuariat ».
 const LABELS_SPECIALITE = {
   actuariat: 'Actuariat', ia_data: 'IA / Data',
-  souscription_technique: 'Souscription technique', autre: 'Autre',
+  souscription_technique: 'Actuariat', autre: 'Autre',
 };
+
+// Expertises et branches : des listes de libellés déjà prêts à afficher. Une
+// API plus ancienne ne les envoie pas : on n'affiche alors rien.
+function listeLibelles(valeur) {
+  return Array.isArray(valeur)
+    ? valeur.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim())
+    : [];
+}
 
 const LABELS_EXPERIENCE = { junior: 'Junior', confirmed: 'Confirmé', senior: 'Senior', lead: 'Lead' };
 
@@ -210,6 +221,12 @@ async function construire(job, urlCanonique) {
   if (job.jev_publishable && job.jev_publishable.specialty && job.jev_specialty) {
     pastilles.push(`<span class="pastille pastille-specialite">${echapper(LABELS_SPECIALITE[job.jev_specialty] || job.jev_specialty)}</span>`);
   }
+  listeLibelles(job.expertises).forEach((x) => {
+    pastilles.push(`<span class="pastille pastille-expertise">${echapper(x)}</span>`);
+  });
+  listeLibelles(job.branches).forEach((x) => {
+    pastilles.push(`<span class="pastille pastille-branche">${echapper(x)}</span>`);
+  });
 
   // Priorité à la structure éditoriale de la source quand elle a été
   // conservée : paragraphes, puces et emphases sont ce que le lecteur attend.
@@ -441,6 +458,7 @@ ${societe.logo_url
  .pastille-ville { background:var(--teal-clair); border-color:var(--teal-bord); color:var(--teal-texte); }
  .pastille-salaire { background:var(--vert-clair); border-color:var(--vert-bord); color:var(--vert-texte); }
  .pastille-specialite { background:var(--teal-clair); border-color:var(--teal-bord); color:var(--teal-texte); }
+ .pastille-branche { background:transparent; border-style:dashed; }
  .faits-offre { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem 1.1rem; margin-bottom:.7rem; }
  .faits-offre:empty { display:none; }
  .faits-offre:has(+ .pastilles:empty) { margin-bottom:1.6rem; }

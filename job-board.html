@@ -395,6 +395,7 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 .etq--plus { flex: none; }
 .etq--spec { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
 .etq--comp { background: var(--surface-2); border-color: var(--bord-carte); color: var(--encre-forte); }
+.etq--branche { background: transparent; border-style: dashed; }
 .cmi { display: flex; align-items: center; gap: 3px; font-size: .75rem; color: var(--gris); font-weight: 600; }
 .ctags { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 .ctags-l { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
@@ -558,6 +559,7 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 .pastille-ville { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
 .pastille-salaire { background: var(--vert-clair); border-color: var(--vert-bord); color: var(--vert-texte); }
 .pastille-specialite { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
+.pastille-branche { background: transparent; border-style: dashed; }
 /* Les faits de l'offre, comme la ligne 1 d'une carte : icône grise, texte. */
 .faits-offre { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1.1rem; margin-bottom: .7rem; }
 .faits-offre:empty { display: none; }
@@ -1266,6 +1268,12 @@ html[data-theme="nuit"] .clogo.fond-logo.logo-inversable img { filter: invert(1)
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
+/* Expertise et branche : ces groupes n'existent que si l'API les fournit
+   (voir apiAExpertises). Tant qu'elle ne les envoie pas, ils sont masques. */
+.fp-groupe.fp-api-absente, .fp-sous[hidden] { display: none !important; }
+.fp-sous + .fp-sous { margin-top: 1rem; }
+.fp-sous-titre { margin: 0 0 .5rem; font-size: .8125rem; font-weight: 700;
+  color: var(--gris); text-transform: none; letter-spacing: 0; }
 .fp-choix { display: flex; flex-wrap: wrap; gap: .5rem; }
 .fp-puce { display: inline-flex; align-items: center; min-height: 40px;
   padding: .45rem .9rem; border: 1px solid var(--bord-carte); border-radius: var(--r-m);
@@ -1741,7 +1749,7 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
            l'ordre de tabulation. C'est lui qui s'annonce a l'ouverture, pas
            son premier champ. -->
       <div class="chips" id="filtres-panneau" hidden role="group" aria-label="Filtres de recherche" tabindex="-1">
-      <div class="fp-tete"><h2 id="fp-titre">Filtres</h2><button class="fp-fermer" type="button" onclick="fermerFiltres(true)" aria-label="Fermer les filtres"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div class="fp-corps"><section class="fp-groupe" data-filtre="contract-filter"><h3 class="fp-groupe-titre">Contrats</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="cdi" aria-pressed="false">CDI</button><button class="fp-puce" type="button" data-valeur="cdd" aria-pressed="false">CDD</button><button class="fp-puce" type="button" data-valeur="alternance" aria-pressed="false">Alternance</button><button class="fp-puce" type="button" data-valeur="stage" aria-pressed="false">Stage</button><button class="fp-puce" type="button" data-valeur="vie" aria-pressed="false">V.I.E</button><button class="fp-puce" type="button" data-valeur="freelance" aria-pressed="false">Freelance</button><button class="fp-puce" type="button" data-valeur="interim" aria-pressed="false">Intérim</button><button class="fp-puce" type="button" data-valeur="autre" aria-pressed="false">Autre</button></div></section><section class="fp-groupe" data-filtre="specialty-filter"><h3 class="fp-groupe-titre">Spécialité</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="actuariat" aria-pressed="false">Actuariat</button><button class="fp-puce" type="button" data-valeur="souscription_technique" aria-pressed="false">Souscription technique</button><button class="fp-puce" type="button" data-valeur="ia_data" aria-pressed="false">IA / Data</button></div></section><section class="fp-groupe" data-filtre="experience-filter"><h3 class="fp-groupe-titre">Expérience</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="junior" aria-pressed="false">Junior</button><button class="fp-puce" type="button" data-valeur="confirmed" aria-pressed="false">Confirmé</button><button class="fp-puce" type="button" data-valeur="senior" aria-pressed="false">Senior</button><button class="fp-puce" type="button" data-valeur="lead" aria-pressed="false">Lead</button></div></section><section class="fp-groupe" data-filtre="ats-filter"><h3 class="fp-groupe-titre">Plateforme</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="workday" aria-pressed="false">Workday</button><button class="fp-puce" type="button" data-valeur="smartrecruiters" aria-pressed="false">SmartRecruiters</button><button class="fp-puce" type="button" data-valeur="talentsoft" aria-pressed="false">TalentSoft</button><button class="fp-puce" type="button" data-valeur="custom" aria-pressed="false">Custom</button><button class="fp-puce" type="button" data-valeur="magnet" aria-pressed="false">Magnet</button><button class="fp-puce" type="button" data-valeur="greenhouse" aria-pressed="false">Greenhouse</button><button class="fp-puce" type="button" data-valeur="ashby" aria-pressed="false">Ashby</button><button class="fp-puce" type="button" data-valeur="successfactors" aria-pressed="false">SuccessFactors</button><button class="fp-puce" type="button" data-valeur="radancy" aria-pressed="false">Radancy</button><button class="fp-puce" type="button" data-valeur="groupama" aria-pressed="false">Groupama</button><button class="fp-puce" type="button" data-valeur="oracle_hcm" aria-pressed="false">Oracle HCM</button></div></section><section class="fp-groupe" data-filtre="date-filter" data-simple="true"><h3 class="fp-groupe-titre">Date de publication</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="1" aria-pressed="false">Moins de 24 h</button><button class="fp-puce" type="button" data-valeur="7" aria-pressed="false">7 derniers jours</button><button class="fp-puce" type="button" data-valeur="14" aria-pressed="false">14 derniers jours</button></div></section></div><div class="fp-pied"><button class="fp-tout-effacer" type="button" onclick="reinitialiserFiltresPanneau()">Tout effacer</button><button class="fp-afficher" type="button" onclick="appliquerFiltresPanneau()">Afficher les offres</button></div><input type="hidden" id="contract-filter" value=""><input type="hidden" id="specialty-filter" value=""><input type="hidden" id="experience-filter" value=""><input type="hidden" id="ats-filter" value=""><input type="hidden" id="date-filter" value="">
+      <div class="fp-tete"><h2 id="fp-titre">Filtres</h2><button class="fp-fermer" type="button" onclick="fermerFiltres(true)" aria-label="Fermer les filtres"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div class="fp-corps"><section class="fp-groupe" data-filtre="contract-filter"><h3 class="fp-groupe-titre">Contrats</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="cdi" aria-pressed="false">CDI</button><button class="fp-puce" type="button" data-valeur="cdd" aria-pressed="false">CDD</button><button class="fp-puce" type="button" data-valeur="alternance" aria-pressed="false">Alternance</button><button class="fp-puce" type="button" data-valeur="stage" aria-pressed="false">Stage</button><button class="fp-puce" type="button" data-valeur="vie" aria-pressed="false">V.I.E</button><button class="fp-puce" type="button" data-valeur="freelance" aria-pressed="false">Freelance</button><button class="fp-puce" type="button" data-valeur="interim" aria-pressed="false">Intérim</button><button class="fp-puce" type="button" data-valeur="autre" aria-pressed="false">Autre</button></div></section><section class="fp-groupe" data-filtre="specialty-filter"><h3 class="fp-groupe-titre">Spécialité</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="actuariat" aria-pressed="false">Actuariat</button><button class="fp-puce" type="button" data-valeur="ia_data" aria-pressed="false">IA / Data</button></div></section><section class="fp-groupe fp-api-absente" data-filtre="expertise-filter"><h3 class="fp-groupe-titre">Expertise</h3><div class="fp-sous" data-specialite="actuariat"><h4 class="fp-sous-titre">Actuariat</h4><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="Tarification / Pricing" aria-pressed="false">Tarification / Pricing</button><button class="fp-puce" type="button" data-valeur="Provisionnement / Réserves" aria-pressed="false">Provisionnement / Réserves</button><button class="fp-puce" type="button" data-valeur="ALM" aria-pressed="false">ALM</button><button class="fp-puce" type="button" data-valeur="Réassurance" aria-pressed="false">Réassurance</button><button class="fp-puce" type="button" data-valeur="Solvabilité II" aria-pressed="false">Solvabilité II</button><button class="fp-puce" type="button" data-valeur="IFRS 17 / IFRS 9" aria-pressed="false">IFRS 17 / IFRS 9</button><button class="fp-puce" type="button" data-valeur="Modélisation / Modèle interne" aria-pressed="false">Modélisation / Modèle interne</button><button class="fp-puce" type="button" data-valeur="ERM / Gestion des risques" aria-pressed="false">ERM / Gestion des risques</button><button class="fp-puce" type="button" data-valeur="Souscription technique" aria-pressed="false">Souscription technique</button><button class="fp-puce" type="button" data-valeur="Pilotage technique / rentabilité" aria-pressed="false">Pilotage technique / rentabilité</button><button class="fp-puce" type="button" data-valeur="Risques catastrophes / climat" aria-pressed="false">Risques catastrophes / climat</button><button class="fp-puce" type="button" data-valeur="Conception de produits" aria-pressed="false">Conception de produits</button><button class="fp-puce" type="button" data-valeur="Avantages sociaux" aria-pressed="false">Avantages sociaux</button></div></div><div class="fp-sous" data-specialite="ia_data"><h4 class="fp-sous-titre">IA / Data</h4><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="Data analyst / BI" aria-pressed="false">Data analyst / BI</button><button class="fp-puce" type="button" data-valeur="Data scientist" aria-pressed="false">Data scientist</button><button class="fp-puce" type="button" data-valeur="Data engineer" aria-pressed="false">Data engineer</button><button class="fp-puce" type="button" data-valeur="ML engineer / MLOps" aria-pressed="false">ML engineer / MLOps</button><button class="fp-puce" type="button" data-valeur="IA générative / LLM" aria-pressed="false">IA générative / LLM</button><button class="fp-puce" type="button" data-valeur="Gouvernance et qualité des données" aria-pressed="false">Gouvernance et qualité des données</button><button class="fp-puce" type="button" data-valeur="Architecture data" aria-pressed="false">Architecture data</button><button class="fp-puce" type="button" data-valeur="Développeur IA / data" aria-pressed="false">Développeur IA / data</button><button class="fp-puce" type="button" data-valeur="Stratégie et conseil data et IA" aria-pressed="false">Stratégie et conseil data et IA</button><button class="fp-puce" type="button" data-valeur="Chef de projet / Product Owner data" aria-pressed="false">Chef de projet / Product Owner data</button><button class="fp-puce" type="button" data-valeur="Quant / modélisation financière" aria-pressed="false">Quant / modélisation financière</button></div></div></section><section class="fp-groupe fp-api-absente" data-filtre="branche-filter"><h3 class="fp-groupe-titre">Branche</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="Santé-Prévoyance" aria-pressed="false">Santé-Prévoyance</button><button class="fp-puce" type="button" data-valeur="Épargne-Retraite-Vie" aria-pressed="false">Épargne-Retraite-Vie</button><button class="fp-puce" type="button" data-valeur="IARD" aria-pressed="false">IARD</button></div></section><section class="fp-groupe" data-filtre="experience-filter"><h3 class="fp-groupe-titre">Expérience</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="junior" aria-pressed="false">Junior</button><button class="fp-puce" type="button" data-valeur="confirmed" aria-pressed="false">Confirmé</button><button class="fp-puce" type="button" data-valeur="senior" aria-pressed="false">Senior</button><button class="fp-puce" type="button" data-valeur="lead" aria-pressed="false">Lead</button></div></section><section class="fp-groupe" data-filtre="ats-filter"><h3 class="fp-groupe-titre">Plateforme</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="workday" aria-pressed="false">Workday</button><button class="fp-puce" type="button" data-valeur="smartrecruiters" aria-pressed="false">SmartRecruiters</button><button class="fp-puce" type="button" data-valeur="talentsoft" aria-pressed="false">TalentSoft</button><button class="fp-puce" type="button" data-valeur="custom" aria-pressed="false">Custom</button><button class="fp-puce" type="button" data-valeur="magnet" aria-pressed="false">Magnet</button><button class="fp-puce" type="button" data-valeur="greenhouse" aria-pressed="false">Greenhouse</button><button class="fp-puce" type="button" data-valeur="ashby" aria-pressed="false">Ashby</button><button class="fp-puce" type="button" data-valeur="successfactors" aria-pressed="false">SuccessFactors</button><button class="fp-puce" type="button" data-valeur="radancy" aria-pressed="false">Radancy</button><button class="fp-puce" type="button" data-valeur="groupama" aria-pressed="false">Groupama</button><button class="fp-puce" type="button" data-valeur="oracle_hcm" aria-pressed="false">Oracle HCM</button></div></section><section class="fp-groupe" data-filtre="date-filter" data-simple="true"><h3 class="fp-groupe-titre">Date de publication</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="1" aria-pressed="false">Moins de 24 h</button><button class="fp-puce" type="button" data-valeur="7" aria-pressed="false">7 derniers jours</button><button class="fp-puce" type="button" data-valeur="14" aria-pressed="false">14 derniers jours</button></div></section></div><div class="fp-pied"><button class="fp-tout-effacer" type="button" onclick="reinitialiserFiltresPanneau()">Tout effacer</button><button class="fp-afficher" type="button" onclick="appliquerFiltresPanneau()">Afficher les offres</button></div><input type="hidden" id="contract-filter" value=""><input type="hidden" id="specialty-filter" value=""><input type="hidden" id="expertise-filter" value=""><input type="hidden" id="branche-filter" value=""><input type="hidden" id="experience-filter" value=""><input type="hidden" id="ats-filter" value=""><input type="hidden" id="date-filter" value="">
       </div>
       </div>
     </div>
@@ -1818,7 +1826,7 @@ const SPECIALTY_LABELS = {
 };
 // Libellés Jev (spécialité curation + expérience) — pipeline cascade B
 const JEV_SPECIALTY_LABELS = {
-  actuariat: 'Actuariat', ia_data: 'IA / Data', souscription_technique: 'Souscription tech.',
+  actuariat: 'Actuariat', ia_data: 'IA / Data', souscription_technique: 'Actuariat', // ancienne valeur : devenue une expertise d'Actuariat (13/12/2026)
   autre: 'Autre'
 };
 const JEV_EXPERIENCE_LABELS = {
@@ -2128,6 +2136,8 @@ const PARAMETRES_URL = {
   ville: 'city-input', city: 'city-input',
   contrat: 'contract-filter', contract: 'contract-filter',
   specialite: 'specialty-filter', specialty: 'specialty-filter',
+  expertise: 'expertise-filter',
+  branche: 'branche-filter',
   experience: 'experience-filter',
   ats: 'ats-filter',
   days: 'date-filter', jours: 'date-filter',
@@ -2139,7 +2149,13 @@ function remplirDepuisAdresse() {
     const valeur = params.get(cle);
     if (!valeur) return;
     const champ = document.getElementById(id);
-    if (champ) champ.value = valeur;
+    if (!champ) return;
+    // Anciennes adresses : « souscription_technique » est devenue une
+    // expertise d'Actuariat (13/12/2026).
+    champ.value = id === 'specialty-filter'
+      ? valeur.split(',').map((v) => (v === 'souscription_technique' ? 'actuariat' : v))
+          .filter((v, i, t) => t.indexOf(v) === i).join(',')
+      : valeur;
   });
 }
 
@@ -2152,6 +2168,8 @@ function currentFilters() {
     specialty: document.getElementById('specialty-filter')?.value || '',
     experience: document.getElementById('experience-filter')?.value || '',
     ats: document.getElementById('ats-filter')?.value || '',
+    expertise: document.getElementById('expertise-filter')?.value || '',
+    branche: document.getElementById('branche-filter')?.value || '',
     days: document.getElementById('date-filter')?.value || '',
   };
 }
@@ -2168,16 +2186,30 @@ function buildJobsUrl(page) {
   if (f.specialty) params.set('specialty', f.specialty);
   if (f.experience) params.set('experience', f.experience);
   if (f.ats) params.set('ats', f.ats);
+  if (f.expertise) params.set('expertise', f.expertise);
+  if (f.branche) params.set('branche', f.branche);
   if (f.days) params.set('days', f.days);
   // Plus de filtre France côté navigateur : la portée géographique est
   // appliquée à la collecte (cabinets de conseil uniquement).
   if (!isSearch) params.set('order', 'desc');
   return `${API_BASE}/${isSearch ? 'jobs/search' : 'jobs'}?${params.toString()}`;
 }
+/* Compatibilite : le site peut etre deploye avant l'API. Les groupes
+   « Expertise » et « Branche » ne s'affichent qu'une fois vue une offre qui
+   porte le champ `expertises` (meme vide) : une API qui ignorerait le filtre
+   laisserait croire qu'il marche. */
+let apiAExpertises = false;
+function signalerExpertisesApi(offres) {
+  if (apiAExpertises || !Array.isArray(offres)) return;
+  if (!offres.some((j) => j && Array.isArray(j.expertises))) return;
+  apiAExpertises = true;
+  document.querySelectorAll('.fp-api-absente').forEach((g) => g.classList.remove('fp-api-absente'));
+}
 async function fetchPage(page) {
   const r = await fetch(buildJobsUrl(page));
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const d = await r.json();
+  signalerExpertisesApi(d.data);
   // Les fixtures sont ecartees par le serveur (UNPUBLISHED_SOURCES) : le total
   // renvoye est deja celui du board. Soustraire ici ne voyait qu'une page, ce
   // qui rendait le compteur dependant de la pagination.
@@ -2195,7 +2227,7 @@ function applyFilters() {
 }
 function resetFilters() {
   mesureEnAttente = { nom: 'filter_apply', params: paramsFiltres(true) };
-  ['q-input','city-input','contract-filter','specialty-filter','experience-filter','ats-filter','date-filter'].forEach(id => { const el=document.getElementById(id); if (el) el.value=''; });
+  ['q-input','city-input','contract-filter','specialty-filter','experience-filter','ats-filter','expertise-filter','branche-filter','date-filter'].forEach(id => { const el=document.getElementById(id); if (el) el.value=''; });
   // Les listes a cases lisent leur etat sur le champ cache : sans ce
   // rafraichissement, elles gardaient leurs coches et affichaient un choix
   // que la liste ne filtrait plus.
@@ -2212,7 +2244,7 @@ function resetFilters() {
 // offres » : la liste ne doit pas bouger sous le doigt pendant qu'on
 // compose sa recherche. Sur bureau, rien ne change — chaque changement part
 // tout de suite, comme avant.
-const IDS_FILTRES = ['contract-filter', 'specialty-filter', 'experience-filter', 'ats-filter', 'date-filter'];
+const IDS_FILTRES = ['contract-filter', 'specialty-filter', 'expertise-filter', 'branche-filter', 'experience-filter', 'ats-filter', 'date-filter'];
 /* Sur telephone, le champ de localisation vit dans le panneau : il fait
    partie du brouillon qu'on annule, mais ce n'est pas un filtre — il ne
    compte pas dans le badge, et « Reinitialiser » ne le vide pas. */
@@ -2485,7 +2517,21 @@ function rafraichirMultiSelects() {
       b.setAttribute('aria-pressed', actif ? 'true' : 'false');
     });
   });
+  majSousGroupesExpertise();
   majPiedFiltres();
+}
+
+/* Le groupe « Expertise » montre les expertises de la ou des spécialités
+   choisies, les deux listes si aucune ne l'est. Une expertise déjà choisie
+   (adresse partagée) garde sa liste visible. */
+function majSousGroupesExpertise() {
+  const champ = document.getElementById('specialty-filter');
+  const choisies = String((champ && champ.value) || '').split(',').filter(Boolean)
+    .map((v) => (v === 'souscription_technique' ? 'actuariat' : v));
+  document.querySelectorAll('.fp-sous').forEach((sous) => {
+    const choisieIci = sous.querySelector('.fp-puce[aria-pressed="true"]');
+    sous.hidden = !(!choisies.length || choisies.includes(sous.dataset.specialite) || choisieIci);
+  });
 }
 
 /* Recopie les pastilles allumees dans les champs caches. */
@@ -2498,6 +2544,7 @@ function majPuces() {
       .filter((v) => v !== '')
       .join(',');
   });
+  majSousGroupesExpertise();
   majBadgeFiltres();
   majPiedFiltres();
 }
@@ -2668,6 +2715,16 @@ function initialiserMultiSelects() {
         b.setAttribute('aria-pressed', deja ? 'false' : 'true');
       }
 
+      if (groupe.dataset.filtre === 'specialty-filter') {
+        // Une spécialité décochée emporte ses expertises : on ne garde pas un
+        // filtre que le panneau ne montre plus.
+        const choisies = [...groupe.querySelectorAll('.fp-puce[aria-pressed="true"]')].map((x) => x.dataset.valeur);
+        document.querySelectorAll('.fp-sous').forEach((sous) => {
+          if (choisies.length && !choisies.includes(sous.dataset.specialite)) {
+            sous.querySelectorAll('.fp-puce[aria-pressed="true"]').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+          }
+        });
+      }
       majPuces();
       surChangementFiltre();
     });
@@ -3096,6 +3153,13 @@ function skillLabels(j) {
 function cardTagsHtml(sp, j) {
   const elements = [];
   if (sp) elements.push({ html: cardSpecialtyHtml(sp), libelle: sp });
+  // Expertises puis branches (listes de libellés de l'API ; absentes d'une API
+  // plus ancienne : rien n'est ajouté).
+  [['expertises', 'etq--expertise', 'Expertise'], ['branches', 'etq--branche', 'Branche']].forEach(([champ, classe, nom]) => {
+    (Array.isArray(j[champ]) ? j[champ] : []).filter((x) => typeof x === 'string' && x.trim()).forEach((l) => {
+      elements.push({ html: `<span class="etq etq--comp ${classe}" title="${nom} : ${escapeHtml(l)}">${escapeHtml(l)}</span>`, libelle: l });
+    });
+  });
   // Ordre : spécialité, puis les étiquettes corail (hors outils), puis les outils.
   // Les familles hors outils sont en corail (décision du 08/12/2026) ; même
   // règle que sur l'accueil (`etiquettesCarte` dans index.html).
@@ -3459,7 +3523,12 @@ function faitsOffreHtml(j) {
 }
 function pastillesOffreHtml(j) {
   const sp = specialtyLabel(j);
-  return sp ? `<span class="pastille pastille-specialite">${escapeHtml(sp)}</span>` : '';
+  // Expertises et branches : listes de libelles envoyees par l'API. Absentes
+  // (API plus ancienne) ou vides : rien n'est affiche.
+  const liste = (v) => (Array.isArray(v) ? v : []).filter((x) => typeof x === 'string' && x.trim());
+  return (sp ? `<span class="pastille pastille-specialite">${escapeHtml(sp)}</span>` : '')
+    + liste(j.expertises).map((x) => `<span class="pastille pastille-expertise">${escapeHtml(x.trim())}</span>`).join('')
+    + liste(j.branches).map((x) => `<span class="pastille pastille-branche">${escapeHtml(x.trim())}</span>`).join('');
 }
 
 function cardFactHtml(label, value, icone) {

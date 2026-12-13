@@ -37,7 +37,8 @@ assert.ok(!/non pr(é|e)cis/i.test(html), 'aucun « Non précisé » dans le boa
 // valeurs de case, pas un <select> qui n'existe plus.
 // Le filtre est un groupe de pastilles : on lit le bloc et ses valeurs.
 const filter = html.match(/<section class="fp-groupe" data-filtre="specialty-filter"[\s\S]*?<\/section>/)[0];
-for (const name of ['actuariat','ia_data','souscription_technique']) assert.ok(filter.includes(`data-valeur="${name}"`));
+for (const name of ['actuariat','ia_data']) assert.ok(filter.includes(`data-valeur="${name}"`));
+assert.ok(!filter.includes('souscription_technique'), 'Souscription technique n\'est plus une spécialité : c\'est une expertise d\'Actuariat');
 assert.ok(!filter.includes('actuariat_iard'));
 console.log('Cards Jev regression tests passed');
 
