@@ -39,7 +39,7 @@ const PAGES = [
      #date-filter (board, desormais un <input type="hidden">) n'existent
      plus. La pastille a fleche est l'entree de filtre : assets/filtres-entrees.css
      lui donne sa fleche (`.filtre-entree:not(#btn-filtres)`). */
-  { nom: 'accueil', url: '/index.html', selecteur: '.filtre-entree[data-categorie="contract-filter"]' },
+  { nom: 'accueil', url: '/index.html', selecteur: '.filtre-entree[data-categorie="branche-filter"]' },
   { nom: 'board', url: '/job-board.html', selecteur: '.filtre-entree[data-categorie="date-filter"]' },
 ];
 

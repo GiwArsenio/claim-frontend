@@ -13,12 +13,23 @@ const {spawn}=require('node:child_process');
  const errors=[]; p.on('pageerror',e=>errors.push(e.message));
  await p.goto('http://localhost:8899/job-board.html');
  await p.waitForTimeout(700);
+ /* Business et Expertise n'apparaissent qu'une fois les offres reçues de l'API. */
+ await p.waitForSelector('.fp-groupe[data-filtre="branche-filter"]:not(.fp-api-absente)',{state:'attached',timeout:20000});
  assert.equal(await p.locator('#filtres-panneau').isVisible(),false);
- assert.equal(await p.locator('.filtres-entrees .filtre-entree:visible').count(),width===390?3:6);
- for(const category of ['contract-filter','specialty-filter','experience-filter','date-filter','ats-filter']){
- if(width===390 && !['contract-filter','specialty-filter'].includes(category)) continue;
+ assert.equal(await p.locator('.filtres-entrees .filtre-entree:visible').count(),width===390?3:5);
+ /* Rangée du 14/12/2026 : Filtres · Métier · Business (+ Date et Plateforme au bureau). */
+ assert.deepEqual(await p.locator('.filtres-entrees .filtre-entree:visible').allInnerTexts().then(t=>t.map(x=>x.trim())),
+   width===390?['Filtres','Métier','Business']:['Filtres','Métier','Business','Date de publication','Plateforme']);
+ for(const category of ['specialty-filter','branche-filter','date-filter','ats-filter']){
+ if(width===390 && !['specialty-filter','branche-filter'].includes(category)) continue;
  await p.locator(`[data-categorie="${category}"]`).click();
- assert.equal(await p.locator('.fp-groupe:visible').count(),1,'une catégorie n’ouvre que ses valeurs');
+ if(category==='specialty-filter'){
+   /* « Métier » (14/12/2026) : spécialité, puis expertise quand l'API la fournit. */
+   const vus=await p.locator('.fp-groupe:visible').evaluateAll(g=>g.map(e=>e.dataset.filtre));
+   assert.equal(vus[0],'specialty-filter');
+   assert(vus.every(f=>['specialty-filter','expertise-filter'].includes(f)),`Métier n’ouvre que ses groupes (${vus})`);
+   assert.equal(await p.locator('#fp-titre').textContent(),'Métier');
+ } else assert.equal(await p.locator('.fp-groupe:visible').count(),1,'une catégorie n’ouvre que ses valeurs');
  assert(await p.locator('#filtres-panneau').isVisible());
  await p.waitForTimeout(150);
  const y=await p.locator(`.fp-groupe[data-filtre="${category}"]`).evaluate(e=>e.getBoundingClientRect().top);
@@ -26,7 +37,14 @@ const {spawn}=require('node:child_process');
  await p.locator('.fp-fermer').click();
  assert.equal(await p.locator('#filtres-panneau').isVisible(),false);
  }
- await p.locator('[data-categorie="contract-filter"]').click();
+ /* Grand panneau : Contrats puis Expérience en tête (14/12/2026). */
+ await p.locator('#btn-filtres').click();
+ const ordre=await p.locator('.fp-groupe').evaluateAll(g=>g.map(e=>e.dataset.filtre));
+ assert.deepEqual(ordre.slice(0,2),['contract-filter','experience-filter']);
+ /* Repères d'années, tirés des critères de la collecte (14/12/2026). */
+ assert.deepEqual(await p.locator('.fp-groupe[data-filtre="experience-filter"] .fp-ans').allInnerTexts(),['0 à 3 ans','3 à 5 ans','+ de 5 ans','Management']);
+ await p.locator('.fp-fermer').click();
+ await p.locator('#btn-filtres').click();
  await p.locator('.fp-groupe[data-filtre="contract-filter"] [data-valeur="cdi"]').click();
  await p.locator('.fp-groupe[data-filtre="contract-filter"] [data-valeur="cdd"]').click();
  assert.equal(await p.locator('#contract-filter').inputValue(),'cdi,cdd');
@@ -35,9 +53,9 @@ const {spawn}=require('node:child_process');
  assert.equal(await p.locator('#contract-filter').inputValue(),'');
  await p.goto('http://localhost:8899/index.html');
  /* Pas de filtres sur l'accueil au téléphone (11/12/2026). */
- assert.equal(await p.locator('.filtres-entrees .filtre-entree:visible').count(),width===390?0:6);
+ assert.equal(await p.locator('.filtres-entrees .filtre-entree:visible').count(),width===390?0:5);
  if(width===390){ assert.deepEqual(errors,[]); await p.close(); continue; }
- await p.locator('.filtres-entrees a').filter({hasText:'Spécialité'}).click();
+ await p.locator('.filtres-entrees a').filter({hasText:'Métier'}).click();
  await p.waitForTimeout(300);
  assert(await p.locator('#filtres-panneau').isVisible());
  assert.equal(new URL(p.url()).hash,'#filtres-specialty-filter');
