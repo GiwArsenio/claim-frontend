@@ -38,10 +38,14 @@ const accueil = lire('index.html');
 assert.ok(accueil.includes('annuaire.carteDateLabel(') && !accueil.includes('annuaire.publicationLabel('), 'l\'accueil emploie le libellé court');
 assert.ok(accueil.includes(".oc .ctitle { font-size: .875rem; font-family: var(--police-titre)"), 'titres de cartes de l\'accueil en police de titrage');
 
-// Le script est chargé sur toutes les pages à en-tête, et sur la page d'offre du Worker
-for (const f of ['index.html', 'job-board.html', 'claim-entreprises.html', 'claim-observatoire.html', 'a-propos.html', 'contact.html', 'cgu.html', 'confidentialite.html', 'api/offre.js', 'src/pages/_offre-rendu.js']) {
+// Le script est chargé sur toutes les pages à en-tête
+for (const f of ['index.html', 'job-board.html', 'claim-entreprises.html', 'claim-observatoire.html', 'a-propos.html', 'contact.html', 'cgu.html', 'confidentialite.html']) {
   assert.ok(lire(f).includes('<script src="/assets/releve.js" defer></script>'), f + ' charge releve.js');
 }
+// La page d'une offre (Worker) n'a pas d'en-tête de site : elle ne charge pas le script (pas d'appel inutile à l'API)
+for (const f of ['api/offre.js', 'src/pages/_offre-rendu.js']) assert.ok(!lire(f).includes('releve.js'), f + ' ne charge pas releve.js');
+// Nuit : les segments clairs de la ligne ont leur teinte sombre
+assert.ok(lire('assets/theme.css').includes('html[data-theme="nuit"] #hd .ligne-releve i:nth-child(1)'));
 // L'accueil ne lit pas l'API deux fois : il passe sa réponse au script
 assert.ok(accueil.includes('<header id="hd" data-releve="page">') && accueil.includes('window.CLAIM_RELEVE.appliquer(stats)'));
 

@@ -607,6 +607,10 @@ section.chantier[tabindex="-1"]:focus { outline: none; }
 #hd .ligne-releve i:nth-child(1) { background: #9fdde2; }
 #hd .ligne-releve i:nth-child(2) { background: #4fb0ba; }
 #hd .ligne-releve i:nth-child(3) { background: var(--corail); }
+/* Nuit : mêmes trois parts, en teintes sombres (aucune surface claire la nuit,
+   tests/theme.test.cjs). */
+html[data-theme="nuit"] #hd .ligne-releve i:nth-child(1) { background: #3f8f98; }
+html[data-theme="nuit"] #hd .ligne-releve i:nth-child(2) { background: #2a6f78; }
 
 /* Offre de moins de 48 h (« Aujourd'hui », « Il y a 1 jour », « publiée
    aujourd'hui », « publiée hier ») : pastille jaune pâle, texte en gras
