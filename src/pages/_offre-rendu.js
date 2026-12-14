@@ -99,7 +99,7 @@ function listeLibelles(valeur) {
 function libelleTeletravail(job) {
   const t = job && job.teletravail;
   if (t && typeof t === 'object' && typeof t.libelle === 'string' && t.libelle.trim()) return t.libelle.trim();
-  if (job && job.remote_policy === 'hybrid') return 'Télétravail partiel';
+  if (job && job.remote_policy === 'hybrid') return 'Télétravail'; // plus de « partiel » affiché (14/12/2026, CLAIM-126)
   if (job && (job.remote_policy === 'remote' || job.remote_policy === 'full_remote')) return 'Télétravail total';
   return '';
 }

@@ -1456,7 +1456,7 @@ function badgeLieu(brut) {
 function libelleTeletravail(j) {
   const t = j && j.teletravail;
   if (t && typeof t === 'object' && typeof t.libelle === 'string' && t.libelle.trim()) return t.libelle.trim();
-  if (j && j.remote_policy === 'hybrid') return 'Télétravail partiel';
+  if (j && j.remote_policy === 'hybrid') return 'Télétravail'; // plus de « partiel » affiché (14/12/2026, CLAIM-126)
   if (j && (j.remote_policy === 'remote' || j.remote_policy === 'full_remote')) return 'Télétravail total';
   return '';
 }
