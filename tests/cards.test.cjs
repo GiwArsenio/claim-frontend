@@ -78,7 +78,7 @@ console.log('Contract/experience extensible metadata tests passed');
 // Télétravail (12/12/2026) : affiché seulement quand la source le dit.
 assert.ok(!metadata.includes('Télétravail'), 'pas de télétravail sans information');
 context.row = {contract_type:'cdi', remote_policy:'hybrid'};
-assert.ok(vm.runInContext('cardMetadataHtml(row)', context).includes('aria-label="Télétravail : Télétravail partiel"'));
+assert.ok(vm.runInContext('cardMetadataHtml(row)', context).includes('aria-label="Télétravail : Télétravail"'));
 context.row = {contract_type:'cdi', remote_policy:'not_specified'};
 assert.ok(!vm.runInContext('cardMetadataHtml(row)', context).includes('Télétravail'));
 

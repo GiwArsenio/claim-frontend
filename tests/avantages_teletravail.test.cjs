@@ -28,7 +28,7 @@ for (const [nom, src] of jeux) {
   const t = (j) => ev('libelleTeletravail(j)', { j });
   assert.equal(t({ teletravail: { forme: 'partiel', jours: 2, libelle: 'Télétravail 2 j/sem' }, remote_policy: 'hybrid' }), 'Télétravail 2 j/sem', nom);
   assert.equal(t({ teletravail: { forme: 'total', jours: null, libelle: 'Télétravail total' } }), 'Télétravail total', nom);
-  assert.equal(t({ remote_policy: 'hybrid' }), 'Télétravail partiel', `${nom} : repli hybrid`);
+  assert.equal(t({ remote_policy: 'hybrid' }), 'Télétravail', `${nom} : repli hybrid`);
   assert.equal(t({ remote_policy: 'remote' }), 'Télétravail total', `${nom} : repli remote`);
   assert.equal(t({ remote_policy: 'full_remote' }), 'Télétravail total', `${nom} : repli full_remote`);
   for (const rien of [{}, { remote_policy: 'not_specified' }, { remote_policy: 'on_site' }, { teletravail: null },
@@ -113,7 +113,8 @@ const faits = (h) => h.match(/class="faits-offre"[\s\S]*?<\/div>/)[0];
   const pirate = await rendre({ ...base, avantages: ['<img src=x onerror=1>'], teletravail: { libelle: '<script>1</script>' } });
   assert.ok(!pirate.includes('<img src=x') && !faits(pirate).includes('<script>'), 'fiche : échappement');
   const repli = await rendre({ ...base, remote_policy: 'hybrid' });
-  assert.ok(faits(repli).includes('Télétravail partiel'), 'fiche : repli hybrid');
+  assert.ok(faits(repli).includes('Télétravail'), 'fiche : repli hybrid');
+  assert.ok(!faits(repli).includes('partiel'), 'fiche : plus de « partiel » (14/12/2026)');
   assert.ok(!/hybrid/i.test(faits(repli)), 'fiche : pas de « hybrid »');
   assert.ok((await rendre({ ...base, remote_policy: 'remote' })).includes('Télétravail total'));
   for (const extra of [{}, { avantages: [], teletravail: null }, { avantages: null }, { avantages: 'x', teletravail: 3 }, { remote_policy: 'not_specified' }]) {
