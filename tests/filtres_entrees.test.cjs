@@ -18,7 +18,13 @@ const {spawn}=require('node:child_process');
  for(const category of ['contract-filter','specialty-filter','experience-filter','date-filter','ats-filter']){
  if(width===390 && !['contract-filter','specialty-filter'].includes(category)) continue;
  await p.locator(`[data-categorie="${category}"]`).click();
- assert.equal(await p.locator('.fp-groupe:visible').count(),1,'une catégorie n’ouvre que ses valeurs');
+ if(category==='specialty-filter'){
+   /* « Métier » (14/12/2026) : spécialité, puis expertise et business quand l'API les fournit. */
+   const vus=await p.locator('.fp-groupe:visible').evaluateAll(g=>g.map(e=>e.dataset.filtre));
+   assert.equal(vus[0],'specialty-filter');
+   assert(vus.every(f=>['specialty-filter','expertise-filter','branche-filter'].includes(f)),`Métier n’ouvre que ses groupes (${vus})`);
+   assert.equal(await p.locator('#fp-titre').textContent(),'Métier');
+ } else assert.equal(await p.locator('.fp-groupe:visible').count(),1,'une catégorie n’ouvre que ses valeurs');
  assert(await p.locator('#filtres-panneau').isVisible());
  await p.waitForTimeout(150);
  const y=await p.locator(`.fp-groupe[data-filtre="${category}"]`).evaluate(e=>e.getBoundingClientRect().top);
@@ -37,7 +43,7 @@ const {spawn}=require('node:child_process');
  /* Pas de filtres sur l'accueil au téléphone (11/12/2026). */
  assert.equal(await p.locator('.filtres-entrees .filtre-entree:visible').count(),width===390?0:6);
  if(width===390){ assert.deepEqual(errors,[]); await p.close(); continue; }
- await p.locator('.filtres-entrees a').filter({hasText:'Spécialité'}).click();
+ await p.locator('.filtres-entrees a').filter({hasText:'Métier'}).click();
  await p.waitForTimeout(300);
  assert(await p.locator('#filtres-panneau').isVisible());
  assert.equal(new URL(p.url()).hash,'#filtres-specialty-filter');

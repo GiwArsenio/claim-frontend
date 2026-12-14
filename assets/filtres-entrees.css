@@ -43,6 +43,15 @@
   #filtres-panneau.ouvert[data-mode="categorie"] { inset:auto 0 0 0; width:100%; height:auto; max-height:min(70dvh, 520px); border-radius:var(--r-m) var(--r-m) 0 0; }
 }
 
+/* « Métier » ouvre plusieurs groupes (spécialité, expertise, business) :
+   panneau à la hauteur du contenu, borné plus haut qu'une seule catégorie. */
+@media(min-width:769px) {
+  #filtres-panneau.ouvert[data-mode="categorie-multi"] { height:auto; max-height:84dvh; }
+}
+@media(max-width:768px) {
+  #filtres-panneau.ouvert[data-mode="categorie-multi"] { inset:auto 0 0 0; width:100%; height:auto; max-height:88dvh; border-radius:var(--r-m) var(--r-m) 0 0; }
+}
+
 /* Compteur d'offres par valeur : discret, après le libellé. */
 .fp-compte { margin-left:.45rem; font-size:.78rem; font-weight:500; opacity:.7; font-variant-numeric:tabular-nums; }
 .fp-puce[aria-pressed="true"] .fp-compte { opacity:.85; }

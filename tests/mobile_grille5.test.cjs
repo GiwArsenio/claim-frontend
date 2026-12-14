@@ -100,6 +100,18 @@ test('grille 5 — board : la barre fixe ouvre la modale d\'alerte et ne recouvr
   try {
     const { ctx, page } = await ouvrir(TEL, '/job-board.html');
     await page.fill('#q-input', 'actuaire');
+    /* Le bouton n'apparaît qu'une fois la barre de recherche montée dans
+       l'en-tête, et disparaît quand elle redescend (14/12/2026). */
+    const defiler = (y) => page.evaluate(async (y) => {
+      document.querySelector('.pl').scrollTop = y;
+      await new Promise((r) => setTimeout(r, 250));
+      return { collee: document.body.classList.contains('barre-collee'),
+        affiche: getComputedStyle(document.querySelector('#barre-alerte-rech')).display !== 'none' };
+    }, y);
+    assert.deepEqual(await defiler(0), { collee: false, affiche: false }, 'en haut de la liste : pas de bouton alerte');
+    assert.deepEqual(await defiler(200), { collee: true, affiche: true }, 'barre dans l\'en-tête : bouton alerte visible');
+    assert.deepEqual(await defiler(0), { collee: false, affiche: false }, 'barre redescendue : bouton alerte masqué');
+    await defiler(200);
     const barre = await page.evaluate(() => {
       const b = document.querySelector('#barre-alerte-rech').getBoundingClientRect();
       return { h: b.height, bas: b.bottom, haut: b.top, vp: innerHeight, texte: document.querySelector('#barre-alerte-rech').textContent.trim() };
