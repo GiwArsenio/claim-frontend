@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const html = fs.readFileSync(require('node:path').join(__dirname, '../job-board.html'), 'utf8');
-const funcs = ['specialtyLabel', 'experienceLabel', 'cardExperienceHtml', 'cardFactHtml', 'cardSalaryHtml', 'cardMetadataHtml', 'contratAffiche', 'salaryLabel', 'cardLocationHtml', 'cardTagsHtml', 'descriptionBlocks', 'descriptionHtml', 'decodeBasicEntities', 'descriptionSectionsHtml', 'prefMarche', 'urlOffre', 'skillLabels', 'cardSpecialtyHtml', 'skillsHtml'].map(name => {
+const funcs = ['specialtyLabel', 'experienceLabel', 'cardExperienceHtml', 'cardFactHtml', 'cardSalaryHtml', 'cardMetadataHtml', 'libelleTeletravail', 'aPackage', 'contratAffiche', 'salaryLabel', 'cardLocationHtml', 'cardTagsHtml', 'descriptionBlocks', 'descriptionHtml', 'decodeBasicEntities', 'descriptionSectionsHtml', 'prefMarche', 'urlOffre', 'skillLabels', 'cardSpecialtyHtml', 'skillsHtml'].map(name => {
  const start = html.indexOf('function ' + name + '(');
  const end = html.indexOf('\n}', start) + 2;
  assert.ok(start >= 0 && end > start);
@@ -78,7 +78,7 @@ console.log('Contract/experience extensible metadata tests passed');
 // Télétravail (12/12/2026) : affiché seulement quand la source le dit.
 assert.ok(!metadata.includes('Télétravail'), 'pas de télétravail sans information');
 context.row = {contract_type:'cdi', remote_policy:'hybrid'};
-assert.ok(vm.runInContext('cardMetadataHtml(row)', context).includes('aria-label="Télétravail : Hybride"'));
+assert.ok(vm.runInContext('cardMetadataHtml(row)', context).includes('aria-label="Télétravail : Télétravail partiel"'));
 context.row = {contract_type:'cdi', remote_policy:'not_specified'};
 assert.ok(!vm.runInContext('cardMetadataHtml(row)', context).includes('Télétravail'));
 

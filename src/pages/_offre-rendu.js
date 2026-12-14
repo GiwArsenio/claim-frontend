@@ -94,6 +94,16 @@ function listeLibelles(valeur) {
     : [];
 }
 
+// Télétravail (CLAIM-124) : `teletravail.libelle` si l'API l'envoie ; sinon repli
+// sur remote_policy (hybrid, remote) ; sinon rien.
+function libelleTeletravail(job) {
+  const t = job && job.teletravail;
+  if (t && typeof t === 'object' && typeof t.libelle === 'string' && t.libelle.trim()) return t.libelle.trim();
+  if (job && job.remote_policy === 'hybrid') return 'Télétravail partiel';
+  if (job && (job.remote_policy === 'remote' || job.remote_policy === 'full_remote')) return 'Télétravail total';
+  return '';
+}
+
 const LABELS_EXPERIENCE = { junior: 'Junior', confirmed: 'Confirmé', senior: 'Senior', lead: 'Lead' };
 
 // La source ne publie pas de date d'expiration : ne pas en fabriquer.
@@ -224,11 +234,17 @@ export async function construire(job, urlCanonique) {
     faits.push(fait('salaire', 'Salaire', job.jev_salaire_libelle));
   }
   // Télétravail : seulement quand la source le dit (12/12/2026).
-  const teletravail = ({ hybrid: 'Hybride', full_remote: 'Télétravail complet', on_site: 'Sur site' })[job.remote_policy];
+  // Libellé français de l'API (champ `teletravail`) ; repli sur remote_policy
+  // pour une API plus ancienne. Jamais de valeur anglaise affichée.
+  const teletravail = libelleTeletravail(job);
   if (teletravail) faits.push(fait('teletravail', 'Télétravail', teletravail));
   if (job.jev_publishable && job.jev_publishable.specialty && job.jev_specialty) {
     pastilles.push(`<span class="pastille pastille-specialite">${echapper(LABELS_SPECIALITE[job.jev_specialty] || job.jev_specialty)}</span>`);
   }
+  // Avantages (CLAIM-123) : une pastille par avantage, en haut de la fiche seulement.
+  listeLibelles(job.avantages).forEach((x) => {
+    pastilles.push(`<span class="pastille pastille-avantage">${echapper(x)}</span>`);
+  });
   listeLibelles(job.expertises).forEach((x) => {
     pastilles.push(`<span class="pastille pastille-expertise">${echapper(x)}</span>`);
   });
@@ -467,6 +483,7 @@ ${societe.logo_url
  .pastille-salaire { background:var(--vert-clair); border-color:var(--vert-bord); color:var(--vert-texte); }
  .pastille-specialite { background:var(--teal-clair); border-color:var(--teal-bord); color:var(--teal-texte); }
  .pastille-branche { background:transparent; border-style:dashed; }
+ .pastille-avantage { background:var(--vert-clair); border-color:var(--vert-bord); color:var(--vert-texte); }
  .faits-offre { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem 1.1rem; margin-bottom:.7rem; }
  .faits-offre:empty { display:none; }
  .faits-offre:has(+ .pastilles:empty) { margin-bottom:1.6rem; }
