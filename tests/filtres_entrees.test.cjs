@@ -41,6 +41,8 @@ const {spawn}=require('node:child_process');
  await p.locator('#btn-filtres').click();
  const ordre=await p.locator('.fp-groupe').evaluateAll(g=>g.map(e=>e.dataset.filtre));
  assert.deepEqual(ordre.slice(0,2),['contract-filter','experience-filter']);
+ /* Repères d'années, tirés des critères de la collecte (14/12/2026). */
+ assert.deepEqual(await p.locator('.fp-groupe[data-filtre="experience-filter"] .fp-ans').allInnerTexts(),['0 à 3 ans','3 à 5 ans','+ de 5 ans','Management']);
  await p.locator('.fp-fermer').click();
  await p.locator('#btn-filtres').click();
  await p.locator('.fp-groupe[data-filtre="contract-filter"] [data-valeur="cdi"]').click();
