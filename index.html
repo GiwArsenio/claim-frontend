@@ -237,6 +237,11 @@ html[data-theme="nuit"] select.chip {
           margin-bottom: 1.5rem; }
   h2 { font-family: var(--police-titre); font-size: 1.375rem; font-weight: 700; letter-spacing: -.01em; margin: 0; }
   .tete p { margin: .25rem 0 0; color: var(--gris); font-size: .9375rem; }
+  /* Téléphone : le titre « Parmi les dernières offres » garde toute la
+     largeur (une ligne), le lien passe dessous (13/12/2026). */
+  @media (max-width: 640px) {
+    #dernieres-offres .tete { flex-direction: column; align-items: flex-start; gap: .35rem; }
+  }
   .lien { font-size: .875rem; font-weight: 700; text-decoration: none; display: inline-block; padding: .4rem 0;
              max-width: 100%; overflow-wrap: anywhere; }
   .lien:hover { text-decoration: underline; }
@@ -282,7 +287,7 @@ html[data-theme="nuit"] select.chip {
   .clogo.fond-logo img { padding: 3px; }
   html[data-theme="nuit"] .clogo.fond-logo.logo-inversable img { filter: invert(1) hue-rotate(180deg); }
   .oc .ci { flex: 1; min-width: 0; padding-left: .5rem; }
-  .oc .ctitle { font-size: .875rem; font-weight: 700; color: var(--encre);
+  .oc .ctitle { font-size: .875rem; font-family: var(--police-titre); font-weight: 700; color: var(--encre);
                 white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .oc .csub { font-size: .75rem; color: var(--gris); font-weight: 500;
               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -991,6 +996,7 @@ html[data-theme="nuit"] body {
 <link rel="stylesheet" href="/assets/theme.css">
 <script>(function(){try{var t=localStorage.getItem('claim-theme-v2');if(t==='nuit'){document.documentElement.setAttribute('data-theme','nuit');}}catch(e){}})();</script>
 <script src="/assets/theme.js" defer></script>
+<script src="/assets/releve.js" defer></script>
 <link rel="stylesheet" href="/assets/accueil-releve.css">
 <link rel="stylesheet" href="/assets/nouvelles-offres.css">
 <link rel="stylesheet" href="/assets/filtres-entrees.css">
@@ -999,7 +1005,7 @@ html[data-theme="nuit"] body {
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 
-<header id="hd">
+<header id="hd" data-releve="page">
     <nav>
       <div style="display:flex;align-items:center;gap:2.5rem;">
         <a class="logo" href="/">Claim!</a>
@@ -1588,6 +1594,12 @@ async function chargerChiffres() {
   }
   if (etat) etat.textContent = texteRepos;
 
+  // La ligne du relevé (sous l'en-tête) lit la même réponse : un seul appel.
+  try {
+    window.CLAIM_STATS = stats;
+    if (window.CLAIM_RELEVE) { window.CLAIM_RELEVE.ecrireCache(stats); window.CLAIM_RELEVE.appliquer(stats); }
+  } catch (e) { console.error('[accueil] ligne du relevé :', e.message); }
+
   // Le bloc « Nouvelles offres sur les 7 derniers jours » lit la même réponse. Sans
   // `new_jobs_7d`, il reste caché.
   try { if (window.NouvellesOffres) window.NouvellesOffres.afficher(stats, document); }
@@ -1783,8 +1795,9 @@ async function chargerOffres(apresReessai) {
 
     liste.innerHTML = offres.map((j) => {
       const co = j.companies || {};
-      const quand = (annuaire && annuaire.publicationLabel)
-        ? annuaire.publicationLabel(j.published_at || j.source_published_at || j.first_seen_at) : '';
+      // Même libellé que sur la page des offres : « Aujourd'hui », « Il y a 1 jour ».
+      const quand = (annuaire && annuaire.carteDateLabel)
+        ? annuaire.carteDateLabel(j.published_at || j.source_published_at || j.first_seen_at) : '';
       const specialite = labelSpecialite(j);
       const etiquettes = etiquettesCarte(specialite, j);
       return `
@@ -1799,7 +1812,7 @@ async function chargerOffres(apresReessai) {
           ${bandeauMetadonnees(j)}
           <div class="cpied">
             ${etiquettes}
-            <div class="cdate${(quand === "publiée aujourd'hui" || quand === 'publiée hier') ? ' cdate--nouveau' : ''}">${echapper(quand)}</div>
+            <div class="cdate${(quand === "Aujourd'hui" || quand === 'Il y a 1 jour') ? ' cdate--nouveau' : ''}">${echapper(quand)}</div>
           </div>
         </a>`;
     }).join('');

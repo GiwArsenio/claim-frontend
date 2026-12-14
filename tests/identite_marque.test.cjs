@@ -33,6 +33,7 @@ assert.ok(accueil.includes('cdate--nouveau') && lire('job-board.html').includes(
 // Relevé du jour : liste, fiche du board, fiche autonome et Worker
 const board = lire('job-board.html');
 /* La ligne « Relevé du jour » au-dessus de la liste du board a été retirée le 11/12/2026. */
+/* Le 13/12/2026, le relevé revient sous une autre forme : un tampon court (tests/releve.test.cjs). */
 assert.ok(!board.includes('id="pl-releve"') && !board.includes('afficherReleveDuJour'));
 assert.ok(board.includes('releveFicheHtml(j)'));
 assert.ok(lire('api/offre.js').includes('releve-fiche'));

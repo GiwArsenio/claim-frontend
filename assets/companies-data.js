@@ -652,6 +652,22 @@
     return mois <= 1 ? 'publiée il y a 1 mois' : 'publiée il y a ' + mois + ' mois';
   }
 
+  // Date d'une carte d'offre, forme courte : « Aujourd'hui », « Il y a 3 jours ».
+  // Mêmes paliers que `formatDate` de job-board.html (qui reste la référence,
+  // tenue par tests/date-publique.test.cjs) : l'accueil et la page des offres
+  // disent la même chose. Vide si la date est invalide ou future.
+  function carteDateLabel(iso) {
+    if (!iso) return '';
+    var diff = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+    if (!isFinite(diff) || diff < 0) return '';
+    if (diff === 0) return "Aujourd'hui";
+    if (diff === 1) return 'Il y a 1 jour';
+    if (diff < 7) return 'Il y a ' + diff + ' jours';
+    if (diff < 14) return 'Il y a 1 semaine';
+    if (diff < 30) return 'Il y a ' + Math.floor(diff / 7) + ' semaines';
+    return 'Il y a ' + Math.max(1, Math.floor(diff / 30)) + ' mois';
+  }
+
   // « 10 déc., 07 h 00 » : le moment d'un relevé, dit en français dans l'heure
   // de Paris. C'est le repère du « Relevé du jour » (CLAIM-110) : le même mot
   // sur l'accueil, la liste, la fiche et l'image de partage. Vide si la date
@@ -974,6 +990,7 @@
 
   return {
     publicationLabel: publicationLabel,
+    carteDateLabel: carteDateLabel,
     releveLabel: releveLabel,
     AVANTAGES: AVANTAGES,
     TYPES: TYPES,
