@@ -20,11 +20,11 @@
 #filtres-panneau .fp-pied { flex:none; }
 #filtres-panneau .fp-puce { min-height:30px; }
 @media(max-width:768px) {
-  /* Seuls Filtres, Contrats et Spécialité restent visibles. Les autres
-     critères vivent dans le panneau. */
+  /* Seuls Filtres, Métier et Business restent visibles (14/12/2026). Les
+     autres critères vivent dans le panneau. */
   .filtres-entrees { gap:.4rem; margin-top:.2rem; }
   .filtres-entrees .filtre-entree { display:inline-flex; font-size:.8rem; }
-  .filtres-entrees .filtre-entree:not(#btn-filtres):not([data-categorie="contract-filter"]):not([data-categorie="specialty-filter"]):not([data-categorie="specialty-filter-link"]) { display:none; }
+  .filtres-entrees .filtre-entree:not(#btn-filtres):not([data-categorie="branche-filter"]):not([data-categorie="specialty-filter"]):not([data-categorie="specialty-filter-link"]) { display:none; }
   #filtres-panneau.ouvert { inset:0; width:100%; height:100dvh; max-height:100dvh; border:0; border-radius:0; }
 }
 @media(min-width:769px) {
@@ -51,6 +51,14 @@
 @media(max-width:768px) {
   #filtres-panneau.ouvert[data-mode="categorie-multi"] { inset:auto 0 0 0; width:100%; height:auto; max-height:88dvh; border-radius:var(--r-m) var(--r-m) 0 0; }
 }
+
+/* Expérience : quatre cases côte à côte, d'un seul tenant (design retenu le
+   14/12/2026). Le choix reste multiple, comme pour les autres filtres. */
+.fp-groupe[data-filtre="experience-filter"] .fp-choix { display:grid; grid-template-columns:repeat(4,1fr); gap:0;
+  border:1px solid var(--bord-carte); border-radius:var(--r-m); overflow:hidden; }
+.fp-groupe[data-filtre="experience-filter"] .fp-puce { justify-content:center; flex-wrap:wrap; text-align:center; border:0;
+  border-left:1px solid var(--bord-carte); border-radius:0; font-weight:600; }
+.fp-groupe[data-filtre="experience-filter"] .fp-puce:first-child { border-left:0; }
 
 /* Compteur d'offres par valeur : discret, après le libellé. */
 .fp-compte { margin-left:.45rem; font-size:.78rem; font-weight:500; opacity:.7; font-variant-numeric:tabular-nums; }
