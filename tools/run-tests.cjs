@@ -53,6 +53,8 @@ const FAMILLES = {
     'tests/cards.test.cjs',
     // CLAIM-59 : expertises et branches (panneau de filtres, fiche rendue, API ancienne).
     'tests/expertises_branches.test.cjs',
+    // CLAIM-123 / CLAIM-124 : avantages (+Package, pastilles de la fiche) et télétravail.
+    'tests/avantages_teletravail.test.cjs',
     // La règle des lignes des cartes : 3 par ligne au plus, 2 au moins, 2 lignes, « +N ».
     'tests/cartes_lignes.test.cjs',
     // Hooks de vérification des affirmations de l'agent (.claude/hooks) : avertissent, ne bloquent jamais.

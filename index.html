@@ -315,6 +315,7 @@ html[data-theme="nuit"] select.chip {
   .etq--spec { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
   .etq--comp { background: var(--surface-2); border-color: var(--bord-carte); color: var(--encre-forte); }
   .etq--branche { background: transparent; border-style: dashed; }
+  .etq--package { background: var(--vert-clair); border-color: var(--vert-bord); color: var(--vert-texte); }
   .oc .ctags { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
   .ctags-l { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
   /* Le pied : les étiquettes et la date. La date se range à droite des étiquettes
@@ -1451,6 +1452,21 @@ function badgeLieu(brut) {
   return ville ? badge('Localisation', ville, 'map-pin') : '';
 }
 
+// Télétravail (CLAIM-124) : `teletravail.libelle` de l'API ; sinon repli sur
+// remote_policy (hybrid, remote) ; sinon rien. Jamais de valeur anglaise.
+function libelleTeletravail(j) {
+  const t = j && j.teletravail;
+  if (t && typeof t === 'object' && typeof t.libelle === 'string' && t.libelle.trim()) return t.libelle.trim();
+  if (j && j.remote_policy === 'hybrid') return 'Télétravail partiel';
+  if (j && (j.remote_policy === 'remote' || j.remote_policy === 'full_remote')) return 'Télétravail total';
+  return '';
+}
+// « +Package » (CLAIM-123) : Intéressement, Participation ou Abondement ; pas « Forfait mobilité » seul.
+function aPackage(j) {
+  const a = Array.isArray(j && j.avantages) ? j.avantages : [];
+  return a.some((x) => x === 'Intéressement' || x === 'Participation' || x === 'Abondement');
+}
+
 function bandeauMetadonnees(j) {
   // Les faits : 4 par ligne au plus, 2 au moins, 2 lignes au plus
   // (assets/cartes-lignes.js). Quatre faits tiennent sur une ligne, ou 2 + 2.
@@ -1460,7 +1476,7 @@ function bandeauMetadonnees(j) {
   const exp = labelExperience(j);
   const sal = labelSalaire(j);
   // Télétravail : seulement quand la source le dit (12/12/2026).
-  const teletravail = ({ hybrid: 'Hybride', full_remote: 'Télétravail complet', on_site: 'Sur site' })[j.remote_policy] || '';
+  const teletravail = libelleTeletravail(j);
   const faits = [badgeLieu(j.ville), contrat ? badge('Contrat', contrat, 'briefcase') : '',
     exp ? badge('Expérience', exp, 'signal') : '', sal ? badge('Salaire', sal, 'euro') : '',
     teletravail ? badge('Télétravail', teletravail, 'home') : '']
@@ -1477,6 +1493,7 @@ function etiquettesCarte(specialite, j) {
   const s = j.skills || {};
   const elements = [];
   if (specialite) elements.push({ html: badgeSpecialite(specialite), libelle: specialite });
+  if (aPackage(j)) elements.push({ html: '<span class="etq etq--comp etq--package" title="Package : intéressement, participation ou abondement">+Package</span>', libelle: '+Package' });
   // Expertises puis branches (listes de libellés de l'API ; absentes d'une API
   // plus ancienne : rien n'est ajouté).
   [['expertises', 'etq--expertise', 'Expertise'], ['branches', 'etq--branche', 'Branche']].forEach(([champ, classe, nom]) => {

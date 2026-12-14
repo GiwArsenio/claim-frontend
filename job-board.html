@@ -413,6 +413,7 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 .etq--spec { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
 .etq--comp { background: var(--surface-2); border-color: var(--bord-carte); color: var(--encre-forte); }
 .etq--branche { background: transparent; border-style: dashed; }
+.etq--package { background: var(--vert-clair); border-color: var(--vert-bord); color: var(--vert-texte); }
 .cmi { display: flex; align-items: center; gap: 3px; font-size: .75rem; color: var(--gris); font-weight: 600; }
 .ctags { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 .ctags-l { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
@@ -577,6 +578,7 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 .pastille-salaire { background: var(--vert-clair); border-color: var(--vert-bord); color: var(--vert-texte); }
 .pastille-specialite { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
 .pastille-branche { background: transparent; border-style: dashed; }
+.pastille-avantage { background: var(--vert-clair); border-color: var(--vert-bord); color: var(--vert-texte); }
 /* Les faits de l'offre, comme la ligne 1 d'une carte : icône grise, texte. */
 .faits-offre { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1.1rem; margin-bottom: .7rem; }
 .faits-offre:empty { display: none; }
@@ -3172,6 +3174,8 @@ function skillLabels(j) {
 function cardTagsHtml(sp, j) {
   const elements = [];
   if (sp) elements.push({ html: cardSpecialtyHtml(sp), libelle: sp });
+  // « +Package » : pas de pastilles d'avantages sur la carte (décision du 14/12/2026).
+  if (aPackage(j)) elements.push({ html: '<span class="etq etq--comp etq--package" title="Package : intéressement, participation ou abondement">+Package</span>', libelle: '+Package' });
   // Expertises puis branches (listes de libellés de l'API ; absentes d'une API
   // plus ancienne : rien n'est ajouté).
   [['expertises', 'etq--expertise', 'Expertise'], ['branches', 'etq--branche', 'Branche']].forEach(([champ, classe, nom]) => {
@@ -3525,7 +3529,21 @@ function faitOffreHtml(icone, libelle, valeur) {
   const nom = escapeHtml(`${libelle} : ${valeur}`);
   return `<span class="fait-offre" aria-label="${nom}">${ICONES.icone(icone, { taille: 16 })}<span>${escapeHtml(valeur)}</span></span>`;
 }
-const TELETRAVAIL_LABELS = { hybrid: 'Hybride', full_remote: 'Télétravail complet', on_site: 'Sur site' };
+// Télétravail (CLAIM-124) : `teletravail.libelle` de l'API ; sinon repli sur
+// remote_policy (hybrid, remote) ; sinon rien. Jamais de valeur anglaise.
+function libelleTeletravail(j) {
+  const t = j && j.teletravail;
+  if (t && typeof t === 'object' && typeof t.libelle === 'string' && t.libelle.trim()) return t.libelle.trim();
+  if (j && j.remote_policy === 'hybrid') return 'Télétravail partiel';
+  if (j && (j.remote_policy === 'remote' || j.remote_policy === 'full_remote')) return 'Télétravail total';
+  return '';
+}
+// « +Package » (CLAIM-123) : au moins un parmi Intéressement, Participation,
+// Abondement. « Forfait mobilité » seul ne le déclenche pas.
+function aPackage(j) {
+  const a = Array.isArray(j && j.avantages) ? j.avantages : [];
+  return a.some((x) => x === 'Intéressement' || x === 'Participation' || x === 'Abondement');
+}
 function faitsOffreHtml(j) {
   const f = [];
   const lieu = formaterLieu(j.ville);
@@ -3536,7 +3554,7 @@ function faitsOffreHtml(j) {
   if (exp) f.push(faitOffreHtml('signal', 'Expérience', exp));
   const sal = salaryLabel(j);
   if (sal) f.push(faitOffreHtml('euro', 'Salaire', sal));
-  const tt = TELETRAVAIL_LABELS[j.remote_policy];
+  const tt = libelleTeletravail(j);
   if (tt) f.push(faitOffreHtml('home', 'Télétravail', tt));
   return f.join('');
 }
@@ -3546,6 +3564,7 @@ function pastillesOffreHtml(j) {
   // (API plus ancienne) ou vides : rien n'est affiche.
   const liste = (v) => (Array.isArray(v) ? v : []).filter((x) => typeof x === 'string' && x.trim());
   return (sp ? `<span class="pastille pastille-specialite">${escapeHtml(sp)}</span>` : '')
+    + liste(j.avantages).map((x) => `<span class="pastille pastille-avantage">${escapeHtml(x.trim())}</span>`).join('')
     + liste(j.expertises).map((x) => `<span class="pastille pastille-expertise">${escapeHtml(x.trim())}</span>`).join('')
     + liste(j.branches).map((x) => `<span class="pastille pastille-branche">${escapeHtml(x.trim())}</span>`).join('');
 }
@@ -3590,7 +3609,7 @@ function cardMetadataHtml(j) {
   const contract = contratAffiche(j.contract_type);
   // Télétravail : seulement quand la source le dit (décision du propriétaire,
   // 12/12/2026). Absent ne veut pas dire « sur site ».
-  const teletravail = ({ hybrid: 'Hybride', full_remote: 'Télétravail complet', on_site: 'Sur site' })[j.remote_policy] || '';
+  const teletravail = libelleTeletravail(j);
   const faits = [cardLocationHtml(j), contract ? cardFactHtml('Contrat', contract, 'briefcase') : '',
     cardExperienceHtml(j), cardSalaryHtml(j), teletravail ? cardFactHtml('Télétravail', teletravail, 'home') : '']
     .filter(Boolean).map(html => ({ html, libelle: '' }));
