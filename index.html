@@ -1312,42 +1312,66 @@ html[data-theme="nuit"] body {
   </div>
 </section>
 
-<!-- Questions fréquentes (CLAIM-128, décidé par le propriétaire le 15/12/2026 sur maquette).
-     Seul endroit du site qui nomme d'autres sites d'emploi : en citation neutre, sans critique ni logo.
-     Les réponses ne disent que des faits sur Claim! (provenance, relevé du matin). -->
+<!-- Questions fréquentes (CLAIM-128). Décidée par le propriétaire le 15/12/2026 sur maquette
+     (design « retravaillé », 10 questions). Seul endroit du site qui nomme d'autres sites d'emploi :
+     en citation neutre, sans critique ni logo. Chaque réponse reprend un fait publié ailleurs sur le
+     site (CGU, À propos, fenêtre d'alerte) ou vérifié dans claim-api (sources suivies).
+     Les alertes e-mail y sont décrites avant d'être en service : décision du propriétaire (CLAIM-121). -->
 <section class="surface" id="faq" aria-labelledby="titre-faq">
   <div class="env">
     <div class="panneau">
-    <div class="tete">
-      <div>
-        <h2 class="titre-trait" id="titre-faq">Questions fréquentes</h2>
-        <p>Ce qu'on nous demande le plus souvent.</p>
+    <div class="faq-grille">
+      <div class="faq-intro">
+        <div class="tete">
+          <div>
+            <h2 class="titre-trait" id="titre-faq">Questions fréquentes</h2>
+            <p>Ce qu'on nous demande le plus souvent.</p>
+          </div>
+        </div>
+        <p class="faq-aide">Une autre question&nbsp;? <a href="#contact">Écrivez-nous</a>&nbsp;: c'est un actuaire qui vous répond.</p>
       </div>
-    </div>
-    <div class="faq">
+      <div class="faq">
       <details class="faq-question" open>
-        <summary>Quelle différence avec LinkedIn, Indeed ou Welcome to the Jungle ?</summary>
-        <ul>
-          <li>Ces sites couvrent tous les métiers et tous les secteurs. Claim! ne relève que l'actuariat et l'IA / Data dans l'assurance.</li>
-          <li>Les offres viennent directement des sites carrières des employeurs, y compris ceux qui publient seulement chez eux.</li>
-          <li>Les deux se complètent : gardez vos habitudes, et passez sur Claim! pour ne rien rater dans votre métier.</li>
-        </ul>
+        <summary>Quelle différence avec LinkedIn, Indeed ou Welcome to the Jungle&nbsp;?</summary>
+        <p>Ces sites couvrent tous les métiers et tous les secteurs. Claim! fait une seule chose : relever chaque matin les offres d'actuariat et d'IA / Data dans l'assurance, directement chez les employeurs et les cabinets de recrutement, y compris ceux qui publient seulement sur leur propre site. Les deux se complètent : gardez vos habitudes, et passez sur Claim! pour ne rien rater dans votre métier.</p>
       </details>
       <details class="faq-question">
-        <summary>D'où viennent les offres ?</summary>
-        <ul>
-          <li>Uniquement des employeurs : leur page carrières ou leur outil de recrutement.</li>
-          <li>Claim! ne recopie jamais un autre site d'emploi.</li>
-          <li>Chaque offre renvoie vers l'annonce d'origine, où vous postulez.</li>
-        </ul>
+        <summary>D'où viennent les offres&nbsp;?</summary>
+        <p>Des employeurs et des cabinets de recrutement, toujours sur leur propre site : leur page carrières ou leur outil de recrutement. Claim! ne recopie jamais un autre site d'emploi. Chaque offre renvoie vers l'annonce d'origine, où vous postulez.</p>
       </details>
       <details class="faq-question">
-        <summary>Les offres sont-elles à jour ?</summary>
-        <ul>
-          <li>Le relevé tourne chaque matin, 7 jours sur 7.</li>
-          <li>Une offre retirée par l'employeur quitte Claim! le lendemain.</li>
-        </ul>
+        <summary>Les offres sont-elles à jour&nbsp;?</summary>
+        <p>Le relevé tourne chaque matin, 7 jours sur 7. Une offre retirée par l'employeur quitte Claim! le lendemain.</p>
       </details>
+      <details class="faq-question">
+        <summary>Quels employeurs et recruteurs sont suivis&nbsp;?</summary>
+        <p>Les acteurs du secteur : assureurs, mutuelles, institutions de prévoyance, réassureurs, courtiers, cabinets de conseil actuariel, et cabinets de recrutement spécialisés (chasse de têtes). Les employeurs qui recrutent en ce moment sont listés plus bas sur cette page.</p>
+      </details>
+      <details class="faq-question">
+        <summary>Comment trouver les offres qui me correspondent&nbsp;?</summary>
+        <p>Filtrez par métier (actuariat, IA / Data, expertise), par business (IARD, Santé-Prévoyance, Épargne-Retraite-Vie), par contrat, par niveau d'expérience et par date de publication.</p>
+      </details>
+      <details class="faq-question">
+        <summary>Puis-je recevoir les nouvelles offres par e-mail&nbsp;?</summary>
+        <p>Oui. Sur la page des offres, faites votre recherche puis créez une alerte : vous recevez les offres qui correspondent chaque matin ou une fois par semaine, au choix. Un premier e-mail vous demande de confirmer votre adresse.</p>
+      </details>
+      <details class="faq-question">
+        <summary>Comment arrêter une alerte&nbsp;?</summary>
+        <p>Chaque e-mail d'alerte contient un lien pour vous désinscrire en un clic. Sans action de votre part, une alerte est conservée un an.</p>
+      </details>
+      <details class="faq-question">
+        <summary>Comment postuler&nbsp;?</summary>
+        <p>Le bouton « Postuler » ouvre l'annonce d'origine, chez l'employeur ou le cabinet qui l'a publiée. Vous postulez directement chez eux : Claim! ne reçoit pas votre candidature et ne garde rien de vous.</p>
+      </details>
+      <details class="faq-question">
+        <summary>Est-ce gratuit&nbsp;? Faut-il créer un compte&nbsp;?</summary>
+        <p>Claim! est gratuit, sans compte et sans abonnement : les offres se consultent librement.</p>
+      </details>
+      <details class="faq-question">
+        <summary>Une offre que j'ai vue ailleurs n'apparaît pas : pourquoi&nbsp;?</summary>
+        <p>Soit elle sort de l'actuariat et de l'IA / Data, soit nous ne suivons pas encore le site de cet employeur ou de ce cabinet. Dans ce cas, <a href="#contact">dites-le nous</a> : nous l'ajoutons au relevé.</p>
+      </details>
+      </div>
     </div>
     </div>
   </div>

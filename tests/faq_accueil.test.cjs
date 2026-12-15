@@ -2,13 +2,14 @@
    ACCUEIL — « QUESTIONS FRÉQUENTES » (CLAIM-128, 15/12/2026)
 
    Décidée par le propriétaire sur maquette : une FAQ seule, sans bloc
-   comparatif ailleurs. Ce fichier tient :
+   comparatif ailleurs, au design « retravaillé ». Ce fichier tient :
      • la place de la section (juste après « Qui est derrière Claim! ? ») ;
-     • les trois questions, dans l'ordre, et leurs points ;
+     • les dix questions, dans l'ordre, chacune avec sa réponse ;
      • seule la première question est ouverte au chargement, et un clic sur une
        question fermée l'ouvre (<details> natif, sans script) ;
-     • le style de la maquette : encadré teal pâle, pastille cochée devant
-       chaque point, visible de jour comme de nuit ;
+     • le design : deux colonnes au bureau, une sur téléphone ; filets entre les
+       questions, sans fond de bloc ; trait corail devant la question ouverte ;
+     • les liens « Écrivez-nous » et « dites-le nous » mènent au contact ;
      • le contraste du texte (≥ 4,5:1) de jour comme de nuit, sans débordement.
    ───────────────────────────────────────────────────────────────────────────── */
 'use strict';
@@ -25,8 +26,14 @@ const QUESTIONS = [
   'Quelle différence avec LinkedIn, Indeed ou Welcome to the Jungle ?',
   'D\'où viennent les offres ?',
   'Les offres sont-elles à jour ?',
+  'Quels employeurs et recruteurs sont suivis ?',
+  'Comment trouver les offres qui me correspondent ?',
+  'Puis-je recevoir les nouvelles offres par e-mail ?',
+  'Comment arrêter une alerte ?',
+  'Comment postuler ?',
+  'Est-ce gratuit ? Faut-il créer un compte ?',
+  'Une offre que j\'ai vue ailleurs n\'apparaît pas : pourquoi ?',
 ];
-const POINTS = [3, 3, 2];
 
 function mesurer() {
   const section = document.querySelector('#faq');
@@ -52,24 +59,27 @@ function mesurer() {
 
   const avant = section.previousElementSibling;
   const details = [...section.querySelectorAll('details.faq-question')];
-  const li = [...section.querySelectorAll('li')];
-  const pastille = li.length ? getComputedStyle(li[0], '::before') : null;
+  const ouverte = details[0];
+  const colonnes = [...section.querySelectorAll('.faq-grille > *')].map((e) => e.getBoundingClientRect());
   return {
     precedente: avant ? norm((avant.querySelector('h2') || {}).textContent || '') : null,
     titre: norm(section.querySelector('h2').textContent),
     questions: details.map((d) => norm(d.querySelector('summary').textContent)),
-    points: details.map((d) => d.querySelectorAll('li').length),
+    reponses: details.map((d) => norm((d.querySelector('p') || {}).textContent || '').length),
     ouvertes: details.map((d) => d.open),
-    fondQuestion: getComputedStyle(details[0]).backgroundColor,
-    fondPanneau: getComputedStyle(section.querySelector('.panneau')).backgroundColor,
-    pastille: pastille ? { contenu: pastille.content, fond: pastille.backgroundColor } : null,
-    /* La pastille se détache de l'encadré (3:1, seuil des éléments graphiques). */
-    contrastePastille: pastille ? ratioCouleurs(rgb(pastille.backgroundColor).slice(0, 3), fond(li[0])) : 0,
+    fondQuestion: getComputedStyle(ouverte).backgroundColor,
+    filet: getComputedStyle(details[1]).borderBottomStyle,
+    trait: getComputedStyle(ouverte, '::before').backgroundColor,
+    traitFerme: getComputedStyle(details[1], '::before').backgroundColor,
+    liensContact: [...section.querySelectorAll('a')].map((a) => a.getAttribute('href')),
+    contactExiste: !!document.querySelector('#contact'),
+    colonnes: colonnes.map((r) => ({ haut: Math.round(r.top), gauche: Math.round(r.left) })),
     contrastes: {
       h2: ratio(section.querySelector('h2')),
       sousTitre: ratio(section.querySelector('.tete p')),
+      aide: ratio(section.querySelector('.faq-aide')),
       question: Math.min(...details.map((d) => ratio(d.querySelector('summary')))),
-      point: Math.min(...li.filter((e) => e.offsetParent).map(ratio)),
+      reponse: ratio(ouverte.querySelector('p')),
     },
     deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
   };
@@ -93,13 +103,23 @@ for (const [nom, format] of [['bureau 1440 px', BUREAU], ['téléphone 390 px', 
           assert.equal(m.precedente, 'Qui est derrière Claim! ?', 'la FAQ suit « Qui est derrière Claim! ? »');
           assert.equal(m.titre, 'Questions fréquentes');
           assert.deepEqual(m.questions, QUESTIONS);
-          assert.deepEqual(m.points, POINTS);
-          assert.deepEqual(m.ouvertes, [true, false, false], 'seule la première question est ouverte');
+          assert.ok(m.reponses.every((n) => n > 20), 'chaque question a une réponse');
+          assert.deepEqual(m.ouvertes, QUESTIONS.map((_, i) => i === 0), 'seule la première question est ouverte');
 
-          assert.notEqual(m.fondQuestion, 'rgba(0, 0, 0, 0)', 'la question a un fond');
-          assert.notEqual(m.fondQuestion, m.fondPanneau, 'le fond de la question se distingue du panneau');
-          assert.equal(m.pastille.contenu, '"✓"', 'chaque point porte une pastille cochée');
-          assert.ok(m.contrastePastille >= 3, `pastille peu visible : ${m.contrastePastille}:1 (${theme})`);
+          /* Design : liste à filets sans fond de bloc, trait corail sur la question ouverte. */
+          assert.equal(m.fondQuestion, 'rgba(0, 0, 0, 0)', 'pas de fond de bloc sous les questions');
+          assert.equal(m.filet, 'solid', 'un filet sépare les questions');
+          assert.notEqual(m.trait, 'rgba(0, 0, 0, 0)', 'la question ouverte porte un trait');
+          assert.equal(m.traitFerme, 'rgba(0, 0, 0, 0)', 'une question fermée ne porte pas de trait');
+
+          /* Les deux liens mènent au contact, qui existe sur la page. */
+          assert.deepEqual(m.liensContact, ['#contact', '#contact']);
+          assert.ok(m.contactExiste, 'la section #contact existe');
+
+          /* Deux colonnes au bureau, une sur téléphone. */
+          const [g, d] = m.colonnes;
+          if (format === BUREAU) assert.ok(d.gauche > g.gauche && d.haut === g.haut, `deux colonnes attendues : ${JSON.stringify(m.colonnes)}`);
+          else assert.ok(d.gauche === g.gauche && d.haut > g.haut, `une colonne attendue : ${JSON.stringify(m.colonnes)}`);
 
           for (const [cle, v] of Object.entries(m.contrastes)) {
             assert.ok(v >= 4.5, `contraste « ${cle} » ${v}:1 sous 4,5:1 (${theme})`);
@@ -109,7 +129,7 @@ for (const [nom, format] of [['bureau 1440 px', BUREAU], ['téléphone 390 px', 
           /* Un clic sur une question fermée l'ouvre. */
           await page.locator('#faq details.faq-question').nth(1).locator('summary').click();
           const ouvertes = await page.$$eval('#faq details.faq-question', (ds) => ds.map((d) => d.open));
-          assert.deepEqual(ouvertes, [true, true, false]);
+          assert.deepEqual(ouvertes, QUESTIONS.map((_, i) => i <= 1));
         } finally {
           await ctx.close();
         }
