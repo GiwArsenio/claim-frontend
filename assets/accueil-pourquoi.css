@@ -89,3 +89,80 @@
   font-weight: 600;
   color: var(--encre);
 }
+
+/* ── Questions fréquentes (CLAIM-128, 15/12/2026) ──
+   Même langage que la colonne « Sur Claim! » de la maquette validée : chaque
+   question dans un encadré teal pâle, la réponse en points courts précédés
+   d'une pastille teal cochée. Un <details> natif : se replie au clavier et au
+   toucher sans script. Seule la première question est ouverte au chargement. */
+.faq {
+  display: grid;
+  gap: .7rem;
+}
+.faq-question {
+  background: var(--teal-pale);
+  border-radius: var(--r-l);
+  padding: 1.1rem 1.4rem;
+}
+.faq-question summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--teal-texte);
+}
+.faq-question summary::-webkit-details-marker { display: none; }
+.faq-question summary::after {
+  content: "+";
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--teal-texte);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.faq-question[open] summary::after { content: "–"; }
+.faq-question summary:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 4px;
+}
+.faq-question ul {
+  list-style: none;
+  margin: .9rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: .6rem;
+  max-width: 75ch;
+}
+.faq-question li {
+  display: flex;
+  gap: .6rem;
+  font-size: .9375rem;
+  line-height: 1.55;
+  color: var(--encre);
+}
+.faq-question li::before {
+  content: "✓";
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: .1rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  /* --teal et --surface, pas --teal-fond : de nuit, l'aplat de marque est
+     presque aussi sombre que le fond teal pâle et la pastille disparaîtrait. */
+  background: var(--teal);
+  color: var(--surface);
+  font-size: .75rem;
+  font-weight: 800;
+}

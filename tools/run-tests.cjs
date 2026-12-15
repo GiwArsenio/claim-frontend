@@ -131,6 +131,8 @@ const FAMILLES = {
     'tests/mobile_grille5.test.cjs',
     'tests/board_etat_erreur.test.cjs',
     'tests/pourquoi_structure.test.cjs',
+    // CLAIM-128 : section « Questions fréquentes » de l'accueil.
+    'tests/faq_accueil.test.cjs',
     'tests/accueil_releve.test.cjs',
     'tests/nouvelles_offres_navigateur.test.cjs',
     'tests/villes.test.cjs',
