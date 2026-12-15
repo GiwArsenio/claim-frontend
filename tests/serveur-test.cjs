@@ -93,7 +93,7 @@ function filtrer(q) {
   const ville = (q.get('city') || '').toLowerCase();
   if (ville) offres = offres.filter((o) => (o.city || '').toLowerCase().includes(ville));
   const contrat = q.get('contract');
-  if (contrat) offres = offres.filter((o) => o.contract_type === contrat);
+  if (contrat) offres = offres.filter((o) => contrat.split(',').includes(o.contract_type));
   const specialite = q.get('specialty');
   if (specialite) offres = offres.filter((o) => o.specialty === specialite);
   /* Comme l'API : libellés exacts, casse et accents ignorés, virgule = OU. */
@@ -104,7 +104,7 @@ function filtrer(q) {
     }
   }
   const experience = q.get('experience');
-  if (experience) offres = offres.filter((o) => o.experience_level === experience);
+  if (experience) offres = offres.filter((o) => experience.split(',').includes(o.experience_level));
 
   return offres;
 }
