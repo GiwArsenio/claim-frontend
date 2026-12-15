@@ -632,6 +632,30 @@ html[data-theme="nuit"] select.chip {
     .ville-nom { font-size: 1.0625rem; }
     .ville-btn { font-size: .75rem; padding: .42rem .75rem; }
   }
+  /* ── Par métier et par profil (CLAIM-130) ───────────────────────────────
+     Des raccourcis vers la page des offres, déjà filtrée. Le nombre d'offres
+     de chaque lien est lu sur l'API (pagination.total) ; tant qu'il n'est pas
+     connu, ou si l'API tombe, il reste « — » : jamais de chiffre écrit en dur. */
+  .acces-groupes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; }
+  .acces-groupe h3 { margin: 0 0 .55rem; font-size: .75rem; font-weight: 800;
+                     letter-spacing: .06em; text-transform: uppercase; color: var(--gris-texte); }
+  .acces-liste { display: grid; gap: .5rem; list-style: none; margin: 0; padding: 0; }
+  .acces-lien { display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+                padding: .85rem 1rem; background: var(--surface); border: 1px solid var(--bord-carte);
+                border-radius: var(--r-m); text-decoration: none; color: var(--encre);
+                transition: border-color .15s, background .15s; }
+  .acces-lien:hover { border-color: var(--teal-bord); background: var(--teal-clair); }
+  .acces-lien:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .acces-nom { font-weight: 800; font-size: 1rem; }
+  .acces-droite { display: flex; align-items: center; gap: .7rem; flex: none; }
+  .acces-compte { font-size: .875rem; font-weight: 700; color: var(--teal-texte);
+                  font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .acces-fleche { width: .5rem; height: .5rem; border-top: 2px solid var(--teal);
+                  border-right: 2px solid var(--teal); transform: rotate(45deg); }
+  @media (max-width: 820px) {
+    .acces-groupes { grid-template-columns: 1fr; gap: 1.1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .acces-lien { transition: none; } }
 </style>
 <!-- Google tag (gtag.js) -->
 <script>
@@ -1159,6 +1183,45 @@ html[data-theme="nuit"] body {
         </div>
       </div>
       <div id="nv-contenu"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Par métier et par profil (CLAIM-130). Chaque lien ouvre la page des offres
+     déjà filtrée (paramètres lus par job-board.html). data-api : le même filtre
+     sous les noms de l'API, pour compter les offres. -->
+<section class="france acces" id="acces-metiers" aria-labelledby="titre-acces">
+  <div class="env">
+    <div class="tete">
+      <div>
+        <h2 class="titre-trait" id="titre-acces">Par métier et par profil</h2>
+        <p>Un clic, et les offres sont déjà filtrées.</p>
+      </div>
+    </div>
+    <div class="acces-groupes">
+      <div class="acces-groupe">
+        <h3>Métier</h3>
+        <ul class="acces-liste">
+          <li><a class="acces-lien" href="/job-board.html?specialite=actuariat" data-api="specialty=actuariat"><span class="acces-nom">Actuariat</span><span class="acces-droite"><span class="acces-compte attente">—</span><span class="acces-fleche" aria-hidden="true"></span></span></a></li>
+          <li><a class="acces-lien" href="/job-board.html?specialite=ia_data" data-api="specialty=ia_data"><span class="acces-nom">IA / Data</span><span class="acces-droite"><span class="acces-compte attente">—</span><span class="acces-fleche" aria-hidden="true"></span></span></a></li>
+        </ul>
+      </div>
+      <div class="acces-groupe">
+        <h3>Business</h3>
+        <ul class="acces-liste">
+          <li><a class="acces-lien" href="/job-board.html?branche=IARD" data-api="branche=IARD"><span class="acces-nom">IARD</span><span class="acces-droite"><span class="acces-compte attente">—</span><span class="acces-fleche" aria-hidden="true"></span></span></a></li>
+          <li><a class="acces-lien" href="/job-board.html?branche=Sant%C3%A9-Pr%C3%A9voyance" data-api="branche=Sant%C3%A9-Pr%C3%A9voyance"><span class="acces-nom">Santé-Prévoyance</span><span class="acces-droite"><span class="acces-compte attente">—</span><span class="acces-fleche" aria-hidden="true"></span></span></a></li>
+          <li><a class="acces-lien" href="/job-board.html?branche=%C3%89pargne-Retraite-Vie" data-api="branche=%C3%89pargne-Retraite-Vie"><span class="acces-nom">Épargne-Retraite-Vie</span><span class="acces-droite"><span class="acces-compte attente">—</span><span class="acces-fleche" aria-hidden="true"></span></span></a></li>
+        </ul>
+      </div>
+      <div class="acces-groupe">
+        <h3>Profil</h3>
+        <ul class="acces-liste">
+          <li><a class="acces-lien" href="/job-board.html?contrat=stage,alternance" data-api="contract=stage,alternance"><span class="acces-nom">Stages et alternances</span><span class="acces-droite"><span class="acces-compte attente">—</span><span class="acces-fleche" aria-hidden="true"></span></span></a></li>
+          <li><a class="acces-lien" href="/job-board.html?experience=junior" data-api="experience=junior"><span class="acces-nom">Débuter (0 à 3 ans)</span><span class="acces-droite"><span class="acces-compte attente">—</span><span class="acces-fleche" aria-hidden="true"></span></span></a></li>
+          <li><a class="acces-lien" href="/job-board.html?experience=lead" data-api="experience=lead"><span class="acces-nom">Postes de management</span><span class="acces-droite"><span class="acces-compte attente">—</span><span class="acces-fleche" aria-hidden="true"></span></span></a></li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
@@ -1999,10 +2062,30 @@ function dessinerEmployeurs() {
   piste.style.setProperty('--duree', Math.max(18, Math.round(largeurMoitie / 42)) + 's');
 }
 
+// ── Par métier et par profil (CLAIM-130) ───────────────────────────────────
+// Un appel par lien, en parallèle : /jobs?limit=1&<filtre>, on lit
+// pagination.total. Si un appel tombe, le « — » reste : jamais de faux chiffre.
+function chargerAcces() {
+  document.querySelectorAll('#acces-metiers .acces-lien[data-api]').forEach(async (lien) => {
+    const compte = lien.querySelector('.acces-compte');
+    try {
+      const r = await fetch(`${API_BASE}/jobs?limit=1&per_page=1&page=1&${lien.dataset.api}`);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const d = await r.json();
+      const n = d && d.pagination ? d.pagination.total : null;
+      if (!Number.isFinite(n)) return;
+      compte.textContent = `${n.toLocaleString('fr-FR')} offre${n > 1 ? 's' : ''}`;
+      compte.classList.remove('attente');
+    } catch (e) {
+      console.error('[accueil] accès par métier :', e.message);
+    }
+  });
+}
 
 dessinerEmployeurs();
 chargerOffres();
 chargerChiffres();
+chargerAcces();
 </script>
 <!-- ══ TIROIR DU MENU (téléphone) ══ -->
 <div id="burger-menu">

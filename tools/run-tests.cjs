@@ -133,6 +133,8 @@ const FAMILLES = {
     'tests/pourquoi_structure.test.cjs',
     // CLAIM-128 : section « Questions fréquentes » de l'accueil.
     'tests/faq_accueil.test.cjs',
+    // CLAIM-130 : section « Par métier et par profil » de l'accueil.
+    'tests/acces_metiers.test.cjs',
     'tests/accueil_releve.test.cjs',
     'tests/nouvelles_offres_navigateur.test.cjs',
     'tests/villes.test.cjs',
