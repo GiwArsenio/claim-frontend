@@ -11,7 +11,11 @@
        reste cachée quand les statistiques ne répondent pas ;
      • le lien d'un type ouvre la page des offres filtrée (« chez les … »),
        et la croix retire le filtre ;
-     • bandeau LinkedIn compact : le clic remplace le bouton par le message ;
+     • retouches du 16/12/2026 : « Pour débuter » et « Qui recrute ? » dans une
+       carte (marges comme « Nouvelles offres ») ; LinkedIn réduit à un logo
+       dans le pied de page (clic : bulle « Bientôt ») ; formulaire d'alerte
+       sous la recherche guidée, bouton corail, envoi à POST /alertes avec
+       métier, branche et expertise, confirmation seulement sur réponse 2xx ;
      • le compteur de chaque pastille d'expertise égale le total de /jobs ;
      • contraste ≥ 4,5:1 de jour comme de nuit, sans débordement.
    ───────────────────────────────────────────────────────────────────────────── */
@@ -160,16 +164,98 @@ test('Type d\'employeur — une valeur inconnue est ignorée', async () => {
   });
 });
 
-test('Bandeau LinkedIn — le clic remplace le bouton par le message', async () => {
+test('LinkedIn — un logo dans le pied de page, le clic affiche « Bientôt »', async () => {
   await avecPage(BUREAU, {}, async (page) => {
     await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => { const b = document.querySelector('#claim-consentement'); if (b) b.remove(); });
-    assert.equal(await page.isVisible('#bl-msg'), false);
-    await page.click('#bl-suivre');
-    assert.equal(await page.isVisible('#bl-suivre'), false);
-    assert.equal(norm(await page.textContent('#bl-msg')), 'Bientôt ! La page LinkedIn de Claim! arrive très vite.');
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'bl-msg');
+    assert.equal(await page.$('.bandeau-li'), null, 'plus de bandeau LinkedIn');
+    assert.equal(await page.$eval('#ft-li', (b) => !!b.closest('#ft')), true, 'le logo est dans le pied de page');
+    assert.equal(await page.isVisible('#ft-li-msg'), false);
+    await page.click('#ft-li');
+    assert.equal(norm(await page.textContent('#ft-li-msg')), 'Bientôt ! La page LinkedIn de Claim! arrive très vite.');
+    assert.equal(await page.getAttribute('#ft-li', 'aria-expanded'), 'true');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.isVisible('#ft-li-msg'), false);
   });
+});
+
+test('Cartes — « Pour débuter » et « Qui recrute ? » ont les marges des autres sections', async () => {
+  await avecPage(BUREAU, {}, async (page) => {
+    await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#qui-recrute:not([hidden])', { timeout: 15000 });
+    const m = await page.evaluate(() => {
+      const bord = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; };
+      return { ref: bord('#faq .panneau'),
+        pd: bord('#pour-debuter .panneau'), qr: bord('#qui-recrute .panneau'),
+        pdTitre: document.querySelector('#pour-debuter h2').getBoundingClientRect().left,
+        pdCarte: document.querySelector('#pour-debuter .panneau').getBoundingClientRect().left };
+    });
+    assert.deepEqual(m.pd, m.ref, 'même largeur que les autres cartes');
+    assert.deepEqual(m.qr, m.ref, 'même largeur que les autres cartes');
+    assert.ok(m.pdTitre - m.pdCarte >= 16, 'le titre a une marge intérieure');
+  });
+});
+
+/* L'alerte : POST /alertes est intercepté ici (le serveur de test ne l'a pas). */
+async function intercepterAlertes(page, statut) {
+  const envois = [];
+  await page.route('**/alertes', (route) => {
+    envois.push(JSON.parse(route.request().postData() || '{}'));
+    route.fulfill({ status: statut, contentType: 'application/json', body: '{}' });
+  });
+  return envois;
+}
+
+test('Alerte — le résumé suit la recherche, l\'envoi porte métier, branche et expertise', async () => {
+  await avecPage(BUREAU, { controle: { expertises: true } }, async (page) => {
+    const envois = await intercepterAlertes(page, 202);
+    await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => { const b = document.querySelector('#claim-consentement'); if (b) b.remove(); });
+    assert.equal(norm(await page.textContent('#rg-resume')), 'Actuariat · IARD · toutes expertises');
+    await page.click('#acces-metiers [data-choix="m"][data-valeur="ia_data"]');
+    await page.click('#acces-metiers [data-choix="b"][data-valeur="Santé-Prévoyance"]');
+    await page.click('#acces-metiers [data-choix="e"][data-valeur="Data scientist"]');
+    assert.equal(norm(await page.textContent('#rg-resume')), 'IA / Data · Santé-Prévoyance · Data scientist');
+    /* Le bouton est corail, « Voir les offres » reste bleu-vert. */
+    const couleurs = await page.evaluate(() => [getComputedStyle(document.querySelector('.rg-alerte-cta')).backgroundColor,
+      getComputedStyle(document.querySelector('#rg-bouton')).backgroundColor]);
+    assert.equal(couleurs[0], 'rgb(176, 60, 23)');
+    assert.notEqual(couleurs[1], couleurs[0]);
+    /* Adresse invalide : message, aucun envoi. */
+    await page.fill('#rg-alerte-mail', 'pas-une-adresse');
+    await page.click('.rg-alerte-cta');
+    assert.equal(norm(await page.textContent('#rg-alerte-err')), 'Indiquez une adresse e-mail valide.');
+    assert.equal(envois.length, 0);
+    /* Adresse valide, une fois par semaine. */
+    await page.fill('#rg-alerte-mail', 'camille@exemple.fr');
+    await page.selectOption('#rg-alerte-form select', 'hebdomadaire');
+    await page.click('.rg-alerte-cta');
+    await page.waitForSelector('#rg-alerte-ok:not([hidden])');
+    assert.equal(await page.isVisible('#rg-alerte-form'), false);
+    assert.deepEqual(envois, [{
+      email: 'camille@exemple.fr',
+      filtres: { specialty: 'ia_data', branche: 'Santé-Prévoyance', expertise: 'Data scientist' },
+      libelles: ['IA / Data', 'Santé-Prévoyance', 'Data scientist'],
+      frequence: 'hebdomadaire', site_web: '',
+    }]);
+  });
+});
+
+test('Alerte — un refus de l\'API n\'affiche jamais la confirmation', async () => {
+  for (const [statut, texte] of [[500, "L'alerte n'a pas pu être créée. Rien n'a été conservé : réessayez plus tard."],
+    [429, 'Trop de demandes depuis votre connexion. Réessayez dans quelques minutes.']]) {
+    await avecPage(BUREAU, {}, async (page) => {
+      await intercepterAlertes(page, statut);
+      await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
+      await page.evaluate(() => { const b = document.querySelector('#claim-consentement'); if (b) b.remove(); });
+      await page.fill('#rg-alerte-mail', 'camille@exemple.fr');
+      await page.click('.rg-alerte-cta');
+      await page.waitForSelector('#rg-alerte-err:not([hidden])');
+      assert.equal(norm(await page.textContent('#rg-alerte-err')), texte);
+      assert.equal(await page.isVisible('#rg-alerte-ok'), false);
+      assert.equal(await page.isVisible('#rg-alerte-form'), true);
+    });
+  }
 });
 
 /* Le jeu de test n'a aucune offre de spécialité « actuariat » ou « ia_data » :
@@ -236,19 +322,18 @@ function mesurer() {
     return l.length ? Math.min(...l.map(ratio)) : null;
   };
   const barres = [...document.querySelectorAll('#qui-recrute .qr-barre')].map((b) => b.getBoundingClientRect());
-  const bandeau = document.querySelector('.bandeau-li').getBoundingClientRect();
   return {
     contrastes: {
       pdTitre: min('#pour-debuter h2'), pdQuand: min('.pd-quand'), pdNom: min('.pd-nom'), pdNb: min('.pd-nb'),
       pdDetail: min('.pd-detail'), pdPas: min('.pd-pas span'),
       qrTitre: min('#qui-recrute h2'), qrSous: min('#qr-sous'), qrNom: min('.qr-nom'), qrEmp: min('.qr-emp'),
-      qrN: min('.qr-n'), blTexte: min('.bl-texte'), blBouton: min('.bl-bouton'),
+      qrN: min('.qr-n'), alTitre: min('.rg-alerte-texte b'), alResume: min('#rg-resume'),
+      alCta: min('.rg-alerte-cta'), alChamp: min('.rg-alerte-champ'),
     },
     // Au bureau : colonnes (plus hautes que larges, alignées en bas) ;
     // sur téléphone : barres (plus larges que hautes, l'une sous l'autre).
     colonnes: barres.every((r) => r.height >= r.width * 0.9) && new Set(barres.map((r) => Math.round(r.bottom))).size === 1,
     horizontales: barres.every((r) => r.width > r.height) && barres.every((r, i) => i === 0 || r.top > barres[i - 1].top),
-    hauteurBandeau: Math.round(bandeau.height),
     deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
   };
 }
@@ -270,10 +355,8 @@ for (const [nom, format] of [['bureau 1440 px', BUREAU], ['téléphone 390 px', 
         }
         if (format === BUREAU) {
           assert.ok(m.colonnes, 'au bureau, « Qui recrute ? » est en colonnes');
-          assert.ok(m.hauteurBandeau <= 90, `bandeau LinkedIn compact : ${m.hauteurBandeau} px`);
         } else {
           assert.ok(m.horizontales, 'sur téléphone, « Qui recrute ? » est en barres horizontales');
-          assert.ok(m.hauteurBandeau <= 90, `bandeau LinkedIn compact sur téléphone : ${m.hauteurBandeau} px`);
         }
         assert.equal(m.deborde, false, 'aucun débordement horizontal');
       });

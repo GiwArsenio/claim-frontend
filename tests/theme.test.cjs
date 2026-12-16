@@ -241,9 +241,9 @@ test('aucune surface ne reste claire en mode nuit', async () => {
                jauge (le teal de marque, clair en nuit), ce que vérifie
                tests/accueil_releve.test.cjs. */
             if (el.classList.contains('releve-pt')) continue;
-            /* Bandeau « Suivez Claim! sur LinkedIn » (CLAIM-131) : aux couleurs
-               de LinkedIn, identique en jour et en nuit, comme .ville-btn. */
-            if (el.closest('.bandeau-li')) continue;
+            /* Logo LinkedIn du pied de page (CLAIM-131) : carré blanc aux
+               couleurs de LinkedIn, identique en jour et en nuit, comme .ville-btn. */
+            if (el.closest('.ft-li')) continue;
             const r = el.getBoundingClientRect();
             if (r.width < 4 || r.height < 4) continue;
             const aFond = parse(st.backgroundColor);
