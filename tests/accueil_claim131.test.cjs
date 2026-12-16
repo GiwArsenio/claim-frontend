@@ -179,7 +179,7 @@ test('LinkedIn — un logo dans le pied de page, le clic affiche « Bientôt »'
   });
 });
 
-test('Cartes — « Pour débuter » et « Qui recrute ? » ont les marges des autres sections', async () => {
+test('Cartes — Métier, Pour débuter, Qui recrute ? et France ont les marges des autres sections', async () => {
   await avecPage(BUREAU, {}, async (page) => {
     await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#qui-recrute:not([hidden])', { timeout: 15000 });
@@ -187,11 +187,16 @@ test('Cartes — « Pour débuter » et « Qui recrute ? » ont les marges des a
       const bord = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; };
       return { ref: bord('#faq .panneau'),
         pd: bord('#pour-debuter .panneau'), qr: bord('#qui-recrute .panneau'),
+        am: bord('#acces-metiers > .env > .panneau'), cf: bord('#carte-france > .env > .panneau'),
+        page: document.documentElement.clientWidth,
         pdTitre: document.querySelector('#pour-debuter h2').getBoundingClientRect().left,
         pdCarte: document.querySelector('#pour-debuter .panneau').getBoundingClientRect().left };
     });
     assert.deepEqual(m.pd, m.ref, 'même largeur que les autres cartes');
     assert.deepEqual(m.qr, m.ref, 'même largeur que les autres cartes');
+    assert.deepEqual(m.am, m.ref, 'Par métier et par business : même largeur que les autres cartes');
+    assert.deepEqual(m.cf, m.ref, 'Partout en France : même largeur que les autres cartes');
+    assert.ok(m.ref[0] > 0 && m.ref[1] < m.page, 'les cartes ne touchent pas les bords de la page');
     assert.ok(m.pdTitre - m.pdCarte >= 16, 'le titre a une marge intérieure');
   });
 });

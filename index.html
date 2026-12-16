@@ -583,12 +583,9 @@ html[data-theme="nuit"] select.chip {
      Quatre villes en photo, les autres en pastilles. Chaque bloc est un
      lien vers le board filtre : « Voir les offres » mene quelque part.
 
-     La section vit sur son propre fond, avec une marge : le gris de la page
-     passe au-dessus et en dessous, et la section se lit comme un objet. */
-  .france { background: var(--surface); border-top: 1px solid var(--bord);
-            border-bottom: 1px solid var(--bord);
-            margin: 1.7rem 0; padding: 2.2rem 0 1.9rem; }
-  .france .tete { margin-bottom: 1.2rem; }
+     Depuis le 16/12/2026, la section est une carte blanche (.panneau) sur
+     le fond gris (.surface), comme les autres sections de l'accueil : la
+     bande blanche bord à bord (.france) touchait les bords de l'écran. */
 
   .villes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
   .ville-carte { position: relative; display: block; aspect-ratio: 4 / 3;
@@ -1461,8 +1458,9 @@ html[data-theme="nuit"] body {
      suivent ses choix ; le bouton ouvre job-board.html avec les mêmes filtres.
      Les expertises sont celles du filtre « Expertise » de job-board.html (le test
      tests/acces_metiers.test.cjs vérifie qu'elles restent identiques). -->
-<section class="france" id="acces-metiers" aria-labelledby="titre-acces">
+<section class="surface" id="acces-metiers" aria-labelledby="titre-acces">
   <div class="env">
+    <div class="panneau">
     <div class="tete">
       <div>
         <h2 class="titre-trait" id="titre-acces">Par métier et par business</h2>
@@ -1515,6 +1513,7 @@ html[data-theme="nuit"] body {
       </div>
     </div>
   </div>
+    </div>
 </section>
 
 <!-- Pour débuter (CLAIM-131, maquette « N1 » validée le 16/12/2026). Quatre étapes,
@@ -1588,8 +1587,9 @@ html[data-theme="nuit"] body {
      Photos : Unsplash (Unsplash License : usage libre, sans attribution
      obligatoire), sans texte dans l'image. La provenance (auteur, page)
      reste dans assets/villes/PROVENANCE.json. -->
-<section class="france" id="carte-france" aria-labelledby="titre-france">
+<section class="surface" id="carte-france" aria-labelledby="titre-france">
   <div class="env">
+    <div class="panneau">
     <div class="tete">
       <div>
         <h2 class="titre-trait" id="titre-france">Partout en France</h2>
@@ -1670,6 +1670,7 @@ html[data-theme="nuit"] body {
         <a class="ville-puce" href="/job-board.html?city=Schiltigheim">Schiltigheim</a>
     </div>
   </div>
+    </div>
 </section>
 
 <section class="surface pourquoi">
