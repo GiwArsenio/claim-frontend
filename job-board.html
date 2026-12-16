@@ -289,6 +289,11 @@ html[data-theme="nuit"] select.chip {
 .releve-fiche { margin: .1rem 0 .5rem; font-size: .8125rem; font-weight: 600; color: var(--gris); }
 .pl-hd { flex-shrink: 0; padding: .625rem 1.375rem .35rem; font-family: var(--police-titre); font-size: 1.05rem; font-weight: 700; color: var(--encre); background: var(--surface-liste); }
 .pl-hd b { background: linear-gradient(transparent 55%, var(--corail-pale) 55%); padding: 0 .15em; }
+.pl-type { font-family: 'Inter', 'Inter Fallback', sans-serif; font-size: .9rem; font-weight: 600; color: var(--teal-texte); white-space: nowrap; }
+.pl-type-retirer { appearance: none; cursor: pointer; border: 1px solid var(--teal-bord); background: var(--teal-clair); color: var(--teal-texte);
+  border-radius: 50%; width: 1.4rem; height: 1.4rem; line-height: 1; font-size: 1rem; margin-left: .25rem; vertical-align: middle; }
+.pl-type-retirer:hover { border-color: var(--teal); }
+.pl-type-retirer:focus-visible { outline: 3px solid var(--teal-vif); outline-offset: 2px; }
 /* Tampon « Relevé du 13 déc. · 04 h 38 » (13/12/2026), rempli par
    assets/releve.js. Caché tant que l'heure du relevé n'est pas connue. */
 .pl-tampon { flex-shrink: 0; padding: 0 1.375rem .5rem; background: var(--surface-liste); }
@@ -2167,6 +2172,27 @@ const PARAMETRES_URL = {
   days: 'date-filter', jours: 'date-filter',
 };
 
+/* Type d'employeur (CLAIM-131) : posé par la section « Qui recrute ? » de
+   l'accueil (?type_employeur=assureur). Pas de champ dans le panneau de
+   filtres : un rappel au-dessus de la liste, avec un bouton pour le retirer.
+   Seules les valeurs connues sont acceptées. */
+const TYPES_EMPLOYEUR = {
+  assureur: 'Assureurs', cabinet_conseil: 'Cabinets de conseil', mutuelle: 'Mutuelles',
+  bancassureur: 'Bancassureurs', cabinet_recrutement: 'Cabinets de recrutement', insurtech: 'Insurtechs',
+  courtier: 'Courtiers', groupe_protection_sociale: 'Institutions de prévoyance',
+  autorite_publique: 'Autorités publiques', reassureur: 'Réassureurs',
+};
+let typeEmployeur = (() => {
+  const v = new URLSearchParams(window.location.search).get('type_employeur') || '';
+  return Object.prototype.hasOwnProperty.call(TYPES_EMPLOYEUR, v) ? v : '';
+})();
+function retirerTypeEmployeur() {
+  const adresse = new URL(window.location.href);
+  adresse.searchParams.delete('type_employeur');
+  adresse.searchParams.delete('page');
+  window.location.assign(adresse.pathname + adresse.search + adresse.hash);
+}
+
 function remplirDepuisAdresse() {
   const params = new URLSearchParams(window.location.search);
   Object.entries(PARAMETRES_URL).forEach(([cle, id]) => {
@@ -2213,6 +2239,7 @@ function buildJobsUrl(page) {
   if (f.expertise) params.set('expertise', f.expertise);
   if (f.branche) params.set('branche', f.branche);
   if (f.days) params.set('days', f.days);
+  if (typeEmployeur) params.set('company_type', typeEmployeur);
   // Plus de filtre France côté navigateur : la portée géographique est
   // appliquée à la collecte (cabinets de conseil uniquement).
   if (!isSearch) params.set('order', 'desc');
@@ -2924,7 +2951,11 @@ async function loadJobs(forcedPage) {
     VISIBLE_COUNT = ALL_JOBS.length; // on affiche tout ce qu'on a chargé
 
     document.querySelector('.pl-hd').innerHTML =
-      `<b>${Number(TOTAL_SERVER) || 0}</b> offre${TOTAL_SERVER > 1 ? 's' : ''} disponible${TOTAL_SERVER > 1 ? 's' : ''}`;
+      `<b>${Number(TOTAL_SERVER) || 0}</b> offre${TOTAL_SERVER > 1 ? 's' : ''} disponible${TOTAL_SERVER > 1 ? 's' : ''}` +
+      (typeEmployeur ? ` <span class="pl-type">chez les ${TYPES_EMPLOYEUR[typeEmployeur].toLowerCase()}` +
+        ` <button type="button" class="pl-type-retirer" aria-label="Retirer le filtre : ${TYPES_EMPLOYEUR[typeEmployeur]}">×</button></span>` : '');
+    const retirer = document.querySelector('.pl-type-retirer');
+    if (retirer) retirer.addEventListener('click', retirerTypeEmployeur);
 
     // Injecter les liens SEO invisibles vers toutes les pages
     injectSeoLinks(SERVER_PAGES);

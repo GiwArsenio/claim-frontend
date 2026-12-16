@@ -632,6 +632,129 @@ html[data-theme="nuit"] select.chip {
     .ville-nom { font-size: 1.0625rem; }
     .ville-btn { font-size: .75rem; padding: .42rem .75rem; }
   }
+  /* ── Pour débuter (CLAIM-131) ───────────────────────────────────────────
+     Le parcours de l'école au premier poste : quatre étapes reliées par un
+     pointillé corail, chacune avec son nombre d'offres (lu sur l'API, « — »
+     tant qu'il n'est pas connu). Les médaillons (style « N1 », choisi le
+     16/12/2026) passent d'un anneau clair à un anneau corail ; le chiffre
+     reste blanc sur l'aplat de marque pour garder son contraste. */
+  /* Police de titrage des nouvelles sections, en une seule règle (tests/identite_marque.test.cjs). */
+  .pd-pas span, .pd-nom, .qr-n { font-family: var(--police-titre); }
+  .pd-parcours { list-style: none; margin: 0; padding: 0; display: grid;
+                 grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem; position: relative; }
+  .pd-parcours::before { content: ""; position: absolute; top: 1.55rem; left: 12%; right: 12%; height: 3px;
+                         background: repeating-linear-gradient(90deg, var(--corail) 0 10px, transparent 10px 18px); }
+  .pd-etape { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
+              gap: .3rem; padding: 0 .4rem .6rem; text-decoration: none; color: inherit; border-radius: var(--r-m); }
+  .pd-etape:focus-visible { outline: 3px solid var(--teal-vif); outline-offset: 3px; }
+  .pd-pas { width: 3.25rem; height: 3.25rem; border-radius: 50%; padding: 4px; border: 3px solid var(--pd-anneau, var(--teal-fond));
+            background: var(--surface); outline: 6px solid var(--surface); margin-bottom: .55rem;
+            transition: transform .15s ease; }
+  .pd-pas span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%;
+                 background: var(--pd-plein, var(--teal-fond)); color: var(--blanc);
+                 font-size: 1.3rem; font-weight: 700; line-height: 1; }
+  .pd-parcours li:nth-child(1) { --pd-anneau: var(--teal-bord); }
+  .pd-parcours li:nth-child(2) { --pd-anneau: var(--teal-vif); }
+  .pd-parcours li:nth-child(3) { --pd-anneau: var(--teal-fond); }
+  .pd-parcours li:nth-child(4) { --pd-anneau: var(--corail-bouton); --pd-plein: var(--corail-bouton); }
+  .pd-etape:hover .pd-pas { transform: scale(1.07); }
+  .pd-quand { font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--gris); }
+  .pd-nom { font-size: 1.35rem; font-weight: 700; color: var(--encre-forte); }
+  .pd-nb { background: var(--teal-clair); color: var(--teal-texte); font-weight: 800; border-radius: 9999px; padding: .12rem .8rem; }
+  .pd-detail { font-size: .875rem; color: var(--gris); }
+  @media (max-width: 900px) {
+    .pd-parcours { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.6rem; }
+    .pd-parcours::before { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pd-pas { transition: none; } }
+
+  /* ── Qui recrute ? (CLAIM-131) ──────────────────────────────────────────
+     Les offres en ligne par type d'employeur, lues dans /stats/published
+     (champ by_company_type) : rien n'est écrit en dur, et la section reste
+     cachée tant que l'API ne publie pas ce champ. Au bureau, des colonnes
+     arrondies surmontées des logos des deux premiers employeurs (« D3 »,
+     choisi le 16/12/2026) ; sous 640 px, des barres horizontales. */
+  .qr-graphe { list-style: none; margin: 0; padding: 0; display: grid;
+               grid-template-columns: repeat(var(--qr-nb, 10), minmax(0, 1fr)); gap: .9rem;
+               border-bottom: 2px solid var(--encre-forte); }
+  .qr-lien { display: flex; flex-direction: column; height: 100%; text-decoration: none; color: inherit; border-radius: var(--r-m); }
+  .qr-lien:focus-visible { outline: 3px solid var(--teal-vif); outline-offset: 3px; }
+  .qr-col { height: 19rem; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+  .qr-logos { display: flex; align-items: center; justify-content: center; margin-bottom: .4rem; }
+  .qr-logo, .qr-plus { width: 2rem; height: 2rem; border-radius: 50%; margin-left: -.35rem; border: 2px solid var(--surface);
+                       display: grid; place-items: center; overflow: hidden; flex: none; }
+  .qr-logo:first-child { margin-left: 0; }
+  .qr-logo { background: var(--blanc); }
+  .qr-logo img { width: 80%; height: 80%; object-fit: contain; }
+  .qr-logo.sombre { background: #1d2a2f; }
+  .qr-logo.ini { background: var(--teal-fond); color: var(--blanc); font-size: .6875rem; font-weight: 800; }
+  .qr-plus { background: var(--encre-forte); color: var(--surface); font-size: .6875rem; font-weight: 800; }
+  .qr-barre { width: 64%; max-width: 3.5rem; height: max(2.75rem, calc(var(--part) * .78)); display: flex; justify-content: center;
+              border-top-left-radius: 9999px; border-top-right-radius: 9999px;
+              background: var(--teal-fond);
+              transition: transform .15s ease; }
+  .qr-n { margin-top: .55rem; color: var(--blanc); font-size: 1.05rem; font-weight: 700; }
+  .qr-lien:hover .qr-barre { transform: translateY(-4px); background: var(--corail-bouton); }
+  /* De nuit, --teal-fond se confond avec le fond : un teal plus clair, texte blanc lisible (≥ 4,5:1). */
+  html[data-theme="nuit"] .qr-barre { background: #2a6f78; }
+  html[data-theme="nuit"] .qr-lien:hover .qr-barre { background: var(--corail-bouton); }
+  html[data-theme="nuit"] .qr-logo.ini { background: #2a6f78; }
+  /* Comme les logos des cartes d'offres : fond du thème, logo inversé la nuit
+     sauf s'il est dessiné pour un fond sombre. */
+  .qr-logo.fond-logo { background: var(--surface-2); }
+  html[data-theme="nuit"] .qr-logo.fond-logo.logo-inversable img { filter: invert(1) hue-rotate(180deg); }
+  html[data-theme="nuit"] .qr-plus { background: var(--surface-2); color: var(--encre-forte); }
+  .qr-vh { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+           overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .qr-legende { display: flex; flex-direction: column; align-items: center; text-align: center; padding: .55rem 0 .2rem; }
+  .qr-nom { font-size: .8125rem; font-weight: 800; color: var(--encre-forte); hyphens: auto; }
+  .qr-emp { font-size: .75rem; color: var(--gris); }
+  @media (max-width: 640px) {
+    .qr-graphe { grid-template-columns: 1fr; gap: .8rem; border-bottom: 0; }
+    .qr-lien { display: grid; grid-template-columns: minmax(0, 1fr) 4.9rem; grid-template-areas: "legende legende" "barre logos";
+               gap: .25rem .6rem; }
+    .qr-col { display: contents; }
+    .qr-legende { grid-area: legende; flex-direction: row; gap: .35rem; align-items: baseline; padding: 0; text-align: left; }
+    .qr-legende .qr-emp::before { content: "· "; }
+    .qr-logos { grid-area: logos; margin: 0; justify-content: flex-start; }
+    .qr-barre { grid-area: barre; width: max(2.75rem, var(--part)); max-width: none; height: 1.9rem; align-items: center;
+                justify-content: flex-end; padding-right: .7rem; border-radius: 9999px; }
+    .qr-n { margin: 0; }
+    .qr-lien:hover .qr-barre { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .qr-barre { transition: none; } }
+
+  /* ── Bandeau LinkedIn (CLAIM-131) ───────────────────────────────────────
+     Une ligne au-dessus du pied de page (variante « B », rendue plus basse à
+     la demande du propriétaire le 16/12/2026). La page LinkedIn n'existe pas
+     encore : le bouton affiche un message à la place d'un lien. */
+  .bandeau-li { background: #0a66c2; color: var(--blanc); }
+  .bl-ligne { display: flex; align-items: center; gap: 1rem; padding-top: .8rem; padding-bottom: .8rem; flex-wrap: wrap; }
+  .bl-ic { width: 2rem; height: 2rem; border-radius: var(--r-m); background: var(--blanc); display: grid; place-items: center; flex: none; }
+  .bl-texte { margin: 0; flex: 1 1 18rem; font-size: .9375rem; }
+  .bl-texte b { font-weight: 800; margin-right: .35rem; }
+  .bl-texte span { color: #eaf2fb; }
+  .bl-bouton { appearance: none; cursor: pointer; border: 0; border-radius: 9999px; background: var(--blanc); color: #0a66c2;
+               font: inherit; font-weight: 800; padding: .45rem 1.1rem; white-space: nowrap; }
+  .bl-bouton:hover { background: #e8f1fb; }
+  .bl-bouton:focus-visible { outline: 3px solid var(--blanc); outline-offset: 3px; }
+  .bl-msg { margin: 0; font-weight: 700; }
+  .bl-msg[hidden], .bl-bouton[hidden] { display: none; }
+  /* Téléphone : une seule ligne (icône, titre, bouton) ; la phrase d'accroche s'efface. */
+  @media (max-width: 640px) {
+    .bl-ligne { flex-wrap: nowrap; gap: .75rem; padding-top: .7rem; padding-bottom: .7rem; }
+    .bl-texte { flex: 1 1 auto; min-width: 0; font-size: .875rem; }
+    .bl-texte span { display: none; }
+    .bl-bouton { padding: .45rem .9rem; }
+    .bandeau-li .bl-ligne:has(.bl-msg:not([hidden])) .bl-texte { display: none; }
+  }
+
+  /* Compteurs d'expertise de la recherche guidée (CLAIM-131) : lus sur
+     /jobs/facettes ; une expertise sans offre reste cliquable, en retrait. */
+  /* Compteur d'offres par expertise (CLAIM-131) : pas d'opacité, le contraste reste celui de la pastille. */
+  .rg-tc { margin-left: .3rem; font-size: .82em; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .rg-tag.vide { border-style: dashed; }
+
   /* ── Recherche guidée « Par métier et par business » (CLAIM-130) ─────────
      Une phrase qui se compose avec les choix du visiteur, le nombre d'offres
      correspondant (lu sur l'API) et un bouton vers la page des offres déjà
@@ -1056,6 +1179,98 @@ html[data-theme="nuit"] body {
 <link rel="stylesheet" href="/assets/nouvelles-offres.css">
 <link rel="stylesheet" href="/assets/filtres-entrees.css">
 <link rel="stylesheet" href="/assets/accueil-pourquoi.css">
+<!-- Données structurées de la FAQ (CLAIM-131, validées le 16/12/2026) : les mêmes questions
+     et réponses que la section « Questions fréquentes », pour que les moteurs de recherche
+     puissent les afficher. Le test tests/faq_donnees_structurees.test.cjs vérifie qu'elles
+     restent identiques au texte visible : toute modification de la FAQ se reporte ici. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Quelle différence avec LinkedIn, Indeed ou Welcome to the Jungle ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ces sites couvrent tous les métiers et tous les secteurs. Claim! fait une seule chose : relever chaque matin les offres d'actuariat et d'IA / Data dans l'assurance, directement chez les employeurs et les cabinets de recrutement, y compris ceux qui publient seulement sur leur propre site. Les deux se complètent : gardez vos habitudes, et passez sur Claim! pour ne rien rater dans votre métier."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "D'où viennent les offres ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Des employeurs et des cabinets de recrutement, toujours sur leur propre site : leur page carrières ou leur outil de recrutement. Claim! ne recopie jamais un autre site d'emploi. Chaque offre renvoie vers l'annonce d'origine, où vous postulez."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Les offres sont-elles à jour ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Le relevé tourne chaque matin, 7 jours sur 7. Une offre retirée par l'employeur quitte Claim! le lendemain."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Quels employeurs et recruteurs sont suivis ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Les acteurs du secteur : assureurs, mutuelles, institutions de prévoyance, réassureurs, courtiers, cabinets de conseil actuariel, et cabinets de recrutement spécialisés (chasse de têtes). Les employeurs qui recrutent en ce moment sont listés plus bas sur cette page."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Comment trouver les offres qui me correspondent ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Filtrez par métier (actuariat, IA / Data, expertise), par business (IARD, Santé-Prévoyance, Épargne-Retraite-Vie), par contrat, par niveau d'expérience et par date de publication."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Puis-je recevoir les nouvelles offres par e-mail ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Oui. Sur la page des offres, faites votre recherche puis créez une alerte : vous recevez les offres qui correspondent chaque matin ou une fois par semaine, au choix. Un premier e-mail vous demande de confirmer votre adresse."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Comment arrêter une alerte ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Chaque e-mail d'alerte contient un lien pour vous désinscrire en un clic. Sans action de votre part, une alerte est conservée un an."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Comment postuler ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Le bouton « Postuler » ouvre l'annonce d'origine, chez l'employeur ou le cabinet qui l'a publiée. Vous postulez directement chez eux : Claim! ne reçoit pas votre candidature et ne garde rien de vous."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Est-ce gratuit ? Faut-il créer un compte ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Claim! est gratuit, sans compte et sans abonnement : les offres se consultent librement."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Une offre que j'ai vue ailleurs n'apparaît pas : pourquoi ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Soit elle sort de l'actuariat et de l'IA / Data, soit nous ne suivons pas encore le site de cet employeur ou de ce cabinet. Dans ce cas, dites-le nous : nous l'ajoutons au relevé."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -1252,11 +1467,72 @@ html[data-theme="nuit"] body {
         <button class="rg-choix" type="button" data-choix="b" data-valeur="Épargne-Retraite-Vie" aria-pressed="false">Épargne-Retraite-Vie</button>
       </div>
       <div class="rg-expertises" role="group" aria-label="Expertise (facultatif)">
-        <span class="rg-etiquette" aria-hidden="true">Expertise (facultatif)</span>
+        <span class="rg-etiquette" aria-hidden="true">Expertise (facultatif, un clic de plus pour l'enlever)</span>
       <ul class="rg-tags" data-metier="actuariat"><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Tarification / Pricing" aria-pressed="false">Tarification / Pricing</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Provisionnement / Réserves" aria-pressed="false">Provisionnement / Réserves</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="ALM" aria-pressed="false">ALM</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Réassurance" aria-pressed="false">Réassurance</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Solvabilité II" aria-pressed="false">Solvabilité II</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="IFRS 17 / IFRS 9" aria-pressed="false">IFRS 17 / IFRS 9</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Modélisation / Modèle interne" aria-pressed="false">Modélisation / Modèle interne</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="ERM / Gestion des risques" aria-pressed="false">ERM / Gestion des risques</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Souscription technique" aria-pressed="false">Souscription technique</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Pilotage technique / rentabilité" aria-pressed="false">Pilotage technique / rentabilité</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Risques catastrophes / climat" aria-pressed="false">Risques catastrophes / climat</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Conception de produits" aria-pressed="false">Conception de produits</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Avantages sociaux" aria-pressed="false">Avantages sociaux</button></li></ul>
       <ul class="rg-tags" data-metier="ia_data" hidden><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Data analyst / BI" aria-pressed="false">Data analyst / BI</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Data scientist" aria-pressed="false">Data scientist</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Data engineer" aria-pressed="false">Data engineer</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="ML engineer / MLOps" aria-pressed="false">ML engineer / MLOps</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="IA générative / LLM" aria-pressed="false">IA générative / LLM</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Gouvernance et qualité des données" aria-pressed="false">Gouvernance et qualité des données</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Architecture data" aria-pressed="false">Architecture data</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Développeur IA / data" aria-pressed="false">Développeur IA / data</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Stratégie et conseil data et IA" aria-pressed="false">Stratégie et conseil data et IA</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Chef de projet / Product Owner data" aria-pressed="false">Chef de projet / Product Owner data</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Quant / modélisation financière" aria-pressed="false">Quant / modélisation financière</button></li></ul>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- Pour débuter (CLAIM-131, maquette « N1 » validée le 16/12/2026). Quatre étapes,
+     de l'école au premier poste ; chacune ouvre job-board.html filtrée (contrat ou
+     niveau d'expérience). Les nombres viennent de l'API au moment où la section
+     approche de l'écran ; « — » tant qu'ils ne sont pas connus. -->
+<section class="france" id="pour-debuter" aria-labelledby="titre-debuter">
+  <div class="env">
+    <div class="tete">
+      <div>
+        <h2 class="titre-trait" id="titre-debuter">Pour débuter</h2>
+        <p>De l'école au premier poste&nbsp;: à chaque étape, les offres du moment.</p>
+      </div>
+    </div>
+    <ol class="pd-parcours">
+      <li><a class="pd-etape" href="/job-board.html?contrat=stage" data-api="contract=stage" data-repartition="oui">
+        <span class="pd-pas" aria-hidden="true"><span>1</span></span>
+        <span class="pd-quand">Pendant les études</span>
+        <span class="pd-nom">Stages</span>
+        <span class="pd-nb"><span class="pd-n">—</span> offres</span>
+        <span class="pd-detail">Stages en actuariat, data et IA.</span>
+      </a></li>
+      <li><a class="pd-etape" href="/job-board.html?contrat=alternance" data-api="contract=alternance" data-repartition="oui" data-peu="La saison des alternances commence au printemps.">
+        <span class="pd-pas" aria-hidden="true"><span>2</span></span>
+        <span class="pd-quand">En parallèle des cours</span>
+        <span class="pd-nom">Alternances</span>
+        <span class="pd-nb"><span class="pd-n">—</span> offres</span>
+        <span class="pd-detail">Apprentissage et contrats de professionnalisation.</span>
+      </a></li>
+      <li><a class="pd-etape" href="/job-board.html?contrat=vie" data-api="contract=vie">
+        <span class="pd-pas" aria-hidden="true"><span>3</span></span>
+        <span class="pd-quand">Une expérience à l'étranger</span>
+        <span class="pd-nom">VIE</span>
+        <span class="pd-nb"><span class="pd-n">—</span> offres</span>
+        <span class="pd-detail">Volontariat international en entreprise, de 6 à 24&nbsp;mois.</span>
+      </a></li>
+      <li><a class="pd-etape" href="/job-board.html?experience=junior" data-api="experience=junior" data-repartition="oui">
+        <span class="pd-pas" aria-hidden="true"><span>4</span></span>
+        <span class="pd-quand">Diplôme en poche</span>
+        <span class="pd-nom">Premiers postes</span>
+        <span class="pd-nb"><span class="pd-n">—</span> offres</span>
+        <span class="pd-detail">Niveau junior, 0 à 3&nbsp;ans d'expérience.</span>
+      </a></li>
+    </ol>
+  </div>
+</section>
+
+<!-- Qui recrute ? (CLAIM-131, maquette « D3 » validée le 16/12/2026). Rempli depuis
+     /stats/published (champ by_company_type) ; reste caché si l'API ne le publie pas.
+     Les employeurs classés « job_board » sont écartés : la règle du projet est de ne
+     relever que les sites des employeurs. -->
+<section class="france" id="qui-recrute" aria-labelledby="titre-qui-recrute" hidden>
+  <div class="env">
+    <div class="tete">
+      <div>
+        <h2 class="titre-trait" id="titre-qui-recrute">Qui recrute&nbsp;?</h2>
+        <p id="qr-sous">Les offres en ligne aujourd'hui, par type d'employeur.</p>
+      </div>
+    </div>
+    <ul class="qr-graphe" id="qr-graphe" aria-label="Offres par type d'employeur"></ul>
   </div>
 </section>
 
@@ -1503,6 +1779,18 @@ html[data-theme="nuit"] body {
 </section>
 
 </main>
+<!-- Bandeau LinkedIn (CLAIM-131, variante « B » validée le 16/12/2026, en une ligne).
+     La page LinkedIn de Claim! n'existe pas encore : le bouton affiche un message.
+     Le jour où elle existe, remplacer le bouton par un lien (nouvel onglet). -->
+<aside class="bandeau-li" aria-label="Claim! sur LinkedIn">
+  <div class="env bl-ligne">
+    <span class="bl-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#0a66c2" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.6 4.77 6V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg></span>
+    <p class="bl-texte"><b>Suivez Claim! sur LinkedIn</b><span>Les nouveaux recruteurs et les tendances du marché, dans votre fil.</span></p>
+    <button class="bl-bouton" type="button" id="bl-suivre" aria-controls="bl-msg">Suivre Claim!</button>
+    <p class="bl-msg" id="bl-msg" role="status" hidden>Bientôt&nbsp;! La page LinkedIn de Claim! arrive très vite.</p>
+  </div>
+</aside>
+
 <footer id="ft">
     <div class="ft-top">
       <div>
@@ -1782,6 +2070,10 @@ async function chargerChiffres() {
   // `new_jobs_7d`, il reste caché.
   try { if (window.NouvellesOffres) window.NouvellesOffres.afficher(stats, document); }
   catch (e) { console.error('[accueil] nouvelles offres :', e.message); }
+
+  // « Qui recrute ? » lit aussi cette réponse (by_company_type).
+  try { dessinerQuiRecrute(stats); }
+  catch (e) { console.error('[accueil] qui recrute :', e.message); }
 
   // Un nombre se dit en français (« 1 234 ») ; une valeur absente reste « — ».
   const nombre = (n) => (Number.isFinite(n) ? n.toLocaleString('fr-FR') : null);
@@ -2096,6 +2388,112 @@ function dessinerEmployeurs() {
   piste.style.setProperty('--duree', Math.max(18, Math.round(largeurMoitie / 42)) + 's');
 }
 
+// ── Pour débuter (CLAIM-131) ─────────────────────────────────────────────
+// Un appel /jobs?limit=1 par étape (et deux de plus pour la répartition par
+// métier), lancés quand la section approche de l'écran. « — » si l'API tombe.
+function brancherDebuter() {
+  const section = document.getElementById('pour-debuter');
+  if (!section) return;
+  const total = (params) => fetch(`${API_BASE}/jobs?limit=1&per_page=1&page=1&${params}`)
+    .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    .then((d) => (d && d.pagination && Number.isFinite(d.pagination.total) ? d.pagination.total : null))
+    .catch((e) => { console.error('[accueil] pour débuter :', e.message); return null; });
+  const fr = (n) => n.toLocaleString('fr-FR');
+  const charger = () => {
+    section.querySelectorAll('.pd-etape[data-api]').forEach(async (lien) => {
+      const n = await total(lien.dataset.api);
+      if (n === null) return;
+      lien.querySelector('.pd-n').textContent = fr(n);
+      lien.querySelector('.pd-nb').lastChild.textContent = n > 1 ? ' offres' : ' offre';
+      const detail = lien.querySelector('.pd-detail');
+      if (lien.dataset.peu && n < 10) { detail.textContent = lien.dataset.peu; return; }
+      if (!lien.dataset.repartition || n === 0) return;
+      const [a, i] = await Promise.all([total(`${lien.dataset.api}&specialty=actuariat`),
+                                        total(`${lien.dataset.api}&specialty=ia_data`)]);
+      if (a !== null && i !== null && a + i > 0) detail.textContent = `Actuariat ${fr(a)} · IA / Data ${fr(i)}`;
+    });
+  };
+  if (!('IntersectionObserver' in window)) { charger(); return; }
+  const obs = new IntersectionObserver((entrees) => {
+    if (!entrees.some((e) => e.isIntersecting)) return;
+    obs.disconnect();
+    charger();
+  }, { rootMargin: '400px 0px' });
+  obs.observe(section);
+}
+
+// ── Qui recrute ? (CLAIM-131) ────────────────────────────────────────────
+// Lit by_company_type dans la réponse de /stats/published (déjà demandée par
+// chargerChiffres). Sans ce champ, la section reste cachée.
+const TYPES_EMPLOYEUR = {
+  assureur: 'Assureurs', cabinet_conseil: 'Cabinets de conseil', mutuelle: 'Mutuelles',
+  bancassureur: 'Bancassureurs', cabinet_recrutement: 'Cabinets de recrutement', insurtech: 'Insurtechs',
+  courtier: 'Courtiers', groupe_protection_sociale: 'Institutions de prévoyance',
+  autorite_publique: 'Autorités publiques', reassureur: 'Réassureurs',
+};
+function dessinerQuiRecrute(stats) {
+  const section = document.getElementById('qui-recrute');
+  const graphe = document.getElementById('qr-graphe');
+  if (!section || !graphe || !stats || !Array.isArray(stats.by_company_type)) return;
+  // Seuls les types connus sont montrés : « job_board » et tout type nouveau restent dehors.
+  const types = stats.by_company_type
+    .filter((t) => t && TYPES_EMPLOYEUR[t.type] && Number(t.jobs) > 0 && Array.isArray(t.companies))
+    .sort((a, b) => b.jobs - a.jobs);
+  if (!types.length) return;
+  const max = types[0].jobs;
+  const fr = (n) => Number(n).toLocaleString('fr-FR');
+  const pl = (n, mot) => `${fr(n)} ${mot}${n > 1 ? 's' : ''}`;
+  const echap = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const logo = (e) => {
+    const src = annuaire && annuaire.logoEntreprise ? annuaire.logoEntreprise(e.slug) : null;
+    const sombre = src && annuaire.logoSurFondSombre && annuaire.logoSurFondSombre(e.slug);
+    const inversable = !sombre && (!annuaire.logoInversable || annuaire.logoInversable(e.slug));
+    const classes = sombre ? ' sombre' : ` fond-logo${inversable ? ' logo-inversable' : ''}`;
+    if (src) return `<span class="qr-logo${classes}" title="${echap(e.name)}"><img src="${echap(src)}" alt="${echap(e.name)}" width="26" height="26" loading="lazy" decoding="async"></span>`;
+    const ini = annuaire && annuaire.initiales ? annuaire.initiales(e.name) : String(e.name || '?').slice(0, 2).toUpperCase();
+    return `<span class="qr-logo ini" title="${echap(e.name)}">${echap(ini)}</span>`;
+  };
+  let offres = 0, employeurs = 0;
+  graphe.innerHTML = types.map((t) => {
+    offres += Number(t.jobs); employeurs += t.companies.length;
+    const premiers = t.companies.slice(0, 2);
+    const reste = t.companies.length - premiers.length;
+    const nom = TYPES_EMPLOYEUR[t.type];
+    const noms = t.companies.slice(0, 3).map((e) => e.name).join(', ') + (t.companies.length > 3 ? '…' : '');
+    // Nom du lien = texte visible (règle « label-content-name-mismatch ») ;
+    // les noms des premiers employeurs sont dans le title.
+    return `<li><a class="qr-lien" href="/job-board.html?type_employeur=${encodeURIComponent(t.type)}" title="${echap(noms)}">
+      <span class="qr-col"><span class="qr-logos" aria-hidden="true">${premiers.map(logo).join('')}${reste > 0 ? `<span class="qr-plus">+${reste}</span>` : ''}</span>
+      <span class="qr-barre" style="--part:${(t.jobs / max * 100).toFixed(1)}%"><span class="qr-n">${fr(t.jobs)}<span class="qr-vh"> ${t.jobs > 1 ? 'offres' : 'offre'}, </span></span></span></span>
+      <span class="qr-legende"><span class="qr-nom">${echap(nom)}</span><span class="qr-vh">, </span><span class="qr-emp">${pl(t.companies.length, 'employeur')}</span></span>
+    </a></li>`;
+  }).join('');
+  // Un logo qui ne se charge pas laisse place aux initiales, jamais une image cassée.
+  graphe.querySelectorAll('.qr-logo img').forEach((img) => img.addEventListener('error', () => {
+    const pastille = img.parentElement;
+    const nom = pastille.title || '?';
+    pastille.classList.remove('sombre', 'fond-logo', 'logo-inversable'); pastille.classList.add('ini');
+    pastille.textContent = annuaire && annuaire.initiales ? annuaire.initiales(nom) : nom.slice(0, 2).toUpperCase();
+  }, { once: true }));
+  graphe.style.setProperty('--qr-nb', types.length);
+  document.getElementById('qr-sous').textContent =
+    `${pl(offres, 'offre')} en ligne aujourd'hui chez ${pl(employeurs, 'employeur')}, par type.`;
+  section.hidden = false;
+}
+
+// ── Bandeau LinkedIn (CLAIM-131) ─────────────────────────────────────────
+function brancherLinkedIn() {
+  const bouton = document.getElementById('bl-suivre');
+  const msg = document.getElementById('bl-msg');
+  if (!bouton || !msg) return;
+  bouton.addEventListener('click', () => {
+    msg.hidden = false;
+    msg.setAttribute('tabindex', '-1');
+    bouton.hidden = true;
+    msg.focus();
+  });
+}
+
 // ── Recherche guidée « Par métier et par business » (CLAIM-130) ──────────
 // L'état (métier, business, expertise) compose la phrase, le lien et le nombre.
 // Le nombre vient de /jobs?limit=1&<filtres> (pagination.total), mis en cache
@@ -2122,6 +2520,35 @@ function brancherRecherche() {
   const mot = (texte) => { const s = document.createElement('span'); s.className = 'rg-mot'; s.textContent = texte; return s; };
   const nomMetier = (v) => section.querySelector(`[data-choix="m"][data-valeur="${v}"]`).dataset.nom;
 
+  // Nombre d'offres de chaque expertise pour le métier et le business choisis
+  // (CLAIM-131) : un seul appel, /jobs/facettes. Sans réponse, pas de chiffre.
+  const facettes = new Map();
+  const cleFacettes = () => {
+    const p = new URLSearchParams({ specialty: etat.m });
+    if (etat.b) p.set('branche', etat.b);
+    return p.toString();
+  };
+  function compterExpertises() {
+    const cle = cleFacettes();
+    if (!facettes.has(cle)) {
+      facettes.set(cle, fetch(`${API_BASE}/jobs/facettes?${cle}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => (d && d.expertise && typeof d.expertise === 'object' ? d.expertise : null))
+        .catch(() => null));
+    }
+    facettes.get(cle).then((comptes) => {
+      if (cle !== cleFacettes()) return;  // le visiteur a déjà changé de choix
+      section.querySelectorAll(`.rg-tags[data-metier="${etat.m}"] .rg-tag`).forEach((b) => {
+        let c = b.querySelector('.rg-tc');
+        if (!comptes) { if (c) c.remove(); b.classList.remove('vide'); return; }
+        const n = Number(comptes[b.dataset.valeur] || 0);
+        if (!c) { c = document.createElement('span'); c.className = 'rg-tc'; b.append(c); }
+        c.textContent = n.toLocaleString('fr-FR');
+        b.classList.toggle('vide', n === 0);
+      });
+    });
+  }
+
   function mettreAJour() {
     section.querySelectorAll('button[data-choix]').forEach((b) => {
       b.setAttribute('aria-pressed', String(etat[b.dataset.choix] === b.dataset.valeur));
@@ -2138,6 +2565,7 @@ function brancherRecherche() {
     if (etat.e) { lien.set('expertise', etat.e); api.set('expertise', etat.e); }
     bouton.href = '/job-board.html?' + lien.toString();
 
+    compterExpertises();
     const ici = ++demande;
     nombre.textContent = '—';
     nombre.classList.add('attente');
@@ -2171,6 +2599,8 @@ dessinerEmployeurs();
 chargerOffres();
 chargerChiffres();
 brancherRecherche();
+brancherDebuter();
+brancherLinkedIn();
 </script>
 <!-- ══ TIROIR DU MENU (téléphone) ══ -->
 <div id="burger-menu">
