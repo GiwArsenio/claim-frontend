@@ -96,6 +96,8 @@ const FAMILLES = {
     // Bloc « Nouvelles offres sur les 7 derniers jours » : le calcul, sans navigateur.
     'tests/nouvelles_offres_calcul.test.cjs',
     'tests/audit_design_outil.test.cjs',
+    // CLAIM-131 : le JSON-LD de la FAQ reprend exactement la FAQ visible.
+    'tests/faq_donnees_structurees.test.cjs',
   ],
   // Demandent un navigateur. Lents, mais locaux : ils ouvrent le serveur
   // de test et n'appellent que lui.
@@ -135,6 +137,8 @@ const FAMILLES = {
     'tests/faq_accueil.test.cjs',
     // CLAIM-130 : recherche guidée « Par métier et par business » de l'accueil.
     'tests/acces_metiers.test.cjs',
+    // CLAIM-131 : Pour débuter, Qui recrute ?, bandeau LinkedIn, compteurs d'expertise.
+    'tests/accueil_claim131.test.cjs',
     'tests/accueil_releve.test.cjs',
     'tests/nouvelles_offres_navigateur.test.cjs',
     'tests/villes.test.cjs',

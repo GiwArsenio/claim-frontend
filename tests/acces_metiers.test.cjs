@@ -3,7 +3,7 @@
 
    Décidée par le propriétaire sur maquette le 15/12/2026 (« amélioration 1 » :
    le résultat en haut, à côté de la phrase). Ce fichier tient :
-     • la place de la section (juste avant « Partout en France ») ;
+     • la place de la section (juste avant « Pour débuter », CLAIM-131) ;
      • les choix : 2 métiers, 4 business (dont « Tous »), et les expertises du
        métier choisi, identiques à celles du filtre de job-board.html ;
      • la phrase, le lien du bouton et le nombre d'offres suivent les choix ;
@@ -53,7 +53,10 @@ function lire() {
     lien: decodeURIComponent(s.querySelector('#rg-bouton').getAttribute('href')),
     metiers: [...s.querySelectorAll('[data-choix="m"]')].map((b) => norm(b.textContent)),
     business: [...s.querySelectorAll('[data-choix="b"]')].map((b) => norm(b.textContent)),
-    appuyes: [...s.querySelectorAll('button[aria-pressed="true"]')].map((b) => norm(b.textContent)),
+    // Le compteur d'offres d'une pastille (CLAIM-131) n'entre pas dans son nom.
+    appuyes: [...s.querySelectorAll('button[aria-pressed="true"]')].map((b) => {
+      const c = b.cloneNode(true); c.querySelectorAll('.rg-tc').forEach((e) => e.remove()); return norm(c.textContent);
+    }),
     expertises: Object.fromEntries([...s.querySelectorAll('.rg-tags')].map((u) =>
       [u.dataset.metier, { visible: !u.hidden, valeurs: [...u.querySelectorAll('button')].map((b) => b.dataset.valeur) }])),
   };
@@ -113,7 +116,7 @@ test('Recherche guidée — choix, phrase, lien et nombre suivent le visiteur', 
       /* État de départ : Actuariat, IARD, toutes expertises. */
       await attendreNombre(await totalAPI('specialty=actuariat&branche=IARD'));
       let m = await page.evaluate(lire);
-      assert.equal(m.suivante, 'carte-france', 'la section précède « Partout en France »');
+      assert.equal(m.suivante, 'pour-debuter', 'la section précède « Pour débuter » (CLAIM-131)');
       assert.equal(m.titre, 'Par métier et par business');
       assert.equal(m.phrase, 'Je cherche un poste en Actuariat, branche IARD.');
       assert.equal(m.lien, '/job-board.html?specialite=actuariat&branche=IARD');

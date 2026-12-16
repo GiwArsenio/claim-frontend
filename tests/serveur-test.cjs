@@ -74,6 +74,12 @@ function reinitialiser() {
   etat.expertises = false;
 }
 
+/* Type d'employeur (CLAIM-131) : les fixtures portent companies.type ; on le
+   traduit dans le vocabulaire de l'API (companies.company_type). Une offre sans
+   type devient « job_board », pour vérifier que l'accueil l'écarte. */
+const TYPE_API = { assureur: 'assureur', conseil: 'cabinet_conseil', mutuelle: 'mutuelle', banque: 'bancassureur' };
+const typeEmployeur = (o) => (o.companies && (o.companies.company_type || TYPE_API[o.companies.type])) || 'job_board';
+
 /* ── Filtrage, comme le backend ──────────────────────────────────────────── */
 function filtrer(q) {
   let offres = TOUTES.slice();
@@ -105,8 +111,29 @@ function filtrer(q) {
   }
   const experience = q.get('experience');
   if (experience) offres = offres.filter((o) => experience.split(',').includes(o.experience_level));
+  const typeVoulu = q.get('company_type');
+  if (typeVoulu) offres = offres.filter((o) => typeVoulu.split(',').includes(typeEmployeur(o)));
 
   return offres;
+}
+
+/* Comme /stats/published.by_company_type de l'API : par type, les employeurs
+   et leur nombre d'offres, triés du plus grand au plus petit. */
+function parTypeEmployeur() {
+  const types = new Map();
+  for (const o of TOUTES) {
+    const t = typeEmployeur(o);
+    if (!types.has(t)) types.set(t, new Map());
+    const nom = (o.companies && o.companies.name) || o.source;
+    const slug = (o.companies && o.companies.slug) || o.source;
+    const e = types.get(t);
+    if (!e.has(slug)) e.set(slug, { name: nom, slug, jobs: 0 });
+    e.get(slug).jobs += 1;
+  }
+  return [...types].map(([type, e]) => {
+    const companies = [...e.values()].sort((a, b) => b.jobs - a.jobs);
+    return { type, jobs: companies.reduce((s, c) => s + c.jobs, 0), companies };
+  }).sort((a, b) => b.jobs - a.jobs);
 }
 
 function repondreJSON(res, code, objet) {
@@ -176,7 +203,22 @@ async function traiterAPI(req, res, url) {
       by_specialty: { actuariat: 21, souscription_technique: 6, ia_data: 11 },
       classified_jobs: 38,
       ...(etat.nouvelles7j ? { new_jobs_7d: etat.nouvelles7j } : {}),
+      by_company_type: parTypeEmployeur(),
     });
+    return;
+  }
+
+  /* Facettes d'expertise (CLAIM-131) : pour chaque expertise, le total de
+     /jobs avec les mêmes filtres plus expertise=<valeur>. */
+  if (chemin === '/jobs/facettes') {
+    const base = filtrer(q);
+    const expertise = {};
+    if (etat.expertises) {
+      for (const o of base) {
+        for (const x of avecExpertises(o).expertises || []) expertise[x] = (expertise[x] || 0) + 1;
+      }
+    }
+    repondreJSON(res, 200, { total: base.length, expertise });
     return;
   }
 
