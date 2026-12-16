@@ -691,14 +691,21 @@ html[data-theme="nuit"] select.chip {
   .qr-plus { background: var(--encre-forte); color: var(--surface); font-size: .6875rem; font-weight: 800; }
   .qr-barre { width: 64%; max-width: 3.5rem; height: max(2.75rem, calc(var(--part) * .78)); display: flex; justify-content: center;
               border-top-left-radius: 9999px; border-top-right-radius: 9999px;
-              background: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 60%), var(--teal-fond);
+              background: var(--teal-fond);
               transition: transform .15s ease; }
   .qr-n { margin-top: .55rem; color: var(--blanc); font-size: 1.05rem; font-weight: 700; }
   .qr-lien:hover .qr-barre { transform: translateY(-4px); background: var(--corail-bouton); }
   /* De nuit, --teal-fond se confond avec le fond : un teal plus clair, texte blanc lisible (≥ 4,5:1). */
-  html[data-theme="nuit"] .qr-barre { background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 60%), #2a6f78; }
+  html[data-theme="nuit"] .qr-barre { background: #2a6f78; }
   html[data-theme="nuit"] .qr-lien:hover .qr-barre { background: var(--corail-bouton); }
   html[data-theme="nuit"] .qr-logo.ini { background: #2a6f78; }
+  /* Comme les logos des cartes d'offres : fond du thème, logo inversé la nuit
+     sauf s'il est dessiné pour un fond sombre. */
+  .qr-logo.fond-logo { background: var(--surface-2); }
+  html[data-theme="nuit"] .qr-logo.fond-logo.logo-inversable img { filter: invert(1) hue-rotate(180deg); }
+  html[data-theme="nuit"] .qr-plus { background: var(--surface-2); color: var(--encre-forte); }
+  .qr-vh { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+           overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   .qr-legende { display: flex; flex-direction: column; align-items: center; text-align: center; padding: .55rem 0 .2rem; }
   .qr-nom { font-size: .8125rem; font-weight: 800; color: var(--encre-forte); hyphens: auto; }
   .qr-emp { font-size: .75rem; color: var(--gris); }
@@ -726,7 +733,7 @@ html[data-theme="nuit"] select.chip {
   .bl-ic { width: 2rem; height: 2rem; border-radius: var(--r-m); background: var(--blanc); display: grid; place-items: center; flex: none; }
   .bl-texte { margin: 0; flex: 1 1 18rem; font-size: .9375rem; }
   .bl-texte b { font-weight: 800; margin-right: .35rem; }
-  .bl-texte span { color: #d6e6f5; }
+  .bl-texte span { color: #eaf2fb; }
   .bl-bouton { appearance: none; cursor: pointer; border: 0; border-radius: 9999px; background: var(--blanc); color: #0a66c2;
                font: inherit; font-weight: 800; padding: .45rem 1.1rem; white-space: nowrap; }
   .bl-bouton:hover { background: #e8f1fb; }
@@ -2439,8 +2446,10 @@ function dessinerQuiRecrute(stats) {
   const echap = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const logo = (e) => {
     const src = annuaire && annuaire.logoEntreprise ? annuaire.logoEntreprise(e.slug) : null;
-    const sombre = src && annuaire.logoSurFondSombre && annuaire.logoSurFondSombre(e.slug) ? ' sombre' : '';
-    if (src) return `<span class="qr-logo${sombre}" title="${echap(e.name)}"><img src="${echap(src)}" alt="" width="26" height="26" loading="lazy" decoding="async"></span>`;
+    const sombre = src && annuaire.logoSurFondSombre && annuaire.logoSurFondSombre(e.slug);
+    const inversable = !sombre && (!annuaire.logoInversable || annuaire.logoInversable(e.slug));
+    const classes = sombre ? ' sombre' : ` fond-logo${inversable ? ' logo-inversable' : ''}`;
+    if (src) return `<span class="qr-logo${classes}" title="${echap(e.name)}"><img src="${echap(src)}" alt="${echap(e.name)}" width="26" height="26" loading="lazy" decoding="async"></span>`;
     const ini = annuaire && annuaire.initiales ? annuaire.initiales(e.name) : String(e.name || '?').slice(0, 2).toUpperCase();
     return `<span class="qr-logo ini" title="${echap(e.name)}">${echap(ini)}</span>`;
   };
@@ -2451,18 +2460,19 @@ function dessinerQuiRecrute(stats) {
     const reste = t.companies.length - premiers.length;
     const nom = TYPES_EMPLOYEUR[t.type];
     const noms = t.companies.slice(0, 3).map((e) => e.name).join(', ') + (t.companies.length > 3 ? '…' : '');
-    return `<li><a class="qr-lien" href="/job-board.html?type_employeur=${encodeURIComponent(t.type)}"
-      aria-label="${echap(nom)} : ${pl(t.jobs, 'offre')} chez ${pl(t.companies.length, 'employeur')} (${echap(noms)})">
+    // Nom du lien = texte visible (règle « label-content-name-mismatch ») ;
+    // les noms des premiers employeurs sont dans le title.
+    return `<li><a class="qr-lien" href="/job-board.html?type_employeur=${encodeURIComponent(t.type)}" title="${echap(noms)}">
       <span class="qr-col"><span class="qr-logos" aria-hidden="true">${premiers.map(logo).join('')}${reste > 0 ? `<span class="qr-plus">+${reste}</span>` : ''}</span>
-      <span class="qr-barre" style="--part:${(t.jobs / max * 100).toFixed(1)}%" aria-hidden="true"><span class="qr-n">${fr(t.jobs)}</span></span></span>
-      <span class="qr-legende" aria-hidden="true"><span class="qr-nom">${echap(nom)}</span><span class="qr-emp">${pl(t.companies.length, 'employeur')}</span></span>
+      <span class="qr-barre" style="--part:${(t.jobs / max * 100).toFixed(1)}%"><span class="qr-n">${fr(t.jobs)}<span class="qr-vh"> ${t.jobs > 1 ? 'offres' : 'offre'}, </span></span></span></span>
+      <span class="qr-legende"><span class="qr-nom">${echap(nom)}</span><span class="qr-vh">, </span><span class="qr-emp">${pl(t.companies.length, 'employeur')}</span></span>
     </a></li>`;
   }).join('');
   // Un logo qui ne se charge pas laisse place aux initiales, jamais une image cassée.
   graphe.querySelectorAll('.qr-logo img').forEach((img) => img.addEventListener('error', () => {
     const pastille = img.parentElement;
     const nom = pastille.title || '?';
-    pastille.classList.remove('sombre'); pastille.classList.add('ini');
+    pastille.classList.remove('sombre', 'fond-logo', 'logo-inversable'); pastille.classList.add('ini');
     pastille.textContent = annuaire && annuaire.initiales ? annuaire.initiales(nom) : nom.slice(0, 2).toUpperCase();
   }, { once: true }));
   graphe.style.setProperty('--qr-nb', types.length);
