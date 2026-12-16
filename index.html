@@ -671,6 +671,9 @@ html[data-theme="nuit"] select.chip {
      cachée tant que l'API ne publie pas ce champ. Au bureau, des colonnes
      arrondies surmontées des logos des deux premiers employeurs (« D3 »,
      choisi le 16/12/2026) ; sous 640 px, des barres horizontales. */
+  .qr-graphe[hidden] { display: none; }
+  .qr-employeurs { margin-top: 1.8rem; }
+  .qr-employeurs-titre { margin: 0 0 .7rem; font-weight: 700; color: var(--encre); }
   .qr-graphe { list-style: none; margin: 0; padding: 0; display: grid;
                grid-template-columns: repeat(var(--qr-nb, 10), minmax(0, 1fr)); gap: .9rem;
                border-bottom: 2px solid var(--encre-forte); }
@@ -1567,16 +1570,23 @@ html[data-theme="nuit"] body {
      /stats/published (champ by_company_type) ; reste caché si l'API ne le publie pas.
      Les employeurs classés « job_board » sont écartés : la règle du projet est de ne
      relever que les sites des employeurs. -->
-<section class="surface" id="qui-recrute" aria-labelledby="titre-qui-recrute" hidden>
+<section class="surface" id="qui-recrute" aria-labelledby="titre-qui-recrute">
   <div class="env">
     <div class="panneau">
     <div class="tete">
       <div>
         <h2 class="titre-trait" id="titre-qui-recrute">Qui recrute&nbsp;?</h2>
-        <p id="qr-sous">Les offres en ligne aujourd'hui, par type d'employeur.</p>
+        <p id="qr-sous">Les employeurs dont les annonces sont relevées chaque matin.</p>
       </div>
     </div>
-    <ul class="qr-graphe" id="qr-graphe" aria-label="Offres par type d'employeur"></ul>
+    <ul class="qr-graphe" id="qr-graphe" aria-label="Offres par type d'employeur" hidden></ul>
+    <!-- Les logos de tous les employeurs (ex-section « Ils recrutent en ce moment »,
+         fusionnée ici le 16/12/2026). Ils viennent de l'annuaire du site, pas de l'API :
+         ils restent affichés même si les statistiques ne répondent pas. -->
+    <div class="qr-employeurs">
+      <p class="qr-employeurs-titre">Tous les employeurs relevés chaque matin</p>
+      <div class="employeurs" id="employeurs"></div>
+    </div>
   </div>
     </div>
 </section>
@@ -1793,20 +1803,6 @@ html[data-theme="nuit"] body {
       </details>
       </div>
     </div>
-    </div>
-  </div>
-</section>
-
-<section class="surface">
-  <div class="env">
-    <div class="panneau">
-    <div class="tete">
-      <div>
-        <h2 class="titre-trait">Ils recrutent en ce moment sur Claim!</h2>
-        <p id="compte-employeurs">Les employeurs dont les annonces sont relevées chaque matin.</p>
-      </div>
-    </div>
-    <div class="employeurs" id="employeurs"></div>
     </div>
   </div>
 </section>
@@ -2219,10 +2215,6 @@ async function chargerChiffres() {
     document.getElementById('chiffre-sources').textContent = `${stats.sources_tracked} employeurs`;
   }
 
-  const compte = document.getElementById('compte-employeurs');
-  if (compte) {
-    compte.textContent = `${stats.companies_hiring} employeurs recrutent en ligne aujourd'hui.`;
-  }
   const lien = document.getElementById('lien-board');
   if (lien) lien.textContent = `Voir les ${stats.jobs_online} offres →`;
 
@@ -2522,7 +2514,7 @@ function dessinerQuiRecrute(stats) {
   graphe.style.setProperty('--qr-nb', types.length);
   document.getElementById('qr-sous').textContent =
     `${pl(offres, 'offre')} en ligne aujourd'hui chez ${pl(employeurs, 'employeur')}, par type.`;
-  section.hidden = false;
+  graphe.hidden = false;
 }
 
 // ── LinkedIn dans le pied de page (CLAIM-131) ───────────────────────────
