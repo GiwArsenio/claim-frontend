@@ -130,11 +130,33 @@ test('Qui recrute ? — types, offres et employeurs de /stats/published', async 
   });
 });
 
-test('Qui recrute ? — section cachée quand les statistiques ne répondent pas', async () => {
+test('Qui recrute ? — sans statistiques, le graphe est caché mais les logos restent', async () => {
   await avecPage(BUREAU, { controle: { statsKO: true } }, async (page) => {
     await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(2000);
-    assert.equal(await page.$eval('#qui-recrute', (s) => s.hidden), true);
+    await page.waitForSelector('#qui-recrute #employeurs .employeurs-piste li', { state: 'attached', timeout: 15000 });
+    await page.waitForTimeout(1500);
+    assert.equal(await page.$eval('#qr-graphe', (g) => g.hidden), true, 'pas de graphe vide');
+    assert.equal(await page.isVisible('#qr-graphe'), false);
+    assert.equal(await page.isVisible('#qui-recrute #employeurs'), true, 'les logos restent visibles');
+  });
+});
+
+test('Qui recrute ? — les logos des employeurs sont dans la même carte, l\'ancienne section a disparu', async () => {
+  await avecPage(BUREAU, {}, async (page) => {
+    await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#qr-graphe:not([hidden]) .qr-lien', { timeout: 15000 });
+    const r = await page.evaluate(() => ({
+      dansLaCarte: !!document.querySelector('#qui-recrute .panneau #employeurs'),
+      ordre: !!(document.querySelector('#qr-graphe').compareDocumentPosition(document.querySelector('#employeurs')) & Node.DOCUMENT_POSITION_FOLLOWING),
+      titre: document.querySelector('.qr-employeurs-titre').textContent.trim(),
+      ancienne: [...document.querySelectorAll('h2')].some((h) => /Ils recrutent en ce moment/.test(h.textContent)),
+      nbEmployeurs: document.querySelectorAll('#employeurs').length,
+    }));
+    assert.equal(r.dansLaCarte, true);
+    assert.equal(r.ordre, true, 'les logos viennent sous le graphe');
+    assert.equal(r.titre, 'Tous les employeurs relevés chaque matin');
+    assert.equal(r.ancienne, false, 'plus de section « Ils recrutent en ce moment »');
+    assert.equal(r.nbEmployeurs, 1);
   });
 });
 
