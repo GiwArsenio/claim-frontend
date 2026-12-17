@@ -758,9 +758,24 @@ ${BLOC_CONSENTEMENT}
     var d = window.__claimMesure || {};
     if (typeof gtag !== 'function') return;
     var p = {};
+    // items est une liste d'objets (format e-commerce de GA4) : la convertir
+    // en texte enverrait « [object Object] » et perdrait le nom de l'offre.
+    // Chaque champ de chaque élément est borné à 100 caractères, comme les
+    // autres paramètres.
+    function borne(v) { return String(v).slice(0, 100); }
     Object.keys(d).forEach(function (k) {
       if (d[k] === '' || d[k] == null) return;
-      p[k] = String(d[k]).slice(0, 100);
+      if (Array.isArray(d[k])) {
+        p[k] = d[k].map(function (el) {
+          var o = {};
+          Object.keys(el || {}).forEach(function (c) {
+            if (el[c] !== '' && el[c] != null) o[c] = borne(el[c]);
+          });
+          return o;
+        });
+        return;
+      }
+      p[k] = borne(d[k]);
     });
     // Entrée sur une page d'offre : c'est la consultation.
     gtag('event', 'view_item', p);
