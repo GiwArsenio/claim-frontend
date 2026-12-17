@@ -276,14 +276,14 @@
       zone.innerHTML = '<p class="vide">Aucune source activée lue.</p>';
       return;
     }
-    const rang = { erreur: 0, bloquee: 1, jamais: 2, retard: 3, ok: 4 };
+    const rang = { erreur: 0, bloquee: 1, jamais: 2, indisponible: 3, retard: 4, ok: 5 };
     const triees = [...donnees.sources].sort((a, b) => {
       const d = (rang[a.etat] ?? 9) - (rang[b.etat] ?? 9);
       return d !== 0 ? d : (b.total_found || 0) - (a.total_found || 0);
     });
-    const libelles = { ok: 'à jour', retard: 'en retard', erreur: 'en erreur', bloquee: 'bloquée', jamais: 'jamais' };
+    const libelles = { ok: 'à jour', retard: 'en retard', erreur: 'en erreur', bloquee: 'bloquée', jamais: 'jamais', indisponible: 'page indisponible' };
     zone.innerHTML = triees.slice(0, 6).map((s) => {
-      const ton = s.etat === 'ok' ? 'ok' : (s.etat === 'retard' ? 'attention' : 'critique');
+      const ton = s.etat === 'ok' ? 'ok' : (s.etat === 'retard' || s.etat === 'indisponible' ? 'attention' : 'critique');
       return `<div class="ligne-source">
         <span><span class="ligne-source__nom">${echapper(s.source_slug)}</span><span class="ligne-source__ats">${echapper(s.ats_type || '')}</span></span>
         ${eticelle(s.etincelle, jours)}
@@ -536,8 +536,8 @@
       corps.innerHTML = '<tr><td colspan="5" class="vide">Aucune source activée lue.</td></tr>';
       return;
     }
-    const libelles = { ok: ['à jour', 'ok'], retard: ['en retard', 'attention'], erreur: ['en erreur', 'critique'], bloquee: ['bloquée', 'critique'], jamais: ['jamais collectée', 'critique'] };
-    const rang = { erreur: 0, bloquee: 1, jamais: 2, retard: 3, ok: 4 };
+    const libelles = { ok: ['à jour', 'ok'], retard: ['en retard', 'attention'], erreur: ['en erreur', 'critique'], bloquee: ['bloquée', 'critique'], jamais: ['jamais collectée', 'critique'], indisponible: ['page indisponible', 'attention'] };
+    const rang = { erreur: 0, bloquee: 1, jamais: 2, indisponible: 3, retard: 4, ok: 5 };
     const triees = [...donnees.sources].sort((a, b) => (rang[a.etat] ?? 9) - (rang[b.etat] ?? 9) || a.source_slug.localeCompare(b.source_slug));
     corps.innerHTML = triees.map((s) => {
       const [texte, ton] = libelles[s.etat] || ['inconnu', 'inconnu'];
