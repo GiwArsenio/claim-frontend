@@ -166,10 +166,13 @@ assert.ok(!zone.includes('desc-source') && !zone.includes('pied'),
   'le corps et le pied ne doivent pas etre figes');
 
 // ── La fiche suit l'ordre du modèle ──
-const ordre = ['dtitle', 'dco', 'pastilles', 'pied'].map(c => fiche.indexOf('class="' + c));
-assert.ok(ordre.every(i => i >= 0), 'les quatre blocs doivent être présents');
+// Le pied (liens « Claim! » et « l'annonce d'origine ») a été retiré le
+// 17/12/2026 : la fiche se termine sur le corps de l'annonce.
+const ordre = ['dtitle', 'dco', 'pastilles'].map(c => fiche.indexOf('class="' + c));
+assert.ok(ordre.every(i => i >= 0), 'les trois blocs doivent être présents');
 assert.deepEqual(ordre, [...ordre].sort((a, b) => a - b),
-  "l'ordre est titre, entreprise, pastilles, puis corps et pied");
+  "l'ordre est titre, entreprise, pastilles, puis corps");
+assert.ok(!fiche.includes('class="pied"'), 'la fiche du board n\'a plus de pied');
 
 // ── La page blanche reprend exactement la colonne de gauche en marge droite ──
 // La fiche se recentre dans la fenêtre : autant de gris de part et d'autre.
@@ -247,7 +250,9 @@ for (const geste of ['class="dact"', 'class="bap"', 'class="bsh', 'Postuler', 'p
   assert.ok(fiche.includes(geste), `la fiche doit porter « ${geste} »`);
 }
 // Le geste abandonné, lui, ne revient pas.
-for (const retire of ['Postuler maintenant', "Lien de l'offre", '${jevProposalHtml(j)}']) {
+// Liens du bas de fiche retirés le 17/12/2026 (décision du propriétaire) :
+// « Postuler » est la seule sortie vers l'annonce d'origine.
+for (const retire of ['Postuler maintenant', "Lien de l'offre", '${jevProposalHtml(j)}', 'Offre publiée sur', "l'annonce d'origine</a>"]) {
   assert.ok(!fiche.includes(retire), `la fiche ne doit plus contenir « ${retire} »`);
 }
 // ...et les fonctions restent dans le code.

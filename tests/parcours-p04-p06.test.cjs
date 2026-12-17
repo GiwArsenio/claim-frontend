@@ -595,13 +595,13 @@ test('P06 — un lien profond ouvre la bonne fiche', async () => {
         'la fiche autonome ne montre pas la description de l\'offre'
       );
 
-      /* La fiche autonome renvoie a l'Annonce d'origine : la candidature
-         passe par la source, et la page n'invente pas de candidature. */
+      /* La fiche autonome renvoie a l'annonce d'origine par le bouton
+         « Postuler » : la candidature passe par la source, et la page
+         n'invente pas de candidature. Les liens du bas de fiche (« Claim! »
+         et « l'annonce d'origine ») ont ete retires le 17/12/2026. */
       const source = await page.evaluate(() => {
-        const a = Array.from(document.querySelectorAll('a')).find(
-          (x) => /annonce d'origine/i.test(x.textContent || '')
-        );
-        return a ? a.getAttribute('href') : null;
+        const a = document.querySelector('a.bap[data-sortie="annonce"]');
+        return a && /postuler/i.test(a.textContent || '') ? a.getAttribute('href') : null;
       });
       assert.ok(
         source && /^https?:\/\//.test(source),
