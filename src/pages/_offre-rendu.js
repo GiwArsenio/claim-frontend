@@ -702,11 +702,7 @@ ${BLOC_CONSENTEMENT}
   ${corps || '<p>Description non disponible.</p>'}
   ${competences}
   ${original}
-  <div class="pied">
-    Offre publiée sur <a href="${SITE_URL}/">Claim!</a>.
-    ${logoParHunter ? `Logo : <a href="https://hunter.io" rel="noopener" target="_blank">Hunter.io</a>.` : ''}
-    ${job.source_url ? `Source : <a href="${echapper(job.source_url)}" rel="nofollow noopener" target="_blank" data-sortie="annonce">l'annonce d'origine</a>.` : ''}
-  </div>
+  ${logoParHunter ? `<div class="pied">Logo : <a href="https://hunter.io" rel="noopener" target="_blank">Hunter.io</a>.</div>` : ''}
 </main>
 </div>
 <script>
