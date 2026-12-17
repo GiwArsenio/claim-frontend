@@ -10,15 +10,47 @@ export const ORIGINE_MARCHE = 'https://claimyourjob.com';
 const redirect = (path, search = '') => Response.redirect(`${ORIGINE_MARCHE}${path}${search}`, 301);
 const sansMarche = path => path === '/fr' ? '/' : path.startsWith('/fr/') ? path.slice(3) : path;
 
+// Politique de contenu en mode RAPPORT SEUL (CLAIM-135, 17/12/2026) : le
+// navigateur signale dans la console ce qu'elle bloquerait, sans rien bloquer.
+// Pas de report-uri : aucun envoi vers un service externe. Liste établie en
+// recensant ce que chargent les pages (*.html, assets/, src/pages/) :
+//  - API Claim! (Railway) : connect-src ;
+//  - Google Analytics 4 (gtag, après accord) : googletagmanager + google-analytics ;
+//  - Microsoft Clarity (après accord) : *.clarity.ms, c.bing.com ;
+//  - logos : logos.hunter.io, favicons Google (www.google.com/s2 redirige vers
+//    *.gstatic.com), un logo fourni par mutuelledesmotards.fr, logos/ local ;
+//  - polices auto-hébergées (assets/polices) : font-src 'self'.
+// DETTE : 'unsafe-inline' pour les scripts (blocs <script> et attributs
+// onclick… dans les pages) et pour les styles (balises <style>, attributs
+// style=). Le retirer demande de sortir ces scripts dans des fichiers ou de
+// poser des empreintes (hash) ; à faire avant de rendre la politique bloquante.
+export const POLITIQUE_CONTENU = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
+  "img-src 'self' data: https://logos.hunter.io https://www.google.com https://*.gstatic.com"
+    + ' https://www.mutuelledesmotards.fr https://www.googletagmanager.com https://*.google-analytics.com'
+    + ' https://*.clarity.ms https://c.bing.com',
+  "connect-src 'self' https://claim-api-production-06b3.up.railway.app https://*.google-analytics.com"
+    + ' https://*.analytics.google.com https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com',
+  "frame-src 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self' mailto:",
+  "frame-ancestors 'self'",
+].join('; ');
+
 // En-têtes de sécurité ajoutés à toutes les réponses (CLAIM-72, 17/12/2026).
 // HSTS d'abord court (1 jour), sans sous-domaines ni préchargement : on
-// l'allonge une fois vérifié. La CSP n'est pas encore posée : le site charge
-// Google Analytics, Clarity et des logos externes (CLAIM-44).
+// l'allonge une fois vérifié. La CSP n'est posée qu'en mode rapport seul
+// (CLAIM-135) : aucune ressource n'est bloquée.
 export const ENTETES_SECURITE = {
   'Strict-Transport-Security': 'max-age=86400',
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'SAMEORIGIN',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Content-Security-Policy-Report-Only': POLITIQUE_CONTENU,
 };
 
 export function avecEntetesSecurite(reponse) {

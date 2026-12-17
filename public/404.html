@@ -518,10 +518,11 @@ en documentation).
     <div class="consent-corps">
       <span class="consent-sceau" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></svg></span>
       <div>
-        <p class="consent-titre" id="consent-titre">Mesure d'audience</p>
+        <p class="consent-titre" id="consent-titre">Mesure d'audience et parcours</p>
         <p class="consent-texte" id="consent-texte"><span class="consent-long">Claim! mesure la fréquentation
-           du site avec Google Analytics. Aucun cookie publicitaire n'est déposé,
-           et aucune donnée n'est partagée avec un tiers.</span><span class="consent-court">Mesure d'audience, avec votre accord seulement. Aucun cookie publicitaire. <a href="/confidentialite.html">En savoir plus</a></span></p>
+           du site avec Google Analytics. Avec votre accord seulement, Microsoft
+           Clarity enregistre des parcours anonymisés pour repérer ce qui bloque.
+           Aucun cookie publicitaire, aucune revente de données.</span><span class="consent-court">Mesure d'audience, avec votre accord. <a href="/confidentialite.html">En savoir plus</a></span></p>
       </div>
     </div>
     <div class="consent-boutons">
@@ -561,22 +562,22 @@ en documentation).
   background: var(--teal-clair); border: 1px solid var(--teal-bord);
   color: var(--teal);
 }
-.consent-sceau .ms { font-size: 20px; }
+.consent-sceau .ic { width: 20px; height: 20px; }
 
 .consent-titre {
-  margin: 0 0 .1rem; font-size: .95rem; font-weight: 700;
+  margin: 0 0 .1rem; font-size: .9375rem; font-weight: 700;
   color: var(--encre); line-height: 1.35; letter-spacing: -.005em;
 }
 .consent-texte {
-  margin: 0; font-size: .845rem; color: var(--gris);
+  margin: 0; font-size: .8125rem; color: var(--gris);
   line-height: 1.55; max-width: 48rem;
 }
 
 .consent-boutons { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 
 .consent button {
-  font: inherit; font-size: .845rem; font-weight: 600;
-  height: 40px; padding: 0 1.1rem; border-radius: .5rem;
+  font: inherit; font-size: .8125rem; font-weight: 600;
+  height: 40px; padding: 0 1.1rem; border-radius: var(--r-m);
   cursor: pointer; white-space: nowrap;
   transition: background .15s ease, border-color .15s ease, color .15s ease;
 }
@@ -598,7 +599,7 @@ en documentation).
 @media (max-width: 780px) {
   .consent { padding: .95rem 0; }
   .consent-interieur { grid-template-columns: 1fr; padding: 0 1.1rem; gap: .8rem; }
-  .consent-texte { font-size: .82rem; }
+  .consent-texte { font-size: .8125rem; }
   .consent-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
   .consent button { height: 42px; padding: 0 .75rem; }
   .consent-sceau, .consent-titre, .consent-long { display: none; }
@@ -606,6 +607,12 @@ en documentation).
   .consent-court a { color: var(--teal); font-weight: 600; text-decoration: underline; }
   .consent { padding: .7rem 0; }
   .consent-interieur { gap: .55rem; }
+  /* Téléphone : une carte détachée des bords, plus basse (12/12/2026). */
+  .consent { left: .7rem; right: .7rem; bottom: .7rem; padding: .6rem 0; border: 1px solid var(--bord-carte);
+    border-radius: var(--r-m); box-shadow: var(--ombre-forte); }
+  .consent-interieur { padding: 0 .8rem; gap: .5rem; }
+  .consent-texte { font-size: .75rem; }
+  .consent button { height: 44px; }
 }
 
   /* ══ EN-TÊTE ET PIED — alignés sur le board ══ */
