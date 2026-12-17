@@ -546,4 +546,14 @@ verifier("l'onglet Traitements ne déclenche aucune action et échappe tout le j
   }
 });
 
+// Page d'offres indisponible chez l'employeur (claim-api PR #319, 17/12/2026) :
+// ni erreur, ni « inconnu ». Les deux tableaux de sources doivent la nommer.
+verifier("l'état « indisponible » est nommé et classé « attention »", () => {
+  const client = lire('assets/monitoring.js');
+  assert.match(client, /indisponible: 'page indisponible'/, "l'aperçu doit nommer l'état");
+  assert.match(client, /indisponible: \['page indisponible', 'attention'\]/, 'le tableau doit nommer l\'état');
+  assert.match(client, /s\.etat === 'indisponible' \? 'attention'/, "l'aperçu ne doit pas le marquer critique");
+  assert.equal((client.match(/indisponible: 3/g) || []).length, 2, "l'état doit être trié dans les deux tableaux");
+});
+
 console.log(`\n${controles} contrôles passés.`);
