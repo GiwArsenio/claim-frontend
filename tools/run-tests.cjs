@@ -84,6 +84,7 @@ const FAMILLES = {
     'tests/fiche_rendu_immediat.test.cjs',
     'tests/fiche_style_offre.test.cjs',
     'tests/fiche_sans_liens_pied.test.cjs',
+    'tests/mesure_items_offre.test.cjs',
     'tests/normalisation_offre.test.cjs',
     'tests/rail_fiche.test.cjs',
     'tests/familles_competences_alignees.test.cjs',
