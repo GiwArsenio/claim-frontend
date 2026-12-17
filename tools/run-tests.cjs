@@ -69,6 +69,7 @@ const FAMILLES = {
     'tests/mesure_hors_tests.test.cjs',
     'tests/adresses-internationales.test.cjs',
     'tests/migration-fr.test.cjs',
+    'tests/entetes-securite.test.cjs',
     'tests/mesure_items.test.cjs',
     'tests/params_mesure.test.cjs',
     // Absents volontairement : tests/aide-parcours.cjs, captures-reference.cjs et

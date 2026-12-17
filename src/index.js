@@ -10,8 +10,34 @@ export const ORIGINE_MARCHE = 'https://claimyourjob.com';
 const redirect = (path, search = '') => Response.redirect(`${ORIGINE_MARCHE}${path}${search}`, 301);
 const sansMarche = path => path === '/fr' ? '/' : path.startsWith('/fr/') ? path.slice(3) : path;
 
+// En-têtes de sécurité ajoutés à toutes les réponses (CLAIM-72, 17/12/2026).
+// HSTS d'abord court (1 jour), sans sous-domaines ni préchargement : on
+// l'allonge une fois vérifié. La CSP n'est pas encore posée : le site charge
+// Google Analytics, Clarity et des logos externes (CLAIM-44).
+export const ENTETES_SECURITE = {
+  'Strict-Transport-Security': 'max-age=86400',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+};
+
+export function avecEntetesSecurite(reponse) {
+  // Les réponses de Response.redirect() ont des en-têtes figés : on recopie.
+  const sortie = new Response(reponse.body, reponse);
+  for (const [nom, valeur] of Object.entries(ENTETES_SECURITE)) {
+    if (!sortie.headers.has(nom)) sortie.headers.set(nom, valeur);
+  }
+  return sortie;
+}
+
 export default {
   async fetch(request, env) {
+    return avecEntetesSecurite(await router(request, env));
+  }
+};
+
+// Routeur : renvoie la réponse, les en-têtes de sécurité sont ajoutés par fetch().
+async function router(request, env) {
     const url = new URL(request.url);
     const chemin = url.pathname;
     const nu = sansMarche(chemin);
@@ -84,8 +110,7 @@ export default {
       return rendreOffre(slug, env);
     }
     return servirStatique(request, env, nu === '/' ? '/index.html' : nu);
-  }
-};
+}
 
 // Une page existe-t-elle vraiment dans les assets ? Sert à ne pas rediriger
 // vers /fr une adresse qui n'y mène nulle part.
