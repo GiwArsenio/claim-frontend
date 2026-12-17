@@ -68,6 +68,8 @@ test('aucune page ne charge Google Analytics sans la garde navigateur automatis√
     'index.html', 'job-board.html', 'claim-entreprises.html', 'claim-observatoire.html',
     'a-propos.html', 'cgu.html', 'confidentialite.html', 'contact.html',
     'api/offre.js', 'src/pages/_offre-rendu.js',
+    // La page d'erreur n'est pas copi√©e depuis la racine : elle vit dans public/.
+    'public/404.html',
   ];
   const fautes = [];
   for (const rel of cibles) {
