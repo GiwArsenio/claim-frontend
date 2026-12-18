@@ -133,6 +133,9 @@ const FAMILLES = {
     'tests/accueil_etat_erreur.test.cjs',
     'tests/employeurs_accessibles.test.cjs',
     'tests/cibles_tactiles.test.cjs',
+    // CLAIM-73 : zones touchables de 44 px (accueil, board, fiche) et menu de la fiche d'offre.
+    'tests/cibles_tactiles_pages.test.cjs',
+    'tests/fiche_menu.test.cjs',
     'tests/mobile_grille5.test.cjs',
     'tests/board_etat_erreur.test.cjs',
     'tests/pourquoi_structure.test.cjs',

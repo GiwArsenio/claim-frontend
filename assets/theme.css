@@ -440,6 +440,12 @@ html[data-theme="nuit"] .bascule-theme:hover {
 /* Barre d'en-tête absente ou masquée : le bouton se pose par-dessus la page. */
 .bascule-flottante { position: fixed; top: 1rem; right: 1rem; z-index: 400;
   box-shadow: var(--ombre-2); }
+/* De jour, la bascule est dessinée pour l'aplat teal de l'en-tête (icône
+   blanche sur voile blanc à 12 %). Posée sur une page blanche, elle devenait
+   un carré blanc vide : c'est ce qu'a vu l'audit du 04/12/2026 sur la fiche
+   d'offre (capture du 17/12/2026, CLAIM-73). Flottante, elle reprend donc
+   l'aplat de l'en-tête. La nuit, la règle html[data-theme="nuit"] gagne. */
+.bascule-flottante { background: var(--teal-fond); }
 
 /* ── LIEN D'ÉVITEMENT ────────────────────────────────────────────────────
    « Aller au contenu » : premier élément tabulable de chaque page, posé par
@@ -508,6 +514,52 @@ section.chantier[tabindex="-1"]:focus { outline: none; }
   .bascule-theme .ic { width: 20px; height: 20px; }
   #hd nav .btn-burger { width: 44px; height: 44px; }
   header#hd nav { padding-top: .5rem; padding-bottom: .5rem; }
+}
+
+/* ── Zones tactiles des petits éléments, au téléphone (CLAIM-73) ─────────────
+   Audit du 04/12/2026, remesuré le 17/12/2026 (Playwright, 390 × 844) : sur
+   l'accueil, le board et la fiche, des liens et des boutons mesuraient moins
+   de 44 × 44 px (logo 40 px, liens du pied 35 px, chips 34 px, « ← Toutes
+   les offres » 25 px…).
+
+   On agrandit la ZONE TOUCHABLE, pas le dessin : un pseudo-élément invisible,
+   centré sur l'élément, mesure au moins 44 × 44 px. Rien ne bouge à l'écran
+   (vérifié par comparaison de captures au pixel), et un élément déjà assez
+   grand garde exactement sa zone (max(100%, 44px)).
+
+   Les zones agrandies ne recouvrent jamais le dessin d'un voisin : l'écart
+   entre deux rangées de chips (6,4 px) dépasse le débord (5,2 px au plus),
+   ce que tests/cibles_tactiles_pages.test.cjs vérifie en touchant chaque
+   élément. Conséquence : deux rangées de chips se partagent l'écart, et une
+   chip de l'accueil (.rg-tag, 33,7 px dessinés) offre 39,5 px de haut, pas
+   44. Atteindre 44 demanderait d'écarter les rangées : c'est un choix de
+   mise en page, laissé au propriétaire.
+
+   Exceptions admises (WCAG 2.5.8) : un lien au milieu d'une phrase, dont le
+   crédit « Logos : Hunter.io » du pied. Le champ de recherche du board est
+   traité dans job-board.html (<label class="sf">). */
+@media (max-width: 768px) {
+  #hd .logo, #ft .ft-logo, #ft .ft-links a, #ft .ft-li,
+  .lien, .rg-choix, .rg-tag, .ville-puce,
+  .retour, .btn-back, .bap, .bsh, .filtre-entree, #load-more-btn, .seo-pagination a {
+    position: relative;
+  }
+  #hd .logo::after, #ft .ft-logo::after, #ft .ft-links a::after, #ft .ft-li::after,
+  .lien::after, .rg-choix::after, .rg-tag::after, .ville-puce::after,
+  .retour::after, .btn-back::after, .bap::after, .bsh::after, .filtre-entree::after,
+  #load-more-btn::after, .seo-pagination a::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+  /* Le logo du pied a une rangée de liens juste dessous (6,4 px d'écart) :
+     sa zone déborde vers le haut, où le pied a 10 px de marge intérieure,
+     et presque pas vers le bas, pour ne pas empiéter sur « À propos ». */
+  #ft .ft-logo::after { top: auto; bottom: -1px; transform: translateX(-50%); }
 }
 
 /* ── CORAIL : logo, lien actif, surlignage, étiquettes ───────────────────────
