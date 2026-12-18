@@ -395,17 +395,16 @@ a.ctitle { width: 100%; text-align: left; font-family: var(--police-titre); colo
 a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: var(--r-s); }
 .csub { font-size: .75rem; color: var(--gris); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cm { display: flex; flex-direction: column; gap: 4px; margin: 9px 0; }
-/* Ligne 1 de la carte (T10) : lieu, contrat, expérience, salaire. Ni pastille,
-   ni fond, ni bordure : une icône de 14 px, puis le texte. Règle des lignes
-   (assets/cartes-lignes.js) : 4 éléments au plus par ligne, 2 au moins ;
-    chaque ligne est un bloc à part (.cm-l) qui ne passe jamais
-   à la ligne d'elle-même. Un trait fin sépare deux éléments voisins d'une même
-   ligne : il est dessiné avant le second, jamais au début ni à la fin. Sur
-   téléphone comme sur bureau. Un texte trop long est coupé par « … » (son titre
-   le dit en entier). */
-.cm-l { display: flex; flex-wrap: nowrap; align-items: center; gap: 0 18px; min-width: 0; }
+/* Infos de la carte (CLAIM-140, 18/12/2026) : lieu, contrat, expérience, salaire,
+   télétravail, puis chaque avantage. Ni pastille, ni fond, ni bordure : une icône de
+   14 px, puis le texte. Une seule rangée qui se replie ; assets/cartes-lignes.js garde
+   2 lignes au plus sur téléphone, 1 sur ordinateur, et remplace le reste par « +X ».
+   Un trait fin sépare deux voisins d'une même ligne, jamais au début d'une ligne
+   (.debut-ligne, posé à la mesure). Un texte trop long est coupé par « … ». */
+.cm-l { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; min-width: 0; }
 .card-fact { position: relative; display: inline-flex; align-items: center; gap: 4px; flex: 0 1 auto; min-width: 0; max-width: 100%; }
-.card-fact + .card-fact::before { content: ""; position: absolute; left: -9px; top: 50%; width: 1px; height: 12px; margin-top: -6px; background: var(--bord-carte); }
+.card-fact[hidden] { display: none; }
+.card-fact + .card-fact:not(.debut-ligne)::before { content: ""; position: absolute; left: -9px; top: 50%; width: 1px; height: 12px; margin-top: -6px; background: var(--bord-carte); }
 .card-fact-value { color: var(--encre-forte); font-size: 12px; font-weight: 600; line-height: 16px; min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-fact .ic { flex: none; width: 14px; height: 14px; color: var(--gris-icone); }
@@ -413,14 +412,15 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 .etq { display: block; flex: 0 1 auto; min-width: 0; max-width: 100%; padding: 2px 8px; border: 1px solid transparent; border-radius: var(--r-s);
   font-size: 12px; font-weight: 600; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .etq[hidden] { display: none; }
-.etq--plus { flex: none; }
+.etq--plus { flex: none; background: var(--surface); border-color: var(--bord-carte); color: var(--teal-texte); }
+.card-fact--plus .card-fact-value { color: var(--teal-texte); font-weight: 700; }
 .etq--spec { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
 .etq--comp { background: var(--surface-2); border-color: var(--bord-carte); color: var(--encre-forte); }
-.etq--branche { background: transparent; border-style: dashed; }
-.etq--package { background: var(--vert-clair); border-color: var(--vert-bord); color: var(--vert-texte); }
+/* Business : le vert clair des anciennes pastilles d'avantages (CLAIM-140, 18/12/2026). */
+.etq--branche { background: var(--vert-clair); border-color: var(--vert-bord); color: var(--vert-texte); }
 .cmi { display: flex; align-items: center; gap: 3px; font-size: .75rem; color: var(--gris); font-weight: 600; }
 .ctags { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
-.ctags-l { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
+.ctags-l { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
 /* Le pied : les étiquettes et la date. La date se range à droite des étiquettes
    quand elle y tient ; sinon elle passe dessous, à droite. Elle ne recouvre
    jamais une étiquette et ne la tronque pas. */
@@ -581,14 +581,21 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 .pastille-ville { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
 .pastille-salaire { background: var(--vert-clair); border-color: var(--vert-bord); color: var(--vert-texte); }
 .pastille-specialite { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
-.pastille-branche { background: transparent; border-style: dashed; }
-.pastille-avantage { background: var(--vert-clair); border-color: var(--vert-bord); color: var(--vert-texte); }
+.pastille-branche { background: var(--vert-clair); border-color: var(--vert-bord); color: var(--vert-texte); }
+/* Haut de fiche (CLAIM-140) : lignes limitées (assets/cartes-lignes.js), le reste derrière « +X »,
+   un bouton qui montre tout. */
+.faits-offre > [hidden], .pastilles > [hidden] { display: none !important; }
+.plus-fait { appearance: none; border: 0; background: none; cursor: pointer; font: inherit; font-size: .875rem; font-weight: 700;
+  color: var(--teal-texte); padding: 0 .25rem; min-height: 24px; }
+.plus-pastille { appearance: none; cursor: pointer; font: inherit; padding: 3px 10px; border: 1px solid var(--bord-carte);
+  border-radius: var(--r-m); background: var(--surface); font-size: .75rem; font-weight: 700; color: var(--teal-texte); line-height: 1.4; }
+.plus-fait:focus-visible, .plus-pastille:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 /* Les faits de l'offre, comme la ligne 1 d'une carte : icône grise, texte. */
 .faits-offre { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1.1rem; margin-bottom: .7rem; }
 .faits-offre:empty { display: none; }
 /* Sans pastille de spécialité dessous, les faits gardent l'écart des pastilles. */
 .faits-offre:has(+ .pastilles:empty) { margin-bottom: 1.6rem; }
-.fait-offre { display: inline-flex; align-items: center; gap: .35rem; font-size: .875rem; font-weight: 600; color: var(--encre-forte); }
+.fait-offre { display: inline-flex; align-items: center; gap: .35rem; font-size: .875rem; font-weight: 600; color: var(--encre-forte); white-space: nowrap; }
 .fait-offre .ic { flex: none; width: 16px; height: 16px; color: var(--gris-icone); }
 
 /* Corps : même échelle et mêmes espacements que la page d'offre. */
@@ -3194,37 +3201,18 @@ const SKILLS_FAMILIES = {
 };
 /* FIN FAMILLES GENEREES */
 
-function skillLabels(j) {
-  const s = j.skills || {};
-  return Object.keys(SKILLS_FAMILIES).flatMap(f => (s[f] || []).map(l => ({ famille: f, label: l })));
-}
 
-// Ligne 2 de la carte : la spécialité (pastille teal, celle qui sert au
-// filtrage), puis les compétences (pastilles grises). UNE seule ligne, 4
-// éléments au plus ; tout le reste est dans une pastille « +N » dont le titre le
-// liste (assets/cartes-lignes.js) : aucune information n'est perdue en silence.
+// Pastilles de la carte (CLAIM-140, 18/12/2026) : le métier (teal), puis le
+// business (vert clair), puis les expertises (gris). Les outils repérés dans le
+// texte n'y sont plus (ils restent dans la fiche). assets/cartes-lignes.js garde
+// 2 lignes au plus ; le reste est dans « +X », dont le titre le liste.
 function cardTagsHtml(sp, j) {
   const elements = [];
   if (sp) elements.push({ html: cardSpecialtyHtml(sp), libelle: sp });
-  // « +Package » : pas de pastilles d'avantages sur la carte (décision du 14/12/2026).
-  if (aPackage(j)) elements.push({ html: '<span class="etq etq--comp etq--package" title="Package : intéressement, participation ou abondement">+Package</span>', libelle: '+Package' });
-  // Expertises puis branches (listes de libellés de l'API ; absentes d'une API
-  // plus ancienne : rien n'est ajouté).
-  [['expertises', 'etq--expertise', 'Expertise'], ['branches', 'etq--branche', 'Business']].forEach(([champ, classe, nom]) => {
+  [['branches', 'etq--branche', 'Business'], ['expertises', 'etq--expertise', 'Expertise']].forEach(([champ, classe, nom]) => {
     (Array.isArray(j[champ]) ? j[champ] : []).filter((x) => typeof x === 'string' && x.trim()).forEach((l) => {
       elements.push({ html: `<span class="etq etq--comp ${classe}" title="${nom} : ${escapeHtml(l)}">${escapeHtml(l)}</span>`, libelle: l });
     });
-  });
-  // Ordre : spécialité, puis les étiquettes corail (hors outils), puis les outils.
-  // Les familles hors outils sont en corail (décision du 08/12/2026) ; même
-  // règle que sur l'accueil (`etiquettesCarte` dans index.html).
-  const FAMILLES_NON_OUTILS = ['methodes', 'reglementation'];
-  const competences = skillLabels(j);
-  const nonOutils = competences.filter(x => FAMILLES_NON_OUTILS.includes(x.famille));
-  const outils = competences.filter(x => !FAMILLES_NON_OUTILS.includes(x.famille));
-  nonOutils.concat(outils).forEach(({ famille, label: l }) => {
-    const corail = FAMILLES_NON_OUTILS.includes(famille) ? ' etq--corail' : '';
-    elements.push({ html: `<span class="etq etq--comp${corail}" title="${escapeHtml(l)}">${escapeHtml(l)}</span>`, libelle: l });
   });
   return CARTES_LIGNES.etiquettesHtml(elements);
 }
@@ -3577,12 +3565,6 @@ function libelleTeletravail(j) {
   if (j && (j.remote_policy === 'remote' || j.remote_policy === 'full_remote')) return 'Télétravail total';
   return '';
 }
-// « +Package » (CLAIM-123) : au moins un parmi Intéressement, Participation,
-// Abondement. « Forfait mobilité » seul ne le déclenche pas.
-function aPackage(j) {
-  const a = Array.isArray(j && j.avantages) ? j.avantages : [];
-  return a.some((x) => x === 'Intéressement' || x === 'Participation' || x === 'Abondement');
-}
 function faitsOffreHtml(j) {
   const f = [];
   const lieu = formaterLieu(j.ville);
@@ -3595,17 +3577,23 @@ function faitsOffreHtml(j) {
   if (sal) f.push(faitOffreHtml('euro', 'Salaire', sal));
   const tt = libelleTeletravail(j);
   if (tt) f.push(faitOffreHtml('home', 'Télétravail', tt));
+  // Avantages (CLAIM-140) : sur la ligne d'infos, un élément par avantage.
+  listeAvantages(j).forEach((a) => f.push(faitOffreHtml('gift', 'Avantage', a)));
   return f.join('');
+}
+// Avantages envoyés par l'API (Intéressement, Participation, Abondement, Forfait mobilité).
+function listeAvantages(j) {
+  return (Array.isArray(j && j.avantages) ? j.avantages : []).filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim());
 }
 function pastillesOffreHtml(j) {
   const sp = specialtyLabel(j);
   // Expertises et branches : listes de libelles envoyees par l'API. Absentes
   // (API plus ancienne) ou vides : rien n'est affiche.
   const liste = (v) => (Array.isArray(v) ? v : []).filter((x) => typeof x === 'string' && x.trim());
+  // Ordre (CLAIM-140) : métier, business, expertises. Les avantages sont sur la ligne d'infos.
   return (sp ? `<span class="pastille pastille-specialite">${escapeHtml(sp)}</span>` : '')
-    + liste(j.avantages).map((x) => `<span class="pastille pastille-avantage">${escapeHtml(x.trim())}</span>`).join('')
-    + liste(j.expertises).map((x) => `<span class="pastille pastille-expertise">${escapeHtml(x.trim())}</span>`).join('')
-    + liste(j.branches).map((x) => `<span class="pastille pastille-branche">${escapeHtml(x.trim())}</span>`).join('');
+    + liste(j.branches).map((x) => `<span class="pastille pastille-branche">${escapeHtml(x.trim())}</span>`).join('')
+    + liste(j.expertises).map((x) => `<span class="pastille pastille-expertise">${escapeHtml(x.trim())}</span>`).join('');
 }
 
 function cardFactHtml(label, value, icone) {
@@ -3643,14 +3631,16 @@ function cardLocationHtml(j) {
 }
 
 function cardMetadataHtml(j) {
-  // Les faits : 4 par ligne au plus, 2 au moins, 2 lignes au plus
-  // (assets/cartes-lignes.js). Quatre faits tiennent sur une ligne, ou 2 + 2.
+  // Les infos (CLAIM-140) : une rangée qui se replie ; assets/cartes-lignes.js
+  // garde 2 lignes (téléphone) ou 1 (ordinateur) et met le reste dans « +X ».
   const contract = contratAffiche(j.contract_type);
   // Télétravail : seulement quand la source le dit (décision du propriétaire,
   // 12/12/2026). Absent ne veut pas dire « sur site ».
   const teletravail = libelleTeletravail(j);
   const faits = [cardLocationHtml(j), contract ? cardFactHtml('Contrat', contract, 'briefcase') : '',
     cardExperienceHtml(j), cardSalaryHtml(j), teletravail ? cardFactHtml('Télétravail', teletravail, 'home') : '']
+    // Avantages : un élément chacun, derrière l'icône cadeau (remplace l’ancienne pastille « Package »).
+    .concat(listeAvantages(j).map((a) => cardFactHtml('Avantage', a, 'gift')))
     .filter(Boolean).map(html => ({ html, libelle: '' }));
   if (!faits.length) return '';
   return `<div class="cm">${CARTES_LIGNES.html(CARTES_LIGNES.repartir(faits), 'cm-l')}</div>`;
@@ -3976,7 +3966,7 @@ function dessinerDetail(j, sansCorps) {
     <div class="dc">
       <button class="btn-back" onclick="closeDetail()">← Toutes les offres</button>
       <div class="d-entete">
-        <div class="d-entete-corps">
+        <div class="d-entete-corps fiche-haut">
           <h2 class="dtitle">${escapeHtml(enCasseDeTitre(j.title))}</h2>
           <div class="dco">${co.name || j.source}</div>
           <div class="faits-offre">${faitsOffreHtml(j)}</div>
@@ -4000,6 +3990,10 @@ function dessinerDetail(j, sansCorps) {
     </div>
     </div>
   `;
+  // Haut de fiche (CLAIM-140) : lignes limitées, le reste derrière « +X ». Mesuré après le dessin.
+  const haut = document.querySelector('#detail .fiche-haut');
+  CARTES_LIGNES.ajusterFiche(haut);
+  requestAnimationFrame(() => CARTES_LIGNES.ajusterFiche(haut));
 }
 
 // ── Préchargement ──────────────────────────────────────────────────────────

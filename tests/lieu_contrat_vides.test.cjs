@@ -85,7 +85,7 @@ function verifierFiche(nom, html, c) {
     function salaryLabel(){return '';} function specialtyLabel(){return '';}
     function cardExperienceHtml(){return '';} function cardSalaryHtml(){return '';}
     const TELETRAVAIL_LABELS = {};
-    ${['contratAffiche', 'cardFactHtml', 'cardLocationHtml', 'cardMetadataHtml', 'libelleTeletravail', 'faitOffreHtml', 'faitsOffreHtml', 'pastillesOffreHtml']
+    ${['contratAffiche', 'cardFactHtml', 'cardLocationHtml', 'cardMetadataHtml', 'libelleTeletravail', 'listeAvantages', 'faitOffreHtml', 'faitsOffreHtml', 'pastillesOffreHtml']
       .map((n) => extraire(board, n)).join('\n')}`, ctx);
   for (const [nom, c] of Object.entries(cas)) {
     ctx.j = c;
@@ -110,7 +110,7 @@ function verifierFiche(nom, html, c) {
   vm.runInContext(`${constContrats}
     const echapper = (v) => String(v == null ? '' : v);
     function labelExperience(){return '';} function labelSalaire(){return '';}
-    ${['libelleTeletravail', 'badge', 'badgeLieu', 'bandeauMetadonnees'].map((n) => extraire(accueil, n)).join('\n')}`, ctx2);
+    ${['libelleTeletravail', 'listeAvantages', 'badge', 'badgeLieu', 'bandeauMetadonnees'].map((n) => extraire(accueil, n)).join('\n')}`, ctx2);
   for (const [nom, c] of Object.entries(cas)) {
     ctx2.j = c;
     const b = vm.runInContext('bandeauMetadonnees(j)', ctx2);

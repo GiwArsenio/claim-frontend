@@ -3,8 +3,8 @@
 
    Le serveur de fixtures répond avec `city` alors que le front lit `ville`, et
    la plupart des offres n'ont ni spécialité curée, ni expérience, ni salaire,
-   ni compétences. Une carte réaliste en porte six ou sept : lieu, contrat,
-   expérience, salaire, spécialité, compétences.
+   ni business, ni expertise, ni avantage. Une carte réaliste en porte une dizaine :
+   lieu, contrat, expérience, salaire, télétravail, avantages ; métier, business, expertises.
 
    Une carte sur deux a des éléments manquants (sans salaire, sans compétences,
    sans spécialité, sans lieu…) : la mise en page doit les tenir (T10).
@@ -20,36 +20,46 @@ const SPECIALITES = ['actuariat', 'ia_data', 'souscription_technique'];
 const EXPERIENCES = ['junior', 'confirmed', 'senior', 'lead'];
 const SALAIRES = ['45–55 k€/an', '≥ 60 k€/an', '38–42 k€/an'];
 
-/* Compétences : toutes les familles que lisent le board et l'accueil. Les
-   listes sont de longueurs différentes pour exercer les règles de la ligne des étiquettes (4 au plus, « +N » compris) sur le board ET sur l'accueil, qui ne lit que deux familles : 1re offre 8 / 6 étiquettes (board / accueil) ; 2e 12 / 11 (« +5 » / « +4 ») ; 3e 5 / 5 ; 4e 9 / 6. */
-const COMPETENCES = [
-  { outils: ['Python', 'SQL', 'Excel'], data: ['Tableau / BI', 'Power BI'], reglementation: ['Solvabilité II', 'IFRS 17'] },
-  { outils: ['R', 'SAS', 'Excel', 'VBA', 'Access', 'Qlik', 'Prophet'], data: ['Power BI'], reglementation: ['IFRS 17', 'Solvabilité II', 'SCR'] },
-  { outils: ['Python', 'SQL', 'Excel', 'VBA'], data: [], reglementation: [] },
-  { outils: ['Python', 'SQL', 'VBA', 'Excel'], data: ['Tableau / BI'], actuariat: ['Prophet', 'Igloo'], reglementation: ['Solvabilité II'] },
+/* Pastilles et infos des cartes (CLAIM-140, 18/12/2026) : business (branches),
+   expertises, avantages et télétravail, de longueurs différentes pour exercer la règle
+   des lignes (2 lignes de pastilles ; infos sur 1 ligne à l'ordinateur, 2 au téléphone)
+   et « +X ». 1re offre : 1 business + 3 expertises ; 2e : 2 + 7 (« +X » partout) ;
+   3e : 1 expertise ; 4e : 2 + 5. */
+const BRANCHES = [['IARD'], ['Santé-Prévoyance', 'Épargne-Retraite-Vie'], [], ['IARD', 'Santé-Prévoyance']];
+const EXPERTISES = [
+  ['Tarification / Pricing', 'Provisionnement / Réserves', 'Solvabilité II'],
+  ['ALM', 'Réassurance', 'IFRS 17 / IFRS 9', 'Modélisation / Modèle interne', 'ERM / Gestion des risques', 'Souscription technique', 'Pilotage technique / rentabilité'],
+  ['Data scientist'],
+  ['Tarification / Pricing', 'ALM', 'Solvabilité II', 'Réassurance', 'IFRS 17 / IFRS 9'],
 ];
+const AVANTAGES = [['Intéressement', 'Participation'], ['Intéressement', 'Participation', 'Abondement', 'Forfait mobilité'], [], ['Forfait mobilité']];
+const TELETRAVAIL = [null, { forme: 'partiel', jours: 2, libelle: 'Télétravail 2 j/sem' }, null, { forme: 'partiel', jours: null, libelle: 'Télétravail' }];
 
 /* Éléments manquants : l'indice de l'offre modulo 8 retire une partie des
    étiquettes. Les cartes 0 à 2 restent complètes (6 à 7 éléments). */
 const MANQUES = {
   3: ['salaire'],
-  4: ['competences', 'lieu'],
+  4: ['pastilles', 'lieu'],
   5: ['specialite'],
-  6: ['experience', 'salaire', 'competences-sauf-une'],
-  7: ['lieu', 'competences-exactement-deux'],
+  6: ['experience', 'salaire', 'une-expertise'],
+  7: ['lieu', 'deux-expertises'],
 };
 
 /** Renvoie une copie de l'offre avec tous les champs d'affichage des cartes. */
 function completer(offre, i, options = {}) {
   const manque = MANQUES[i % 8] || [];
-  let skills = COMPETENCES[i % COMPETENCES.length];
-  if (manque.includes('competences')) skills = {};
-  if (manque.includes('competences-sauf-une')) skills = { outils: ['Python'] };
-  if (manque.includes('competences-exactement-deux')) skills = { outils: ['Python', 'SQL'] };
-  // Cas hostile : la première compétence de la première offre est du HTML.
-  if (options.hostile && i === 0) skills = { ...skills, outils: ['<img data-injecte>', ...skills.outils.slice(1)] };
-  // Cas des noms longs : l'offre d'indice `longues` porte des compétences qui ne tiennent pas côte à côte sur un téléphone.
-  if (options.longues !== undefined && options.longues === i) skills = { outils: ['Solvabilité II (modèle interne)', 'Calibrage actuariel avancé', 'Python'] };
+  let branches = BRANCHES[i % BRANCHES.length];
+  let expertises = EXPERTISES[i % EXPERTISES.length];
+  if (manque.includes('pastilles')) { branches = []; expertises = []; }
+  if (manque.includes('une-expertise')) { branches = []; expertises = ['ALM']; }
+  if (manque.includes('deux-expertises')) { branches = []; expertises = ['ALM', 'Réassurance']; }
+  // Cas hostile : la première expertise de la première offre est du HTML.
+  if (options.hostile && i === 0) expertises = ['<img data-injecte>', ...expertises.slice(1)];
+  // Cas des noms longs : l'offre d'indice `longues` porte des expertises longues.
+  if (options.longues !== undefined && options.longues === i) {
+    branches = [];
+    expertises = ['Solvabilité II (modèle interne)', 'Calibrage actuariel avancé', 'Pilotage technique / rentabilité'];
+  }
   return {
     ...offre,
     experience_level: manque.includes('experience') ? '' : offre.experience_level,
@@ -64,7 +74,12 @@ function completer(offre, i, options = {}) {
     jev_specialty: SPECIALITES[i % SPECIALITES.length],
     jev_experience: EXPERIENCES[i % EXPERIENCES.length],
     jev_salaire_libelle: SALAIRES[i % SALAIRES.length],
-    skills,
+    branches,
+    expertises,
+    avantages: AVANTAGES[i % AVANTAGES.length],
+    teletravail: TELETRAVAIL[i % TELETRAVAIL.length],
+    remote_policy: TELETRAVAIL[i % TELETRAVAIL.length] ? 'hybrid' : 'not_specified',
+    skills: { outils: ['Python', 'SQL'] },
   };
 }
 
@@ -79,4 +94,4 @@ async function installerOffresCompletes(page, options = {}) {
   });
 }
 
-module.exports = { completer, installerOffresCompletes, COMPETENCES };
+module.exports = { completer, installerOffresCompletes, BRANCHES, EXPERTISES, AVANTAGES };

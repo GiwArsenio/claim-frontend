@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const html = fs.readFileSync(require('node:path').join(__dirname, '../job-board.html'), 'utf8');
-const funcs = ['specialtyLabel', 'experienceLabel', 'cardExperienceHtml', 'cardFactHtml', 'cardSalaryHtml', 'cardMetadataHtml', 'libelleTeletravail', 'aPackage', 'contratAffiche', 'salaryLabel', 'cardLocationHtml', 'cardTagsHtml', 'descriptionBlocks', 'descriptionHtml', 'decodeBasicEntities', 'descriptionSectionsHtml', 'prefMarche', 'urlOffre', 'skillLabels', 'cardSpecialtyHtml', 'skillsHtml'].map(name => {
+const funcs = ['specialtyLabel', 'experienceLabel', 'cardExperienceHtml', 'cardFactHtml', 'cardSalaryHtml', 'cardMetadataHtml', 'libelleTeletravail', 'listeAvantages', 'contratAffiche', 'salaryLabel', 'cardLocationHtml', 'cardTagsHtml', 'descriptionBlocks', 'descriptionHtml', 'decodeBasicEntities', 'descriptionSectionsHtml', 'prefMarche', 'urlOffre', 'cardSpecialtyHtml', 'skillsHtml'].map(name => {
  const start = html.indexOf('function ' + name + '(');
  const end = html.indexOf('\n}', start) + 2;
  assert.ok(start >= 0 && end > start);
@@ -14,7 +14,7 @@ vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, '../assets/
 // Le formateur de lieu (T04) : la carte l'appelle, il est charge par la page.
 vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, '../assets/lieu.js'), 'utf8'), context);
 vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, '../assets/description-format.js'), 'utf8'), context);
-// La règle des lignes (4 par ligne au plus, 2 au moins, 3 lignes au plus pour la carte, « +N » pour le reste) : la carte l'appelle.
+// La règle des lignes (CLAIM-140 : une rangée qui se replie, mesurée en navigateur, « +X » pour le reste) : la carte l'appelle.
 vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, '../assets/cartes-lignes.js'), 'utf8'), context);
 vm.runInContext(`const JEV_SPECIALTY_LABELS = {"actuariat": "Actuariat", "ia_data": "IA / Data", "souscription_technique": "Souscription technique", "autre": "Autre"}; const JEV_EXPERIENCE_LABELS = {senior:"Senior"}; const CONTRACT_LABELS = {cdi:"CDI"}; const DESCRIPTION_PREVIEW_CHARS = 600; let descExpanded = {}; let descSections = []; const SECTION_ICONS = { "Le poste": "briefcase", "Missions": "list-checks", "Profil recherché": "person" }; function escapeHtml(x){return x;} const location={origin:"https://claimyourjob.com",href:"https://claimyourjob.com/fr/job-board.html",pathname:"/fr/job-board.html"}; ${funcs}`, context);
 
@@ -148,66 +148,45 @@ assert.ok(!vm.runInContext("cardFactHtml('Contrat','CDI')", context).includes('c
 // Ligne 1 : ni fond, ni bordure ; le trait entre deux éléments est un pseudo-élément.
 assert.ok(/\.card-fact \{[^}]*position: relative;[^}]*\}/.test(html) && !/\.card-fact \{[^}]*(background|border)[^}]*\}/.test(html),
   'la ligne 1 n\'a ni fond ni bordure');
-assert.ok(html.includes('.card-fact + .card-fact::before { content: ""; position: absolute; left: -9px;'), 'le trait separateur : entre deux elements voisins d\'une meme ligne');
+assert.ok(html.includes('.card-fact + .card-fact:not(.debut-ligne)::before { content: ""; position: absolute; left: -9px;'), 'le trait separateur : entre deux elements voisins d\'une meme ligne, jamais en debut de ligne');
 assert.ok(!html.includes('.card-fact::before { display: none; }') && !html.includes('max-width: 480px) {\n  .cm {'), 'le trait n\'est plus cache sur telephone');
-assert.ok(html.includes('.cm-l { display: flex; flex-wrap: nowrap;') && html.includes('.ctags-l { display: flex; flex-wrap: nowrap;'), 'chaque ligne est un bloc qui ne passe jamais a la ligne d\'elle-meme');
+assert.ok(html.includes('.cm-l { display: flex; flex-wrap: wrap;') && html.includes('.ctags-l { display: flex; flex-wrap: wrap;'), 'infos et pastilles : une rangee qui se replie (CLAIM-140)');
 // T05 : aucun texte lisible ne descend sous 11 px ; T10 : les anciennes étiquettes ne reviennent pas.
 assert.ok(html.includes('.etq { display: block;') && html.includes('font-size: 12px; font-weight: 600; line-height: 16px;'));
 assert.ok(html.includes('.etq--spec { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }') && html.includes('.etq--comp { background: var(--surface-2); border-color: var(--bord-carte);'));
+assert.ok(html.includes('.etq--branche { background: var(--vert-clair); border-color: var(--vert-bord); color: var(--vert-texte); }'), 'business : vert clair (CLAIM-140)');
 assert.ok(!/\.tag\s*\{/.test(html) && !/\.tm\s*\{/.test(html) && !/\.tn\s*\{/.test(html) && !/\.ccomp\s*\{/.test(html),
   'les anciennes etiquettes (.tag, .tm, .tn, .ccomp) ne reviennent pas');
 
-// Ligne 2 : la spécialité est une pastille cyan, les compétences des pastilles grises.
-// Règle (assets/cartes-lignes.js) : 4 par ligne au plus, 2 au moins, 2 lignes au plus (1 si les faits en prennent 2) ;
-// tout le reste est dans « +N ». Le HTML ci-dessous est celui d'avant mesure (faits sur une ligne : 2 lignes
-// d'étiquettes) ; les étiquettes en trop restent dans la page, cachées (`hidden`), et la mesure du navigateur
-// en montre plus ou moins (testée en navigateur).
+// Pastilles (CLAIM-140) : le métier (teal), puis le business (vert), puis les expertises (gris).
+// Plus d'outils ni de « +Package ». Le HTML est rendu en entier ; la mesure en navigateur cache le surplus
+// derrière « +X » (testée dans tests/etiquettes_cartes.test.cjs).
 const specialite = vm.runInContext("cardSpecialtyHtml('IA / Data')", context);
 assert.ok(specialite.includes('etq etq--spec') && specialite.includes('>IA / Data</span>'));
 assert.ok(specialite.includes('aria-label="Spécialité : IA / Data"'));
 assert.equal(vm.runInContext("cardSpecialtyHtml('')", context), '');
-vm.runInContext("const SKILLS_FAMILIES = {outils: 'Outils', data: 'Données et BI', reglementation: 'Réglementation'}", context);
-const etiquettes = (sp, skills) => { context.row = { skills }; context.sp = sp; return vm.runInContext('cardTagsHtml(sp, row)', context); };
-const lignesTags = (h) => h.split('<div class="ctags-l">').slice(1).map((l) => (l.replace(/<span hidden [^>]*>[^<]*<\/span>/g, '').match(/<span class="etq/g) || []).length);
-const cachees = (h) => (h.match(/<span hidden class="etq/g) || []).length;
-const lignesNb = (h) => (h.match(/class="ctags-l"/g) || []).length;
-
-// Spécialité + 3 compétences = 4 étiquettes : une ligne de 4, pas de « +N ».
-let h = etiquettes('IA / Data', {outils: ['Python', 'SQL', 'Excel']});
-assert.deepEqual(lignesTags(h), [4], 'quatre étiquettes : une ligne de 4 : ' + h);
-assert.ok(!h.includes('etq--plus') && cachees(h) === 0 && h.includes('>Excel</span>'));
-// 5 → 3 + 2 ; 8 → 4 + 4 : toutes affichées, 2 lignes.
-assert.deepEqual(lignesTags(etiquettes('IA / Data', {outils: ['A', 'B', 'C', 'D']})), [3, 2]);
-h = etiquettes('IA / Data', {outils: 'ABCDEFG'.split('')});
-assert.deepEqual(lignesTags(h), [4, 4], 'huit étiquettes : 4 + 4');
-assert.ok(!h.includes('etq--plus') && cachees(h) === 0 && h.includes('>G</span>'));
-// 9 étiquettes : 7 affichées + « +2 » (le « +N » compte comme un élément : 4 + 4).
-h = etiquettes('IA / Data', {outils: 'ABCDEFGH'.split('')});
-assert.deepEqual(lignesTags(h), [4, 4], '9 étiquettes : 7 + « +2 » : 4 + 4 (« +2 » compris)');
-assert.equal(lignesNb(h), 2);
-assert.ok(h.includes('>+2</span>') && h.includes('title="Autres compétences : G, H"') && cachees(h) === 2, 'le reste est compté et listé : ' + h);
-// Beaucoup de compétences : tout le reste en « +N », sans plafond ; jamais plus de 2 lignes.
-h = etiquettes('IA / Data', {outils: Array.from({length: 12}, (_, i) => 'C' + i)});
-assert.ok(h.includes('>+6</span>') && lignesNb(h) === 2, '13 étiquettes : 7 affichées + « +6 » : ' + h);
-for (let n = 1; n <= 30; n++) {
-  const g = etiquettes('', {outils: Array.from({length: n}, (_, i) => 'C' + i)});
-  assert.ok(lignesNb(g) <= 2, n + ' compétences : plus de 2 lignes');
-  assert.ok((g.match(/etq--plus/g) || []).length === (n > 8 ? 1 : 0), n + ' compétences : « +N » seulement au-delà de 8');
-}
-// Un seul élément : une pastille, pas de « +N ». Rien à afficher : pas de bloc vide.
-assert.ok(!etiquettes('IA / Data', {}).includes('+') && etiquettes('IA / Data', {}).includes('IA / Data'));
+const etiquettes = (sp, row) => { context.row = row; context.sp = sp; return vm.runInContext('cardTagsHtml(sp, row)', context); };
+let h = etiquettes('Actuariat', { expertises: ['ALM', 'Réassurance'], branches: ['IARD', 'Santé-Prévoyance'], skills: { outils: ['Python'] }, avantages: ['Intéressement'] });
+const ordre = [...h.matchAll(/<span class="etq ([^"]*)"[^>]*>([^<]*)</g)].map((m) => m[2]);
+assert.deepEqual(ordre, ['Actuariat', 'IARD', 'Santé-Prévoyance', 'ALM', 'Réassurance'], 'ordre métier, business, expertises : ' + h);
+assert.ok(!h.includes('Python') && !h.includes('Package') && !h.includes('Intéressement'), 'ni outils, ni +Package, ni avantages dans les pastilles');
+assert.ok(h.includes('etq--branche" title="Business : IARD"') && h.includes('etq--expertise" title="Expertise : ALM"'));
+assert.equal((h.match(/class="ctags-l"/g) || []).length, 1, 'une seule rangée, rendue en entier');
+assert.ok(!h.includes('hidden') && !h.includes('etq--plus'), 'rien n\'est caché avant la mesure');
 assert.equal(etiquettes('', {}), '');
-// Une compétence longue porte son titre en entier (le texte peut être coupé par « … »).
-assert.ok(etiquettes('', {outils: ['Solvabilité II']}).includes('title="Solvabilité II"'));
+assert.ok(etiquettes('IA / Data', {}).includes('IA / Data'));
 
-// Ligne 1 : 1 → 1, 2 → 2, 3 → 3, 4 → 4 (la mesure en navigateur la repasse à 2 + 2 si 4 coupent un texte).
+// Infos : une rangée ; lieu, contrat, expérience, salaire, télétravail, puis chaque avantage.
 const faits = (row) => { context.row = row; const m = vm.runInContext('cardMetadataHtml(row)', context);
   return m.split('<div class="cm-l">').slice(1).map((l) => (l.match(/class="card-fact"/g) || []).length); };
 const SAL = { jev_salaire_libelle: '45 k€', jev_publishable: { salaire: true, experience: true }, jev_curation_status: 'done', jev_experience: 'senior' };
 assert.deepEqual(faits({ contract_type: 'cdi' }), [1]);
 assert.deepEqual(faits({ contract_type: 'cdi', ville: 'Paris' }), [2]);
-assert.deepEqual(faits({ contract_type: 'cdi', ville: 'Paris', ...SAL, jev_salaire_libelle: '' }), [3]);
-assert.deepEqual(faits({ contract_type: 'cdi', ville: 'Paris', ...SAL }), [4], 'quatre faits : une ligne de 4');
+assert.deepEqual(faits({ contract_type: 'cdi', ville: 'Paris', ...SAL }), [4], 'quatre infos : une rangée');
+assert.deepEqual(faits({ contract_type: 'cdi', ville: 'Paris', ...SAL, avantages: ['Intéressement', 'Participation'] }), [6], 'chaque avantage est un élément');
+context.row = { contract_type: 'cdi', avantages: ['Intéressement', 'Participation'] };
+const meta = vm.runInContext('cardMetadataHtml(row)', context);
+assert.ok(meta.includes('aria-label="Avantage : Intéressement"') && meta.includes('aria-label="Avantage : Participation"'), 'intéressement et participation séparés');
 console.log('Card line 1 and line 2 tests passed');
 
 // Description : aperçu dépliable, paragraphes conservés. Le texte long ne doit

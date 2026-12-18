@@ -219,6 +219,7 @@ export async function construire(job, urlCanonique) {
     contrat: '<rect width="20" height="14" x="2" y="6" rx="2"/><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
     experience: '<path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/>',
     salaire: '<path d="M4 10h12"/><path d="M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/>',
+    gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
     teletravail: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   };
   const fait = (cle, libelle, valeur) => `<span class="fait-offre" aria-label="${echapper(`${libelle} : ${valeur}`)}"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONES_FAITS[cle]}</svg><span>${echapper(valeur)}</span></span>`;
@@ -238,18 +239,17 @@ export async function construire(job, urlCanonique) {
   // pour une API plus ancienne. Jamais de valeur anglaise affichée.
   const teletravail = libelleTeletravail(job);
   if (teletravail) faits.push(fait('teletravail', 'Télétravail', teletravail));
+  // Avantages (CLAIM-140, 18/12/2026) : sur la ligne d'infos, un élément par avantage.
+  listeLibelles(job.avantages).forEach((x) => faits.push(fait('gift', 'Avantage', x)));
   if (job.jev_publishable && job.jev_publishable.specialty && job.jev_specialty) {
     pastilles.push(`<span class="pastille pastille-specialite">${echapper(LABELS_SPECIALITE[job.jev_specialty] || job.jev_specialty)}</span>`);
   }
-  // Avantages (CLAIM-123) : une pastille par avantage, en haut de la fiche seulement.
-  listeLibelles(job.avantages).forEach((x) => {
-    pastilles.push(`<span class="pastille pastille-avantage">${echapper(x)}</span>`);
+  // Pastilles (CLAIM-140) : métier, puis business, puis expertises.
+  listeLibelles(job.branches).forEach((x) => {
+    pastilles.push(`<span class="pastille pastille-branche">${echapper(x)}</span>`);
   });
   listeLibelles(job.expertises).forEach((x) => {
     pastilles.push(`<span class="pastille pastille-expertise">${echapper(x)}</span>`);
-  });
-  listeLibelles(job.branches).forEach((x) => {
-    pastilles.push(`<span class="pastille pastille-branche">${echapper(x)}</span>`);
   });
 
   // Priorité à la structure éditoriale de la source quand elle a été
@@ -476,12 +476,16 @@ ${societe.logo_url
  .pastille-ville { background:var(--teal-clair); border-color:var(--teal-bord); color:var(--teal-texte); }
  .pastille-salaire { background:var(--vert-clair); border-color:var(--vert-bord); color:var(--vert-texte); }
  .pastille-specialite { background:var(--teal-clair); border-color:var(--teal-bord); color:var(--teal-texte); }
- .pastille-branche { background:transparent; border-style:dashed; }
- .pastille-avantage { background:var(--vert-clair); border-color:var(--vert-bord); color:var(--vert-texte); }
+ .pastille-branche { background:var(--vert-clair); border-color:var(--vert-bord); color:var(--vert-texte); }
+ /* Haut de fiche (CLAIM-140) : lignes limitées (assets/cartes-lignes.js), le reste derrière « +X ». */
+ .faits-offre > [hidden], .pastilles > [hidden] { display:none !important; }
+ .plus-fait { appearance:none; border:0; background:none; cursor:pointer; font:inherit; font-size:.875rem; font-weight:700; color:var(--teal-texte); padding:0 .25rem; min-height:24px; }
+ .plus-pastille { appearance:none; cursor:pointer; font:inherit; padding:3px 10px; border:1px solid var(--bord-carte); border-radius:var(--r-m); background:var(--surface); font-size:.75rem; font-weight:700; color:var(--teal-texte); line-height:1.4; }
+ .plus-fait:focus-visible, .plus-pastille:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
  .faits-offre { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem 1.1rem; margin-bottom:.7rem; }
  .faits-offre:empty { display:none; }
  .faits-offre:has(+ .pastilles:empty) { margin-bottom:1.6rem; }
- .fait-offre { display:inline-flex; align-items:center; gap:.35rem; font-size:.875rem; font-weight:600; color:var(--encre-forte); }
+ .fait-offre { display:inline-flex; align-items:center; gap:.35rem; font-size:.875rem; font-weight:600; color:var(--encre-forte); white-space:nowrap; }
  .fait-offre .ic { flex:none; width:16px; height:16px; color:var(--gris-icone); }
  h2 { font-size:1.0625rem; margin:1.8rem 0 .5rem; }
  p { margin:0 0 .7rem; color:var(--gris-texte); }
@@ -743,6 +747,7 @@ ${societe.logo_url
 </script>
 <script>window.__claimMesure = ${JSON.stringify(mesure).replace(/</g, '\\u003c')};</script>
 <script src="/assets/icones.js"></script>
+<script src="/assets/cartes-lignes.js" defer></script>
 <link rel="stylesheet" href="/assets/theme.css">
 <script>(function(){try{var t=localStorage.getItem('claim-theme');if(t==='nuit'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.setAttribute('data-theme','nuit');}}catch(e){}})();</script>
 <script src="/assets/theme.js" defer></script>
@@ -769,7 +774,7 @@ ${BLOC_CONSENTEMENT}
   </nav>
 </header>
 <div class="page">
-<main id="contenu" class="enveloppe" tabindex="-1">
+<main id="contenu" class="enveloppe fiche-haut" tabindex="-1">
   <a class="retour" id="retour-offre" href="/job-board.html">← Toutes les offres</a>
   <h1>${echapper(titreAffiche)}</h1>
   <div class="societe">${tuileSociete}<span>${echapper(nomSociete)}</span></div>
@@ -924,6 +929,15 @@ document.addEventListener('keydown', function (e) {
       sortie.addEventListener('click', function () { gtag('event', 'job_apply_click', p); });
     });
   })();
+</script>
+<script>
+  /* Haut de fiche (CLAIM-140) : 2 lignes au plus au téléphone, 1 ligne d'infos sur
+     ordinateur ; le reste derrière « +X » (assets/cartes-lignes.js, chargé en defer). */
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!window.CARTES_LIGNES) return;
+    CARTES_LIGNES.ajusterFiche(document.getElementById('contenu'));
+    CARTES_LIGNES.installer();
+  });
 </script>
 </body>
 </html>`;
