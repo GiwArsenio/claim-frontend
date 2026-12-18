@@ -317,10 +317,7 @@ en documentation).
       <span class="consent-sceau" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></svg></span>
       <div>
         <p class="consent-titre" id="consent-titre">Mesure d'audience et parcours</p>
-        <p class="consent-texte" id="consent-texte"><span class="consent-long">Claim! mesure la fréquentation
-           du site avec Google Analytics. Avec votre accord seulement, Microsoft
-           Clarity enregistre des parcours anonymisés pour repérer ce qui bloque.
-           Aucun cookie publicitaire, aucune revente de données.</span><span class="consent-court">Mesure d'audience, avec votre accord. <a href="/confidentialite.html">En savoir plus</a></span></p>
+        <p class="consent-texte" id="consent-texte"><span class="consent-long">Claim! compte ses visites avec Google Analytics, pour savoir quelles pages servent. Cette mesure ne sert qu'à cela : ni publicité, ni profil, ni revente. Avec votre accord seulement, Microsoft Clarity observe aussi les parcours pour repérer ce qui bloque.</span><span class="consent-court">Visites comptées sans publicité ni profil ; Clarity avec votre accord seulement. <a href="/confidentialite.html">En savoir plus</a></span></p>
       </div>
     </div>
     <div class="consent-boutons">
