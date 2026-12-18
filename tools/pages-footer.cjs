@@ -514,7 +514,7 @@ const PAGES = [
   <h2>1 — Responsable de traitement</h2>
   <dl class="liste-def">
     <div><dt>Éditeur</dt><dd>Claim! — claimyourjob.fr</dd></div>
-    <div><dt>Contact</dt><dd><a href="/contact.html">contact@claimyourjob.fr</a></dd></div>
+    <div><dt>Contact</dt><dd><a href="/contact.html">contact@claimyourjob.com</a></dd></div>
     <div><dt>Territoire</dt><dd>France</dd></div>
   </dl>
 
@@ -549,7 +549,7 @@ const PAGES = [
      tout moment en effaçant les données de site de votre navigateur.</p>
 
   <h2>5 — Adresse électronique</h2>
-  <p>L'adresse <a href="mailto:contact@claimyourjob.fr">contact@claimyourjob.fr</a> n'est
+  <p>L'adresse <a href="mailto:contact@claimyourjob.com">contact@claimyourjob.com</a> n'est
      utilisée que pour répondre aux messages envoyés. Elle n'est ni vendue, ni échangée, ni
      utilisée à des fins d'envoi d'offres ou de prospection. Les messages reçus sont
      conservés le temps nécessaire au traitement de la demande.</p>
@@ -573,7 +573,7 @@ const PAGES = [
   <h2>8 — Vos droits</h2>
   <p>Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation et
      d'opposition, ainsi que du droit à la portabilité de vos données. Ces droits s'exercent
-     par courriel à <a href="mailto:contact@claimyourjob.fr">contact@claimyourjob.fr</a>. Une
+     par courriel à <a href="mailto:contact@claimyourjob.com">contact@claimyourjob.com</a>. Une
      réponse est apportée dans un délai d'un mois.</p>
   <p>En cas de réponse insatisfaisante, il est possible d'introduire une réclamation auprès de
      la CNIL.</p>
@@ -599,7 +599,7 @@ const PAGES = [
      Écrivez-nous. Le relevé est refait chaque jour.</p>
 
   <h2>Écrire directement</h2>
-  <p><a class="bouton" href="mailto:contact@claimyourjob.fr">contact@claimyourjob.fr</a></p>
+  <p><a class="bouton" href="mailto:contact@claimyourjob.com">contact@claimyourjob.com</a></p>
   <p>Le plus simple, et le plus rapide. Précisez l'employeur et l'intitulé du poste si votre
      message porte sur une offre en particulier.</p>
 
@@ -629,7 +629,7 @@ const PAGES = [
   <p>Le formulaire ci-dessous ouvre votre logiciel de messagerie avec le message prérempli.
      Il n'envoie rien à un serveur : le message part de votre boîte, ce qui évite qu'il
      transite par un intermédiaire.</p>
-  <form action="mailto:contact@claimyourjob.fr" method="post" enctype="text/plain">
+  <form action="mailto:contact@claimyourjob.com" method="post" enctype="text/plain">
     <div class="form-ligne">
       <label for="c-nom">Votre nom</label>
       <input id="c-nom" name="nom" type="text" autocomplete="name">
