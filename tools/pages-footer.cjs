@@ -543,10 +543,13 @@ const PAGES = [
      contacted les personnes qui consultent le site.</p>
 
   <h2>4 — Bandeau de consentement</h2>
-  <p>Avant tout chargement du script de mesure, un bandeau demande l'accord. L'acceptation
-     et le refus ont la même hauteur, le même poids typographique et la même facilité :
-     c'est la recommandation de la CNIL. Tant qu'aucun choix n'est exprimé, aucune mesure
-     n'est effectuée.</p>
+  <p>La mesure d'audience (Google Analytics) fonctionne dès l'arrivée sur le site. Elle sert
+     uniquement à compter les visites et les pages consultées : elle n'est utilisée ni pour
+     vous identifier, ni pour établir un profil, ni pour de la publicité, et les données ne
+     sont ni vendues ni partagées par Claim!. L'adresse IP est tronquée par Google.</p>
+  <p>Le bandeau ne porte que sur Microsoft Clarity, qui n'est chargé qu'avec votre accord.
+     L'acceptation et le refus ont la même hauteur, le même poids typographique et la même
+     facilité : le refus est aussi simple que l'acceptation.</p>
   <p>Le choix est mémorisé dans le stockage local du navigateur. Il peut être modifié à
      tout moment en effaçant les données de site de votre navigateur.</p>
 

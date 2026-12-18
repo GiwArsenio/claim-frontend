@@ -588,9 +588,9 @@ html, body { font-family: 'Inter', 'Inter Fallback', sans-serif; color: var(--en
 <!-- ── Consentement CNIL ──
 Deux issues, sans SDK ni tiers : rien n'est déposé ni lu depuis un domaine
 étranger. L'acceptation et le refus ont même hauteur et même poids — la CNIL
-demande que refuser soit aussi simple qu'accepter. En mode dégradé la mesure
-reste active : le bandeau informe, il ne bloque rien (choix assumé, consigné
-en documentation).
+demande que refuser soit aussi simple qu'accepter. La mesure
+d'audience (Google Analytics) reste active sans accord : le bandeau porte sur
+Clarity seulement (décision du propriétaire du 18/12/2026, CLAIM-44, option B).
 -->
 <aside id="claim-consentement" class="consent" role="dialog" aria-live="polite"
        aria-labelledby="consent-titre" aria-describedby="consent-texte" hidden>
@@ -599,10 +599,7 @@ en documentation).
       <span class="consent-sceau" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></svg></span>
       <div>
         <p class="consent-titre" id="consent-titre">Mesure d'audience et parcours</p>
-        <p class="consent-texte" id="consent-texte"><span class="consent-long">Claim! mesure la fréquentation
-           du site avec Google Analytics. Avec votre accord seulement, Microsoft
-           Clarity enregistre des parcours anonymisés pour repérer ce qui bloque.
-           Aucun cookie publicitaire, aucune revente de données.</span><span class="consent-court">Mesure d'audience, avec votre accord. <a href="/confidentialite.html">En savoir plus</a></span></p>
+        <p class="consent-texte" id="consent-texte"><span class="consent-long">Claim! compte ses visites avec Google Analytics, pour savoir quelles pages servent. Cette mesure ne sert qu'à cela : ni publicité, ni profil, ni revente. Avec votre accord seulement, Microsoft Clarity observe aussi les parcours pour repérer ce qui bloque.</span><span class="consent-court">Visites comptées sans publicité ni profil ; Clarity avec votre accord seulement. <a href="/confidentialite.html">En savoir plus</a></span></p>
       </div>
     </div>
     <div class="consent-boutons">
