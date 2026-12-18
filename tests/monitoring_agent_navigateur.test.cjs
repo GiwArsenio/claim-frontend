@@ -144,7 +144,8 @@ test('onglet Traitements : états, échappement et lisibilité sur téléphone',
         assert.match(m.cartes[0].texte, /<b>piège<\/b>/, 'le texte de l\'agent doit apparaître comme texte dans les cartes');
         assert.match(m.texteJournal, /<img src=x onerror=/, 'la ligne piégée doit apparaître comme texte');
         assert.match(m.texteJournal, /<b>cle<\/b>/, 'la clé d\'alerte aussi');
-        assert.match(m.texteJournal, /Palier : À valider|À valider/);
+        assert.match(m.texteJournal, /Avec ton accord/);
+        assert.doesNotMatch(m.texteJournal, /À valider/, 'libellé trompeur retiré le 18/12/2026');
         if (largeur <= 700) {
           assert.equal(m.affichageLigne, 'grid', 'sur téléphone, une ligne est une carte');
           assert.equal(m.enteteVisible, false);
