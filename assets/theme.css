@@ -560,6 +560,14 @@ section.chantier[tabindex="-1"]:focus { outline: none; }
      sa zone déborde vers le haut, où le pied a 10 px de marge intérieure,
      et presque pas vers le bas, pour ne pas empiéter sur « À propos ». */
   #ft .ft-logo::after { top: auto; bottom: -1px; transform: translateX(-50%); }
+  /* Depuis le lien « Mentions légales » (CLAIM-46, 18/12/2026), les liens du
+     pied passent sur deux lignes au téléphone. Avec un écart de .3rem, les
+     zones de 44 px de deux lignes voisines se chevauchaient et chacune ne
+     gardait que 38,5 px (tests/cibles_tactiles_pages.test.cjs, CI du 18/12).
+     Un écart vertical de .9rem (14,4 px) dépasse le débord des deux zones
+     (2 × 6,75 px pour un lien de 30,5 px). Sélecteur plus précis que celui des
+     pages, qui fixent `gap: .3rem` dans leur propre <style>. */
+  #ft .ft-top .ft-links { row-gap: .9rem; }
 }
 
 /* ── CORAIL : logo, lien actif, surlignage, étiquettes ───────────────────────
