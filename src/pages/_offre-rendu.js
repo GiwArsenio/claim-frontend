@@ -422,7 +422,6 @@ ${resume ? `<meta name="description" content="${echapper(resume)}">` : ''}
 <link rel="canonical" href="${echapper(urlCanonique)}">
 <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png"/>
-<link rel="stylesheet" href="/assets/polices.css"/>
 <style> .ic{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;vertical-align:middle;}</style>
 <meta property="og:type" content="article">
 <meta property="og:title" content="${echapper(titreAffiche + ' — ' + nomSociete)}">
@@ -529,11 +528,12 @@ ${societe.logo_url
      Demande du propriétaire : la fiche porte le même menu que les autres
      pages. Règles recopiées de l'en-tête de référence (cgu.html, bloc
      « RÉFÉRENTIEL ») et de son menu mobile, toutes limitées à #hd et
-     #burger-menu pour ne rien changer au reste de la fiche. La police est
-     Inter, comme sur les autres pages ; le corps de la fiche garde la sienne.
+     #burger-menu pour ne rien changer au reste de la fiche. Seule différence :
+     la police. La fiche ne charge aucune police web (règle vérifiée par
+     tests/polices_locales.test.cjs) : l'en-tête y est dans la police du
+     système, comme le reste de la fiche.
      La bascule de thème s'y range d'elle-même (assets/theme.js la pose dans
      #hd nav) : elle ne flotte plus par-dessus la fiche. */
-  #hd, #burger-menu { font-family: 'Inter', 'Inter Fallback', system-ui, -apple-system, sans-serif; }
   #hd { background: var(--teal-fond); position: sticky; top: 0; z-index: 200; line-height: 1.65; }
   #hd nav { display: flex; justify-content: space-between; align-items: center; padding: .75rem 2rem; }
   #hd .logo { font-size: 1.5rem; font-weight: 900; color: var(--blanc); letter-spacing: -.05em; text-decoration: none; }
