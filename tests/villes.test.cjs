@@ -1,12 +1,12 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    LES VILLES DE L'ACCUEIL
 
-   Quatre cartes en photo, les autres villes en pastilles. Ce fichier vérifie
+   Les cartes en photo (les pastilles ont été retirées le 18/12/2026). Ce fichier vérifie
    ce que la section promet :
 
      • quatre cartes, chacune avec son nom, son bouton et une photo qui
        charge vraiment (une image cassée laisse une case grise) ;
-     • chaque carte et chaque pastille mène au board filtré par sa ville —
+     • chaque carte mène au board filtré par sa ville —
        « Voir les offres » sans destination ne serait qu'un décor ;
      • aucun chiffre : la section a été demandée sans compteurs ;
      • rien ne déborde sur téléphone.
@@ -92,7 +92,7 @@ test('V1 — huit cartes en photo, nommées et cliquables', async () => {
   }
 });
 
-test('V2 — les autres villes sont en pastilles, chacune vers son board', async () => {
+test('V2 — plus de pastilles sous les cartes (retirées le 18/12/2026, décision du propriétaire)', async () => {
   await aide.demarrerServeur();
   await aide.demarrerNavigateur();
 
@@ -100,33 +100,12 @@ test('V2 — les autres villes sont en pastilles, chacune vers son board', async
     const { ctx, page } = await aide.ouvrirPage(aide.FORMATS.bureau);
     try {
       await ouvrirAccueil(page);
-
-      const puces = await page.evaluate(() => [...document.querySelectorAll('.ville-puce')].map((a) => ({
-        nom: a.textContent.trim(),
-        href: a.getAttribute('href') || '',
-      })));
-
-      assert.ok(puces.length >= 3, `seulement ${puces.length} pastille(s)`);
-      for (const p of puces) {
-        assert.ok(p.nom.length > 2, 'une pastille est vide');
-        assert.match(p.href, /job-board\.html\?city=/, `« ${p.nom} » ne mène pas au board : ${p.href}`);
-      }
-
-      /* Aucune ville d'Ile-de-France en pastille : Paris est deja sur
-         l'image, et les communes de sa couronne n'ont pas a figurer en
-         dessous — le visiteur y verrait deux fois la meme region. */
-      const IDF = ['puteaux', 'nanterre', 'bois-colombes', 'saint-ouen', 'courbevoie',
-        'boulogne-billancourt', 'levallois-perret', 'saint-denis', 'argenteuil', 'montreuil'];
-      const enIdf = puces.filter((p) => IDF.includes(p.nom.toLowerCase()));
-      assert.deepEqual(enIdf.map((p) => p.nom), [],
-        `des villes d'Ile-de-France figurent en pastille : ${enIdf.map((p) => p.nom).join(', ')}`);
-
-      /* Aucune ville ne doit figurer deux fois : une carte et une pastille
-         pour la même ville, c'est deux fois le même lien. */
-      const cartes = await page.evaluate(() =>
-        [...document.querySelectorAll('.ville-nom')].map((e) => e.textContent.trim().toLowerCase()));
-      const doublons = puces.filter((p) => cartes.includes(p.nom.toLowerCase()));
-      assert.deepEqual(doublons, [], `villes en double : ${doublons.map((d) => d.nom).join(', ')}`);
+      const r = await page.evaluate(() => ({
+        pastilles: document.querySelectorAll('#carte-france .ville-puce, #carte-france .villes-liste').length,
+        cartes: document.querySelectorAll('#carte-france .ville-carte').length,
+      }));
+      assert.equal(r.pastilles, 0, 'les pastilles Grenoble, Niort, Schiltigheim ne doivent plus apparaître');
+      assert.ok(r.cartes >= 4, 'les cartes des villes restent');
     } finally {
       await ctx.close();
     }

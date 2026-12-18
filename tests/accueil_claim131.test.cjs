@@ -151,12 +151,15 @@ test('Qui recrute ? — les logos des employeurs sont dans la même carte, l\'an
       titre: document.querySelector('.qr-employeurs-titre').textContent.trim(),
       ancienne: [...document.querySelectorAll('h2')].some((h) => /Ils recrutent en ce moment/.test(h.textContent)),
       nbEmployeurs: document.querySelectorAll('#employeurs').length,
+      lienBoard: document.querySelector('#lien-board').textContent.trim(),
     }));
     assert.equal(r.dansLaCarte, true);
     assert.equal(r.ordre, true, 'les logos viennent sous le graphe');
-    assert.equal(r.titre, 'Tous les employeurs relevés chaque matin');
+    assert.equal(r.titre, 'Quelques employeurs relevés chaque matin', 'le défilé ne montre pas tous les employeurs');
     assert.equal(r.ancienne, false, 'plus de section « Ils recrutent en ce moment »');
     assert.equal(r.nbEmployeurs, 1);
+    // Statistiques chargées (le graphe est visible) : le lien garde son texte, sans nombre.
+    assert.equal(r.lienBoard, 'Voir toutes les offres →');
   });
 });
 
