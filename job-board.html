@@ -1747,15 +1747,18 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
   <div id="hero" role="search" aria-label="Recherche d'offres">
     <h1 class="sr-only">Trouvez le job idéal en Actuariat &amp; Intelligence Artificielle.</h1>
     <div class="sbar">
-      <div class="sf">
+      <!-- <label> plutôt que <div> (CLAIM-73) : toucher n'importe où dans la case
+           (48 px de haut au téléphone) place le curseur dans le champ, qui ne
+           mesure lui-même que 20 px. Rien ne change à l'écran. -->
+      <label class="sf">
         <svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="color:var(--gris-doux)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <input id="q-input" type="text" data-clarity-mask="true" placeholder="Mots-clés (ex. Actuaire, Data Scientist)" aria-label="Mots-clés" enterkeyhint="search"/>
-      </div>
+      </label>
       <div class="sdiv"></div>
-      <div class="sf loc-field">
+      <label class="sf loc-field">
         <svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="color:var(--gris-doux)"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
         <input id="city-input" type="text" data-clarity-mask="true" placeholder="Localisation" aria-label="Localisation" enterkeyhint="search"/>
-      </div>
+      </label>
       <button class="btn-srch" onclick="applySearch()">Rechercher</button>
     </div>
     <div class="voile-filtres" id="voile-filtres" hidden onclick="fermerFiltres(true)"></div>

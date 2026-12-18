@@ -422,6 +422,7 @@ ${resume ? `<meta name="description" content="${echapper(resume)}">` : ''}
 <link rel="canonical" href="${echapper(urlCanonique)}">
 <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png"/>
+<link rel="stylesheet" href="/assets/polices.css"/>
 <style> .ic{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;vertical-align:middle;}</style>
 <meta property="og:type" content="article">
 <meta property="og:title" content="${echapper(titreAffiche + ' — ' + nomSociete)}">
@@ -524,6 +525,76 @@ ${societe.logo_url
    padding-left: 2rem; padding-right: 2rem; }
   .enveloppe { flex-grow: 1; flex-shrink: 1; flex-basis: 46rem; max-width: 842px; }
  }
+  /* ── En-tête et menu mobile du site (CLAIM-73, 17/12/2026) ──
+     Demande du propriétaire : la fiche porte le même menu que les autres
+     pages. Règles recopiées de l'en-tête de référence (cgu.html, bloc
+     « RÉFÉRENTIEL ») et de son menu mobile, toutes limitées à #hd et
+     #burger-menu pour ne rien changer au reste de la fiche. La police est
+     Inter, comme sur les autres pages ; le corps de la fiche garde la sienne.
+     La bascule de thème s'y range d'elle-même (assets/theme.js la pose dans
+     #hd nav) : elle ne flotte plus par-dessus la fiche. */
+  #hd, #burger-menu { font-family: 'Inter', 'Inter Fallback', system-ui, -apple-system, sans-serif; }
+  #hd { background: var(--teal-fond); position: sticky; top: 0; z-index: 200; line-height: 1.65; }
+  #hd nav { display: flex; justify-content: space-between; align-items: center; padding: .75rem 2rem; }
+  #hd .logo { font-size: 1.5rem; font-weight: 900; color: var(--blanc); letter-spacing: -.05em; text-decoration: none; }
+  #hd .logo:hover { color: var(--blanc-survol); }
+  #hd .nav-links { display: flex; gap: 2rem; }
+  #hd .nav-links a { color: rgba(255, 255, 255, .8); text-decoration: none; font-size: .925rem; font-weight: 600; }
+  #hd .nav-links a:hover { color: var(--blanc); }
+  /* Zone de toucher de la navigation : 44 px de haut sans changer la mise en page. */
+  #hd .nav-links a { position: relative; }
+  #hd .nav-links a::before { content: ''; position: absolute; inset: -10px -8px; }
+  #hd .nav-links a.on { color: var(--blanc); border-bottom: 2px solid #fff; padding-bottom: 2px; }
+  #hd .nav-links a.on:hover { color: var(--blanc); border-bottom-color: var(--blanc-survol); }
+  #hd .btn-cta { background: var(--surface); color: var(--teal); padding: .45rem 1.2rem;
+    border-radius: var(--r-m); font-weight: 700; font-size: .925rem; border: none;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+    text-decoration: none; display: inline-block;
+    transition: background .15s, border-color .15s, color .15s; }
+  #hd .btn-cta:hover { background: var(--teal-survol-element); border-color: var(--teal); color: var(--encre); }
+  #hd .btn-burger { display: none; flex-direction: column; justify-content: center; gap: 5px;
+    width: 36px; height: 36px; background: rgba(255, 255, 255, .15);
+    border: none; border-radius: var(--r-m); cursor: pointer;
+    padding: 7px 8px; flex-shrink: 0; }
+  #hd .btn-burger span { display: block; height: 2px; background: var(--surface);
+    border-radius: var(--r-m); transition: transform .25s, opacity .2s; }
+  #hd .btn-burger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  #hd .btn-burger.open span:nth-child(2) { opacity: 0; }
+  #hd .btn-burger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  #burger-menu { display: none; }
+  #burger-menu .bm-panel { background: var(--teal-fond); }
+  #burger-menu .bm-head { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; }
+  #burger-menu .bm-logo { font-size: 1.3rem; font-weight: 900; color: var(--blanc); letter-spacing: -.05em; text-decoration: none; }
+  #burger-menu .bm-logo:hover { color: var(--blanc-survol); }
+  #burger-menu .bm-close { background: none; border: none; color: var(--blanc); cursor: pointer; font-size: 1.4rem; padding: .2rem; }
+  #burger-menu .bm-nav { flex: 1; display: flex; flex-direction: column; padding: .75rem 0; gap: .1rem; }
+  #burger-menu .bm-nav a { display: flex; align-items: center; gap: .75rem; color: rgba(255, 255, 255, .85);
+    padding: .7rem 1.25rem; text-decoration: none; font-weight: 600; }
+  #burger-menu .bm-nav a.on { color: var(--blanc); background: var(--surbrillance); }
+  #burger-menu .bm-nav a .ic { width: 20px; height: 20px; color: rgba(255, 255, 255, .6); }
+  #burger-menu .bm-nav a.on .ic { color: rgba(255, 255, 255, .9); }
+  #burger-menu .bm-footer { padding: 1rem 1.25rem 1.5rem; border-top: 1px solid rgba(255, 255, 255, .12);
+    display: flex; flex-direction: column; }
+  #burger-menu .bm-footer .btn-cta { display: flex; justify-content: center; align-self: stretch;
+    box-sizing: border-box; width: auto; margin: 0; background: var(--surface); color: var(--teal);
+    font-weight: 700; text-decoration: none;
+    padding: .65rem 1rem; font-size: .925rem; border-radius: var(--r-m); }
+  #burger-menu .bm-mentions { display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap; }
+  #burger-menu .bm-mentions a { color: rgba(255,255,255,.6); font-size: .75rem; text-decoration: none; display: inline-block; padding: .5rem 0; }
+  #burger-menu .bm-mentions a:hover { color: var(--blanc); text-decoration: underline; }
+  @media (max-width: 768px) {
+    #hd nav { padding: .6rem 1rem; }
+    #hd .nav-links, #hd .btn-cta { display: none; }
+    #hd .btn-burger { display: flex; }
+    #burger-menu { display: block; position: fixed; inset: 0; z-index: 300; pointer-events: none; }
+    #burger-menu.open { pointer-events: all; }
+    #burger-menu .bm-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.5); opacity: 0; transition: opacity .2s; }
+    #burger-menu.open .bm-overlay { opacity: 1; }
+    #burger-menu .bm-panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(20rem, 86vw);
+      display: flex; flex-direction: column; transform: translateX(100%);
+      transition: transform .25s cubic-bezier(.4,0,.2,1); }
+    #burger-menu.open .bm-panel { transform: translateX(0); }
+  }
   /* ── Bandeau de consentement ── */
   /* ── Bandeau de consentement ──
      Deux issues de même rang : l'acceptation éclaire, elle n'écrase pas le
@@ -685,6 +756,24 @@ ${societe.logo_url
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 ${BLOC_CONSENTEMENT}
+<header id="hd">
+  <nav>
+    <div style="display:flex;align-items:center;gap:2.5rem;">
+      <a class="logo" href="/">Claim!</a>
+      <div class="nav-links">
+      <a href="/job-board.html" class="on">Offres d'emploi</a>
+      <a href="/claim-entreprises.html">Entreprises</a>
+      <a href="/claim-observatoire.html">Observatoire de l'assurance</a>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:.75rem;">
+      <a class="btn-cta" href="/contact.html">Contactez-nous</a>
+      <button class="btn-burger" id="btn-burger" onclick="toggleBurger()" aria-label="Menu" aria-expanded="false" aria-controls="burger-menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+</header>
 <div class="page">
 <main id="contenu" class="enveloppe" tabindex="-1">
   <a class="retour" id="retour-offre" href="/job-board.html">← Toutes les offres</a>
@@ -761,6 +850,52 @@ ${BLOC_CONSENTEMENT}
     </div>
   </div>
 </footer>
+<div id="burger-menu">
+  <div class="bm-overlay" onclick="closeBurger()"></div>
+  <div class="bm-panel">
+    <div class="bm-head">
+      <a class="bm-logo" href="/" onclick="closeBurger()">Claim!</a>
+      <button class="bm-close" onclick="closeBurger()" aria-label="Fermer le menu">
+        <svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <nav class="bm-nav" aria-label="Navigation principale">
+      <a href="/" onclick="closeBurger()"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Accueil</a>
+      <a href="/job-board.html" class="on" onclick="closeBurger()"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="14" x="2" y="6" rx="2"/><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Offres d'emploi</a>
+      <a href="/claim-entreprises.html" onclick="closeBurger()"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>Entreprises</a>
+      <a href="/claim-observatoire.html" onclick="closeBurger()"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>Observatoire de l'assurance</a>
+    </nav>
+    <div class="bm-footer">
+      <a class="btn-cta" href="/contact.html" onclick="closeBurger()">Contactez-nous</a>
+      <div class="bm-mentions">
+        <a href="/a-propos.html" onclick="closeBurger()">À propos</a>
+        <a href="/cgu.html" onclick="closeBurger()">CGU</a>
+        <a href="/confidentialite.html" onclick="closeBurger()">Confidentialité</a>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+/* Menu mobile : le même que sur les autres pages (cgu.html). */
+function toggleBurger() {
+  var m = document.getElementById('burger-menu');
+  var b = document.getElementById('btn-burger');
+  if (!m) return;
+  var ouvert = m.classList.toggle('open');
+  if (b) b.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+  document.body.style.overflow = ouvert ? 'hidden' : '';
+}
+function closeBurger() {
+  var m = document.getElementById('burger-menu');
+  var b = document.getElementById('btn-burger');
+  if (m) m.classList.remove('open');
+  if (b) b.setAttribute('aria-expanded', 'false');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closeBurger();
+});
+</script>
 <script>
   (function () {
     var d = window.__claimMesure || {};
