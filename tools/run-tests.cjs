@@ -108,6 +108,7 @@ const FAMILLES = {
   // de test et n'appellent que lui.
   navigateur: [
     'tests/etiquettes_cartes.test.cjs',
+    'tests/fiche_lignes.test.cjs',
     'tests/filtres_entrees.test.cjs',
     'tests/expertises_branches_navigateur.test.cjs',
     'tests/accessibilite-a02.test.cjs',

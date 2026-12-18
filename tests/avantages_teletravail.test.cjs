@@ -1,4 +1,4 @@
-// CLAIM-123 / CLAIM-124 — Avantages (« +Package » sur la carte, pastilles sur la fiche) et télétravail.
+// CLAIM-123 / CLAIM-124 / CLAIM-140 — Avantages (sur la ligne d'infos, un élément par avantage, cartes et fiches) et télétravail.
 // Contrôles sans navigateur : fonctions extraites de job-board.html et index.html, fiche rendue par api/offre.js.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -24,7 +24,7 @@ const jeux = [['job-board.html', board], ['index.html', accueil]];
 
 // ── 1. Télétravail : libellé de l'API, repli, jamais d'anglais ────────────
 for (const [nom, src] of jeux) {
-  const ev = nouveauContexte(src, ['libelleTeletravail', 'aPackage'], ECH);
+  const ev = nouveauContexte(src, ['libelleTeletravail', 'listeAvantages'], ECH);
   const t = (j) => ev('libelleTeletravail(j)', { j });
   assert.equal(t({ teletravail: { forme: 'partiel', jours: 2, libelle: 'Télétravail 2 j/sem' }, remote_policy: 'hybrid' }), 'Télétravail 2 j/sem', nom);
   assert.equal(t({ teletravail: { forme: 'total', jours: null, libelle: 'Télétravail total' } }), 'Télétravail total', nom);
@@ -33,17 +33,13 @@ for (const [nom, src] of jeux) {
   assert.equal(t({ remote_policy: 'full_remote' }), 'Télétravail total', `${nom} : repli full_remote`);
   for (const rien of [{}, { remote_policy: 'not_specified' }, { remote_policy: 'on_site' }, { teletravail: null },
     { teletravail: {} }, { teletravail: { libelle: 5 } }, { teletravail: 'hybrid' }]) assert.equal(t(rien), '', `${nom} : ${JSON.stringify(rien)}`);
-  // « +Package » : Intéressement, Participation ou Abondement ; Forfait mobilité seul = non.
-  const p = (a) => ev('aPackage(j)', { j: { avantages: a } });
-  assert.equal(p(['Intéressement']), true, nom);
-  assert.equal(p(['Participation']), true, nom);
-  assert.equal(p(['Abondement']), true, nom);
-  assert.equal(p(['Forfait mobilité', 'Abondement']), true, nom);
-  assert.equal(p(['Forfait mobilité']), false, `${nom} : forfait mobilité seul`);
-  assert.equal(p([]), false, nom);
-  assert.equal(p(null), false, nom);
-  assert.equal(ev('aPackage(j)', { j: {} }), false, nom);
-  assert.equal(ev('aPackage(j)', { j: { avantages: 'Participation' } }), false, `${nom} : mal formé`);
+  // Avantages (CLAIM-140) : chaque avantage à part, libellés nettoyés ; rien si le champ manque ou est mal formé.
+  const a = (v) => ev('listeAvantages(j)', { j: { avantages: v } });
+  assert.deepEqual([...a(['Intéressement', 'Participation'])], ['Intéressement', 'Participation'], `${nom} : intéressement et participation séparés`);
+  assert.deepEqual([...a([' Abondement ', '', 3])], ['Abondement'], `${nom} : nettoyage`);
+  assert.deepEqual([...a(null)], [], nom);
+  assert.deepEqual([...a('Participation')], [], `${nom} : mal formé`);
+  assert.deepEqual([...ev('listeAvantages(j)', { j: {} })], [], nom);
 }
 // Plus aucun affichage de remote_policy brut.
 for (const [nom, src] of jeux.concat([['api/offre.js', lire('api/offre.js')], ['src/pages/_offre-rendu.js', lire('src/pages/_offre-rendu.js')]])) {
@@ -51,36 +47,41 @@ for (const [nom, src] of jeux.concat([['api/offre.js', lire('api/offre.js')], ['
   assert.ok(!/Hybride/.test(src), `${nom} : « Hybride » ne doit plus apparaître`);
 }
 
-// ── 2. Carte du board : +Package, aucune pastille d'avantage ──────────────
+// ── 2. Cartes : plus de « +Package » ; les avantages sont des infos (un élément chacun) ──
 {
   const CL = lire('assets/cartes-lignes.js');
   const ctx = vm.createContext({});
   vm.runInContext(CL, ctx);
-  vm.runInContext(ECH + '\n' + extraire(board, ['libelleTeletravail', 'aPackage', 'cardTagsHtml', 'cardSpecialtyHtml', 'skillLabels'])
-    + `\nconst SKILLS_FAMILIES = { outils: 'Outils', data: 'D', methodes: 'M', actuariat: 'A', reglementation: 'R' };`, ctx);
-  const tags = (j) => { ctx.j = j; return vm.runInContext("cardTagsHtml('Actuariat', j)", ctx); };
-  const avec = tags({ avantages: ['Intéressement', 'Participation', 'Forfait mobilité'] });
-  assert.equal((avec.match(/\+Package/g) || []).length >= 1, true, 'carte : +Package attendu');
-  assert.ok(!/>Intéressement<|>Participation<|>Abondement<|>Forfait mobilité</.test(avec), 'carte : aucune pastille d\'avantage');
-  assert.ok(!tags({ avantages: ['Forfait mobilité'] }).includes('+Package'), 'forfait mobilité seul : pas de +Package');
-  assert.ok(!tags({ avantages: [] }).includes('+Package'));
-  assert.ok(!tags({}).includes('+Package'), 'API actuelle : rien');
+  vm.runInContext(ECH + '\nconst ICONES={icone(n){return "<svg data-icone=\\""+n+"\\"></svg>";}};\nfunction formaterLieu(){return "";}\nfunction contratAffiche(){return "CDI";}\nfunction cardExperienceHtml(){return "";}\nfunction cardSalaryHtml(){return "";}\nfunction cardLocationHtml(){return "";}\n'
+    + extraire(board, ['libelleTeletravail', 'listeAvantages', 'cardFactHtml', 'cardMetadataHtml', 'cardTagsHtml', 'cardSpecialtyHtml']), ctx);
+  const ev = (e, j) => { ctx.j = j; return vm.runInContext(e, ctx); };
+  const j = { avantages: ['Intéressement', 'Participation', 'Forfait mobilité'], branches: ['IARD'], expertises: ['ALM'] };
+  const tags = ev("cardTagsHtml('Actuariat', j)", j);
+  assert.ok(!tags.includes('+Package'), 'carte : plus de +Package');
+  assert.ok(!/Intéressement|Participation|Forfait mobilité/.test(tags), 'carte : aucune pastille d\'avantage');
+  const infos = ev('cardMetadataHtml(j)', j);
+  assert.deepEqual([...infos.matchAll(/title="Avantage : ([^"]*)"/g)].map((m) => m[1]), ['Intéressement', 'Participation', 'Forfait mobilité'], 'carte : un élément par avantage');
+  assert.equal((infos.match(/data-icone="gift"/g) || []).length, 3, 'carte : icône cadeau devant chaque avantage');
+  assert.ok(!ev('cardMetadataHtml(j)', { avantages: [] }).includes('Avantage'), 'carte : rien sans avantage');
 }
-// Accueil : même règle, branchée dans etiquettesCarte.
-assert.match(accueil, /if \(aPackage\(j\)\) elements\.push/, 'accueil : +Package');
-assert.match(board, /if \(aPackage\(j\)\) elements\.push/, 'board : +Package');
+// Accueil : même règle, plus de +Package.
+assert.ok(!/aPackage|\+Package/.test(accueil), 'accueil : plus de +Package');
+assert.ok(!/aPackage|\+Package/.test(board), 'board : plus de +Package');
+assert.match(accueil, /listeAvantages\(j\)\.map\(\(a\) => badge\('Avantage', a, 'gift'\)\)/, 'accueil : avantages sur la ligne d\'infos');
 assert.ok(!/class="pastille pastille-avantage"/.test(accueil), 'accueil : pas de pastille d\'avantage');
 
-// ── 3. Détail du board : pastilles d'avantages et télétravail ─────────────
+// ── 3. Détail du board : avantages sur la ligne d'infos, télétravail ─────────
 {
   const ctx = vm.createContext({});
   vm.runInContext(ECH + '\nfunction specialtyLabel(){return "Actuariat";}\nfunction formaterLieu(){return "";}\nfunction contratAffiche(){return "";}\nfunction experienceLabel(){return "";}\nfunction salaryLabel(){return "";}\nconst ICONES={icone(){return "";}};\n'
-    + extraire(board, ['libelleTeletravail', 'faitOffreHtml', 'faitsOffreHtml', 'pastillesOffreHtml']), ctx);
+    + extraire(board, ['libelleTeletravail', 'listeAvantages', 'faitOffreHtml', 'faitsOffreHtml', 'pastillesOffreHtml']), ctx);
   const ev = (e, j) => { ctx.j = j; return vm.runInContext(e, ctx); };
-  const past = ev('pastillesOffreHtml(j)', { avantages: ['Intéressement', 'Forfait mobilité', '<img src=x onerror=1>'] });
-  assert.equal((past.match(/pastille-avantage/g) || []).length, 3, 'détail : une pastille par avantage');
-  assert.ok(!past.includes('<img'), 'détail : libellé échappé');
-  assert.ok(!ev('pastillesOffreHtml(j)', {}).includes('avantage'), 'détail : rien sans le champ');
+  const av = { avantages: ['Intéressement', 'Forfait mobilité', '<img src=x onerror=1>'] };
+  assert.ok(!ev('pastillesOffreHtml(j)', av).includes('avantage') && !ev('pastillesOffreHtml(j)', av).includes('Intéressement'), 'détail : aucune pastille d\'avantage');
+  const fa = ev('faitsOffreHtml(j)', av);
+  assert.equal((fa.match(/aria-label="Avantage : /g) || []).length, 3, 'détail : un élément d\'infos par avantage');
+  assert.ok(!fa.includes('<img'), 'détail : libellé échappé');
+  assert.ok(!ev('faitsOffreHtml(j)', {}).includes('Avantage'), 'détail : rien sans le champ');
   assert.ok(ev('faitsOffreHtml(j)', { teletravail: { libelle: 'Télétravail 2 j/sem' } }).includes('Télétravail 2 j/sem'));
   assert.ok(ev('faitsOffreHtml(j)', { teletravail: { libelle: '<b>x</b>' } }).includes('&lt;b&gt;'), 'détail : télétravail échappé');
   assert.ok(!/hybrid/i.test(ev('faitsOffreHtml(j)', { remote_policy: 'hybrid' })), 'détail : pas de « hybrid »');
@@ -102,12 +103,13 @@ async function rendre(offre) {
   } finally { global.fetch = fetchOrigine; }
 }
 const pastilles = (h) => h.match(/<div class="pastilles">([\s\S]*?)<\/div>/)[1];
-const avantagesDe = (h) => [...pastilles(h).matchAll(/<span class="pastille pastille-avantage">([^<]*)<\/span>/g)].map((m) => m[1]);
+const avantagesDe = (h) => [...faits(h).matchAll(/aria-label="Avantage : ([^"]*)"/g)].map((m) => m[1]);
 const faits = (h) => h.match(/class="faits-offre"[\s\S]*?<\/div>/)[0];
 
 (async () => {
   const f = await rendre({ ...base, avantages: ['Intéressement', 'Forfait mobilité'], teletravail: { forme: 'partiel', jours: 2, libelle: 'Télétravail 2 j/sem' } });
-  assert.deepEqual(avantagesDe(f), ['Intéressement', 'Forfait mobilité'], 'fiche : une pastille par avantage, en haut');
+  assert.deepEqual(avantagesDe(f), ['Intéressement', 'Forfait mobilité'], 'fiche : un élément d\'infos par avantage, en haut');
+  assert.ok(!/Intéressement|Forfait mobilité/.test(pastilles(f)), 'fiche : aucune pastille d\'avantage');
   assert.ok(!f.includes('+Package'), 'fiche : pas de +Package');
   assert.ok(faits(f).includes('Télétravail 2 j/sem'), 'fiche : libellé télétravail');
   const pirate = await rendre({ ...base, avantages: ['<img src=x onerror=1>'], teletravail: { libelle: '<script>1</script>' } });
@@ -124,6 +126,6 @@ const faits = (h) => h.match(/class="faits-offre"[\s\S]*?<\/div>/)[0];
   }
   // Le Worker rend la même page : copie alignée.
   const copie = lire('src/pages/_offre-rendu.js');
-  for (const m of ['pastille-avantage', 'libelleTeletravail(job)', 'listeLibelles(job.avantages)']) assert.ok(copie.includes(m), m);
+  for (const m of ["fait('gift', 'Avantage', x)", 'libelleTeletravail(job)', 'listeLibelles(job.avantages)']) assert.ok(copie.includes(m), m);
   console.log('OK avantages et télétravail (statique)');
 })().catch((e) => { console.error(e); process.exitCode = 1; });

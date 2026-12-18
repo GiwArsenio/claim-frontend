@@ -76,6 +76,9 @@ const pastillesDe = (html, classe) => [...pastilles(html).matchAll(new RegExp(`<
   assert.deepEqual(pastillesDe(avec, 'pastille-specialite'), ['Actuariat']);
   assert.deepEqual(pastillesDe(avec, 'pastille-expertise'), ['Tarification / Pricing', 'Réassurance']);
   assert.deepEqual(pastillesDe(avec, 'pastille-branche'), ['IARD']);
+  // Ordre (CLAIM-140) : métier, business, expertises.
+  const ordre = [...pastilles(avec).matchAll(/<span class="pastille pastille-([a-z]+)">/g)].map((m) => m[1]);
+  assert.deepEqual(ordre, ['specialite', 'branche', 'expertise', 'expertise'], 'ordre métier, business, expertises');
 
   // Un libellé est échappé (jamais du HTML brut venu de l'API).
   const pirate = await rendre({ ...base, expertises: ['<img src=x onerror=1>'], branches: [] });
