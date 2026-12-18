@@ -1359,6 +1359,6 @@ td.description .description-complete { display: inline; }
   #corps-agent td:nth-child(2) { grid-column: 2; grid-row: 1; justify-self: end; }
   #corps-agent td:nth-child(3) { grid-column: 1 / -1; grid-row: 2; overflow-wrap: anywhere; }
   #corps-agent td:nth-child(4) { grid-column: 1 / -1; grid-row: 3; color: var(--encre-2); font-size: .8125rem; }
-  #corps-agent td:nth-child(4)::before { content: 'Palier : '; color: var(--encre-3); }
+  #corps-agent td:nth-child(4)::before { content: 'Proposerait : '; color: var(--encre-3); }
   #corps-agent td.vide { grid-column: 1 / -1; grid-row: 1; }
 }

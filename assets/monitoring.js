@@ -454,7 +454,10 @@
     action: ['Action', 'ok'],
     resultat: ['Résultat', 'ok']
   };
-  const PALIERS_AGENT = { 1: 'Fait seul', 2: 'À valider', 3: 'Jamais seul' };
+  // Ce que l'agent PROPOSERAIT, pas une demande en attente (18/12/2026) :
+  // « À valider » laissait croire qu'un clic était attendu. En phase 1
+  // (observation), l'agent n'agit pas et aucune validation n'existe.
+  const PALIERS_AGENT = { 1: 'Il pourrait le faire seul', 2: 'Avec ton accord', 3: 'Toi seul' };
   const ETATS_AGENT = {
     non_demarre: ['Non démarré', 'neutre'],
     actif: ['Actif', 'ok'],
@@ -489,7 +492,7 @@
       { etiquette: 'Diagnostics', valeur: nombre.format(c.diagnostic || 0), note: 'Ce que l’agent a lu et conclu', ton: 'neutre' },
       {
         etiquette: 'Actions', valeur: nombre.format(c.action || 0),
-        note: sansAction ? 'Aucune action ni proposition sur la période' : `${nombre.format(c.proposition || 0)} proposition(s)`,
+        note: sansAction ? 'Phase d’observation : l’agent diagnostique, il n’agit pas' : `${nombre.format(c.proposition || 0)} proposition(s)`,
         ton: 'neutre'
       }
     ];
