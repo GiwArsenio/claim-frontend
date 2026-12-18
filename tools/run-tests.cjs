@@ -101,6 +101,8 @@ const FAMILLES = {
     'tests/audit_design_outil.test.cjs',
     // CLAIM-131 : le JSON-LD de la FAQ reprend exactement la FAQ visible.
     'tests/faq_donnees_structurees.test.cjs',
+    // CLAIM-46 : page des mentions légales et lien dans chaque pied de page.
+    'tests/mentions_legales.test.cjs',
   ],
   // Demandent un navigateur. Lents, mais locaux : ils ouvrent le serveur
   // de test et n'appellent que lui.

@@ -42,12 +42,14 @@ const PAGES = [
   { nom: 'cgu', url: '/cgu.html', actif: null },
   { nom: 'confidentialite', url: '/confidentialite.html', actif: null },
   { nom: 'contact', url: '/contact.html', actif: null },
+  { nom: 'mentions-legales', url: '/mentions-legales.html', actif: null },
 ];
 
 const MENUS_PIED = [
   { texte: 'À propos', href: '/a-propos.html' },
   { texte: 'CGU', href: '/cgu.html' },
   { texte: 'Confidentialité', href: '/confidentialite.html' },
+  { texte: 'Mentions légales', href: '/mentions-legales.html' },
   { texte: 'Contact', href: '/contact.html' },
 ];
 

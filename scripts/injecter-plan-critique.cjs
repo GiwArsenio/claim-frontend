@@ -37,6 +37,7 @@ const PAGES = [
   'a-propos.html',
   'cgu.html',
   'confidentialite.html',
+  'mentions-legales.html',
   'contact.html',
   // La page d'erreur du Worker : elle est publiee telle quelle, elle a
   // donc besoin du meme plan que les autres.

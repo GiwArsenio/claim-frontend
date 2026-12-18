@@ -69,6 +69,7 @@ function pied() {
         <a href="/a-propos.html">À propos</a>
         <a href="/cgu.html">CGU</a>
         <a href="/confidentialite.html">Confidentialité</a>
+        <a href="/mentions-legales.html">Mentions légales</a>
         <a href="/contact.html">Contact</a>
       </div>
     </div>
@@ -115,6 +116,7 @@ ${items}
           <a href="/a-propos.html" onclick="closeBurger()">À propos</a>
           <a href="/cgu.html" onclick="closeBurger()">CGU</a>
           <a href="/confidentialite.html" onclick="closeBurger()">Confidentialité</a>
+          <a href="/mentions-legales.html" onclick="closeBurger()">Mentions légales</a>
         </div>
       </div>
     </div>

@@ -72,6 +72,7 @@ function pageAbsente(titre, message, siteUrl) {
       <a href="/a-propos.html">À propos</a>
       <a href="/cgu.html">CGU</a>
       <a href="/confidentialite.html">Confidentialite</a>
+      <a href="/mentions-legales.html">Mentions légales</a>
       <a href="/contact.html">Contact</a>
     </div>
   </div>
