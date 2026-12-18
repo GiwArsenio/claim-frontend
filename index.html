@@ -612,15 +612,6 @@ html[data-theme="nuit"] select.chip {
   .ville-carte:hover .ville-btn { background: var(--teal); color: #fff; }
   .ville-carte:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
 
-  .villes-liste { display: flex; flex-wrap: wrap; gap: .5rem;
-                  margin-top: 1.1rem; padding-top: 1.3rem;
-                  border-top: 1px solid var(--bord-doux); }
-  .ville-puce { border: 1px solid var(--bord-carte); border-radius: var(--r-m);
-                padding: .42rem .85rem; font-size: .8125rem; font-weight: 500;
-                color: var(--encre); text-decoration: none; background: var(--surface); }
-  .ville-puce:hover { background: var(--teal-clair); border-color: var(--teal-bord);
-                      color: var(--teal-texte); }
-
   @media (max-width: 900px) {
     .villes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
   }
@@ -1411,7 +1402,7 @@ html[data-theme="nuit"] body {
         <h2 class="titre-trait">Parmi les dernières offres</h2>
         <p id="compte-offres">Chargement…</p>
       </div>
-      <a class="lien" href="/job-board.html" id="lien-board">Toutes les offres →</a>
+      <a class="lien" href="/job-board.html" id="lien-board">Voir toutes les offres →</a>
     </div>
     <div class="grille" id="liste" aria-busy="true" tabindex="-1">
       <div class="vide">Chargement des offres…</div>
@@ -1580,11 +1571,11 @@ html[data-theme="nuit"] body {
       </div>
     </div>
     <ul class="qr-graphe" id="qr-graphe" aria-label="Offres par type d'employeur" hidden></ul>
-    <!-- Les logos de tous les employeurs (ex-section « Ils recrutent en ce moment »,
+    <!-- Quelques logos d'employeurs (ex-section « Ils recrutent en ce moment »,
          fusionnée ici le 16/12/2026). Ils viennent de l'annuaire du site, pas de l'API :
          ils restent affichés même si les statistiques ne répondent pas. -->
     <div class="qr-employeurs">
-      <p class="qr-employeurs-titre">Tous les employeurs relevés chaque matin</p>
+      <p class="qr-employeurs-titre">Quelques employeurs relevés chaque matin</p>
       <div class="employeurs" id="employeurs"></div>
     </div>
   </div>
@@ -1672,12 +1663,6 @@ html[data-theme="nuit"] body {
             <span class="ville-btn">Voir les offres</span>
           </span>
         </a>
-    </div>
-
-    <div class="villes-liste">
-        <a class="ville-puce" href="/job-board.html?city=Grenoble">Grenoble</a>
-        <a class="ville-puce" href="/job-board.html?city=Niort">Niort</a>
-        <a class="ville-puce" href="/job-board.html?city=Schiltigheim">Schiltigheim</a>
     </div>
   </div>
     </div>
@@ -2216,8 +2201,6 @@ async function chargerChiffres() {
     document.getElementById('chiffre-sources').textContent = `${stats.sources_tracked} employeurs`;
   }
 
-  const lien = document.getElementById('lien-board');
-  if (lien) lien.textContent = `Voir les ${stats.jobs_online} offres →`;
 
   return stats;
 }

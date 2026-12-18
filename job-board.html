@@ -286,7 +286,6 @@ html[data-theme="nuit"] select.chip {
 .pl { width: var(--colonne-liste); flex-shrink: 0; display: flex; flex-direction: column; background: var(--surface-liste); border-right: 1px solid rgba(187,201,204,.25); overflow-y: auto; overflow-x: hidden; }
 .pl::-webkit-scrollbar { width: 3px; }
 .pl::-webkit-scrollbar-thumb { background: var(--gris-pale); border-radius: var(--r-l); }
-.releve-fiche { margin: .1rem 0 .5rem; font-size: .8125rem; font-weight: 600; color: var(--gris); }
 .pl-hd { flex-shrink: 0; padding: .625rem 1.375rem .35rem; font-family: var(--police-titre); font-size: 1.05rem; font-weight: 700; color: var(--encre); background: var(--surface-liste); }
 .pl-hd b { background: linear-gradient(transparent 55%, var(--corail-pale) 55%); padding: 0 .15em; }
 .pl-type { font-family: 'Inter', 'Inter Fallback', sans-serif; font-size: .9rem; font-weight: 600; color: var(--teal-texte); white-space: nowrap; }
@@ -1906,14 +1905,6 @@ function companyInitials(name) {
 function logoEntreprise(slug) {
   return (typeof CLAIM_ENTREPRISES !== 'undefined' && CLAIM_ENTREPRISES.logoEntreprise)
     ? CLAIM_ENTREPRISES.logoEntreprise(slug) : null;
-}
-
-// « Relevée le 10 déc., 07 h 00 » : le moment où l'offre a été vue pour la
-// première fois par la collecte. Vide si la date manque.
-function releveFicheHtml(j) {
-  const quand = (typeof CLAIM_ENTREPRISES !== 'undefined' && CLAIM_ENTREPRISES.releveLabel)
-    ? CLAIM_ENTREPRISES.releveLabel(j.first_seen_at) : '';
-  return quand ? `<p class="releve-fiche">Offre relevée le ${escapeHtml(quand)}</p>` : '';
 }
 
 function renderCompanyLogo(company, cssClass) {
@@ -3991,7 +3982,6 @@ function dessinerDetail(j, sansCorps) {
         <div class="d-entete-corps">
           <h2 class="dtitle">${escapeHtml(enCasseDeTitre(j.title))}</h2>
           <div class="dco">${co.name || j.source}</div>
-          ${releveFicheHtml(j)}
           <div class="faits-offre">${faitsOffreHtml(j)}</div>
           <div class="pastilles">${pastillesOffreHtml(j)}</div>
         </div>

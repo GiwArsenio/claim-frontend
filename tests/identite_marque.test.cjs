@@ -36,9 +36,10 @@ const board = lire('job-board.html');
 /* La ligne « Relevé du jour » au-dessus de la liste du board a été retirée le 11/12/2026. */
 /* Le 13/12/2026, le relevé revient sous une autre forme : un tampon court (tests/releve.test.cjs). */
 assert.ok(!board.includes('id="pl-releve"') && !board.includes('afficherReleveDuJour'));
-assert.ok(board.includes('releveFicheHtml(j)'));
-assert.ok(lire('api/offre.js').includes('releve-fiche'));
-assert.ok(lire('src/pages/_offre-rendu.js').includes('releve-fiche'));
+/* Le 18/12/2026, « Offre relevée le … » est retiré du haut des fiches (décision du propriétaire). */
+for (const f of ['job-board.html', 'api/offre.js', 'src/pages/_offre-rendu.js']) {
+  assert.ok(!lire(f).includes('Offre relevée le') && !lire(f).includes('releve-fiche'), `${f} affiche encore « Offre relevée le »`);
+}
 
 // Image de partage : source et générateur dans le dépôt, aucun chiffre du jour
 const og = lire('tools/og-image/og-image.html');

@@ -37,7 +37,7 @@ const FICHE = '/offre/actuaire-confirme-risques-non-vie';
 
 /* Page, action après chargement, éléments qui doivent figurer dans la mesure. */
 const PAGES = [
-  { url: '/index.html', attendus: ['a.logo', 'button.bascule-theme', 'button#btn-burger', 'a.ft-logo', 'a.lien', 'button.rg-choix', 'a.ville-puce'] },
+  { url: '/index.html', attendus: ['a.logo', 'button.bascule-theme', 'button#btn-burger', 'a.ft-logo', 'a.lien', 'button.rg-choix'] },
   { url: '/job-board.html', attendus: ['a.logo', 'button.bascule-theme', 'button#btn-burger', 'input#q-input', 'button.filtre-entree', 'a.ft-logo'] },
   { url: '/job-board.html', ouvrirFiche: true, attendus: ['button.btn-back', 'a.bap', 'button.bsh'] },
   { url: FICHE, attendus: ['a.logo', 'button.bascule-theme', 'button#btn-burger', 'a#retour-offre', 'a.bap', 'button.bsh', 'a.ft-logo'] },
