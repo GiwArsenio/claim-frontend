@@ -74,6 +74,7 @@ test('Pour débuter — 4 étapes, nombres de l\'API et liens', async () => {
       pas: a.querySelector('.pd-pas').textContent.trim(),
       nom: a.querySelector('.pd-nom').textContent.replace(/\s+/g, ' ').trim(),
       nb: a.querySelector('.pd-nb').textContent.replace(/\s+/g, ' ').trim(),
+      detail: a.querySelector('.pd-detail').textContent, repartition: !!a.dataset.repartition,
     })));
     assert.deepEqual(etapes.map((e) => e.pas), ['1', '2', '3', '4']);
     assert.deepEqual(etapes.map((e) => e.lien), [
@@ -83,7 +84,40 @@ test('Pour débuter — 4 étapes, nombres de l\'API et liens', async () => {
     for (const e of etapes) {
       const n = await totalAPI(e.api);
       assert.equal(e.nb, `${enNombre(n)} ${n > 1 ? 'offres' : 'offre'}`, `nombre de l'étape « ${e.nom} »`);
+      // Le détail par métier atteint le total : « Autres » compte le reste (19/12/2026).
+      if (e.repartition && n >= 10) {
+        const a = await totalAPI(`${e.api}&specialty=actuariat`);
+        const i = await totalAPI(`${e.api}&specialty=ia_data`);
+        if (a + i === 0) continue;
+        const nb = '\u00a0';
+        const attendu = [`Actuariat${nb}${enNombre(a)}`, `IA${nb}/${nb}Data${nb}${enNombre(i)}`]
+          .concat(n - a - i > 0 ? [`Autres${nb}${enNombre(n - a - i)}`] : []).join(' · ');
+        assert.equal(e.detail, attendu, `détail de l'étape « ${e.nom} »`);
+      }
     }
+  });
+});
+
+test('Pour débuter — le détail atteint le total : « Autres » compte le reste (19/12/2026)', async () => {
+  await avecPage(BUREAU, {}, async (page) => {
+    // Réponses simulées : 12 premiers postes, dont 5 en Actuariat et 4 en IA / Data ; 30 stages, 18 + 12.
+    const TOTAUX = { 'experience=junior': 12, 'experience=junior&specialty=actuariat': 5, 'experience=junior&specialty=ia_data': 4,
+      'contract=stage': 30, 'contract=stage&specialty=actuariat': 18, 'contract=stage&specialty=ia_data': 12 };
+    await page.route((u) => u.pathname.endsWith('/api/v1/jobs') && u.searchParams.get('limit') === '1', (route) => {
+      const q = new URL(route.request().url()).searchParams;
+      ['limit', 'per_page', 'page'].forEach((k) => q.delete(k));
+      const cle = decodeURIComponent(q.toString());
+      if (!(cle in TOTAUX)) return route.continue();
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [], pagination: { total: TOTAUX[cle] } }) });
+    });
+    await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
+    await page.locator('#pour-debuter').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => /Actuariat/.test(document.querySelector('#pour-debuter a[data-api="experience=junior"] .pd-detail').textContent), null, { timeout: 15000 });
+    const detail = (api) => page.$eval(`#pour-debuter a[data-api="${api}"] .pd-detail`, (e) => e.textContent);
+    const nb = '\u00a0';
+    assert.equal(await detail('experience=junior'), `Actuariat${nb}5 · IA${nb}/${nb}Data${nb}4 · Autres${nb}3`, 'premiers postes : 5 + 4 + 3 = 12');
+    // Quand tout est classé, pas de « Autres 0 ».
+    assert.equal(await detail('contract=stage'), `Actuariat${nb}18 · IA${nb}/${nb}Data${nb}12`, 'stages : 18 + 12 = 30, sans « Autres »');
   });
 });
 

@@ -2412,7 +2412,13 @@ function brancherDebuter() {
       if (!lien.dataset.repartition || n === 0) return;
       const [a, i] = await Promise.all([total(`${lien.dataset.api}&specialty=actuariat`),
                                         total(`${lien.dataset.api}&specialty=ia_data`)]);
-      if (a !== null && i !== null && a + i > 0) detail.textContent = `Actuariat ${fr(a)} · IA / Data ${fr(i)}`;
+      if (a === null || i === null || a + i === 0) return;
+      // Le détail atteint le total (19/12/2026) : les offres ni Actuariat ni IA / Data sont
+      // comptées en « Autres ». Espaces insécables : un libellé ne se coupe pas en fin de ligne.
+      const autres = n - a - i;
+      const nb = '\u00a0';
+      detail.textContent = [`Actuariat${nb}${fr(a)}`, `IA${nb}/${nb}Data${nb}${fr(i)}`]
+        .concat(autres > 0 ? [`Autres${nb}${fr(autres)}`] : []).join(' · ');
     });
   };
   if (!('IntersectionObserver' in window)) { charger(); return; }
