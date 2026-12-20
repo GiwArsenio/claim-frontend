@@ -67,7 +67,7 @@ for (const selecteur of ['.pastille', '.pastille-ville', '.pastille-salaire', '.
     );
   }
 }
-assert.ok(/\.pastille \{[^}]*border-radius: var\(--r-m\)/.test(html), 'une pastille suit le jeton d\'arrondi (6 px, décision du 20/12/2026)');
+assert.ok(/\.pastille \{[^}]*border-radius: var\(--r-m\)/.test(html), 'une pastille suit le jeton d\'arrondi (4 px, décision du 11/12/2026)');
 
 // ── Échelle de titres et espacements ──
 assert.equal(valeur(html, '.dtitle', 'font-size'), valeur(modele, 'h1', 'font-size'),
