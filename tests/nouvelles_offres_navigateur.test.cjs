@@ -208,14 +208,16 @@ test('previous_total = 0 : pas de pastille ; total 0 : pas d\'encadré « meille
 const TEL = (w) => ({ viewport: { width: w, height: 800 }, isMobile: true, hasTouch: true });
 const geometrie = () => {
   const svg = document.querySelector('.nv-svg').getBoundingClientRect();
-  const bande = document.querySelector('.nv-we').getBoundingClientRect();
+  const bandes = [...document.querySelectorAll('.nv-we')].map((b) => b.getBoundingClientRect());
+  const bande = { left: Math.min(...bandes.map((b) => b.left)), right: Math.max(...bandes.map((b) => b.right)) };
   const axe = document.querySelector('.nv-axe').getBoundingClientRect();
   const pts = [...document.querySelectorAll('.nv-pt')].map((p) => p.getBoundingClientRect());
   const vals = [...document.querySelectorAll('.nv-val')].map((v) => v.getBoundingClientRect());
   const bbox = [...document.querySelectorAll('.nv-val')].map((v) => v.getBBox());
   const echelle = svg.width / document.querySelector('.nv-svg').viewBox.baseVal.width;
   return {
-    gauche: bande.left - svg.left, droite: svg.right - bande.right, echelle,
+    gauche: bande.left - svg.left, droite: svg.right - bande.right, echelle, nbBandes: bandes.length,
+    largeurs: bandes.map((b) => b.width), largeurSvg: svg.width,
     /* écart vertical entre le bas du chiffre (ligne d'écriture, sans l'espace des jambages) et le haut du point */
     ecarts: vals.map((v, i) => (pts[i].top - (v.bottom - 0.2 * parseFloat(getComputedStyle(document.querySelectorAll('.nv-val')[i]).fontSize)))),
   };
@@ -225,7 +227,7 @@ test('géométrie : la bande « week-end » reste dans le cadre (360, 390, 400, 
   await aide.demarrerServeur();
   await aide.demarrerNavigateur();
   try {
-    /* dimanche en dernier : marges égales ; lundi 7 déc. en dernier : bande sam/dim seulement ; sam. en dernier */
+    /* dimanche en dernier : marges égales ; lundi 7 déc. en dernier : bande sam/dim seulement ; sam. en dernier : deux bandes */
     const series = {
       'finit dimanche': { dates: DATES, comptes: [14, 20, 13, 19, 22, 3, 0] },
       'finit lundi': { dates: ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06', '2026-12-07'], comptes: [4, 5, 6, 7, 2, 1, 5] },
@@ -242,8 +244,14 @@ test('géométrie : la bande « week-end » reste dans le cadre (360, 390, 400, 
             assert.ok(g.gauche >= 1 * g.echelle - 0.01, ou + ' : bande trop près du bord gauche ' + g.gauche);
             assert.ok(g.droite >= 1 * g.echelle - 0.01, ou + ' : bande coupée / trop près du bord droit ' + g.droite);
             if (nom === 'finit dimanche') assert.ok(Math.abs(g.droite - 2 * g.echelle) < 0.6, ou + ` : marge droite ${g.droite}`);
-            /* dimanche en premier et samedi en dernier : la bande touche les deux bords, marges égales */
-            if (nom === 'finit samedi') assert.ok(Math.abs(g.gauche - g.droite) < 0.6, ou + ` : marges inégales ${g.gauche} / ${g.droite}`);
+            /* dimanche en premier et samedi en dernier : deux bandes d'un jour chacune, l'une au bord
+               gauche, l'autre au bord droit, marges égales — jamais une seule bande sur toute la semaine
+               (corrigé le 20/12/2026). */
+            if (nom === 'finit samedi') {
+              assert.equal(g.nbBandes, 2, ou + ' : deux bandes');
+              assert.ok(g.largeurs.every((x) => x < g.largeurSvg / 4), ou + ` : chaque bande couvre un jour (${g.largeurs})`);
+              assert.ok(Math.abs(g.gauche - g.droite) < 0.6, ou + ` : marges inégales ${g.gauche} / ${g.droite}`);
+            }
             if (nom === 'finit lundi') {
               const l = await page.evaluate(() => { const b = document.querySelector('.nv-we').getBoundingClientRect();
                 const p = [...document.querySelectorAll('.nv-pt')].map((q) => q.getBoundingClientRect());

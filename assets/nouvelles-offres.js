@@ -117,20 +117,30 @@
     s += '<defs><clipPath id="nv-haut"><rect x="0" y="0" width="' + W + '" height="' + pos(ya) + '"/></clipPath>'
       + '<clipPath id="nv-bas"><rect x="0" y="' + pos(ya) + '" width="' + W + '" height="' + pos(H - ya) + '"/></clipPath></defs>';
 
-    const we = [];
-    m.jours.forEach((j, i) => { if (j.weekend) we.push(i); });
-    if (we.length) {
+    /* Une bande par suite de jours de week-end qui se touchent (20/12/2026) : un dimanche en
+       tête et un samedi en fin de semaine sont deux week-ends, pas un seul qui couvrirait
+       toute la semaine. */
+    const blocs = [];
+    m.jours.forEach((j, i) => {
+      if (!j.weekend) return;
+      const dernier = blocs[blocs.length - 1];
+      if (dernier && dernier[1] === i - 1) dernier[1] = i; else blocs.push([i, i]);
+    });
+    blocs.forEach(([a, b]) => {
       /* La bande reste à l'intérieur du cadre, avec la même marge (2) à gauche et à droite. */
       const marge = 2;
-      const x0 = Math.max(pts[we[0]][0] - st / 2, marge);
-      const x1 = Math.min(pts[we[we.length - 1]][0] + st / 2, W - marge);
+      const x0 = Math.max(pts[a][0] - st / 2, marge);
+      const x1 = Math.min(pts[b][0] + st / 2, W - marge);
       /* La bande part du haut du dessin et l'étiquette s'y colle : le chiffre du point le plus haut
          (au plus à top - 13 - corps) ne peut jamais la toucher, même si sam ou dim est le maximum. */
       const yt = 0;
-      s += '<rect class="nv-we" x="' + pos(x0) + '" y="' + yt + '" width="' + pos(x1 - x0) + '" height="' + (H - yt) + '" rx="8"/>'
-        + '<text class="nv-we-t" x="' + pos((x0 + x1) / 2) + '" y="' + (yt + (mobile ? 12 : 15))
-        + '" text-anchor="middle" style="font-size:' + (mobile ? 12 : 12.5) + 'px;font-weight:600">week-end</text>';
-    }
+      s += '<rect class="nv-we" x="' + pos(x0) + '" y="' + yt + '" width="' + pos(x1 - x0) + '" height="' + (H - yt) + '" rx="8"/>';
+      /* L'étiquette « week-end » seulement si la bande est assez large pour la porter. */
+      if (x1 - x0 >= (mobile ? 58 : 64)) {
+        s += '<text class="nv-we-t" x="' + pos((x0 + x1) / 2) + '" y="' + (yt + (mobile ? 12 : 15))
+          + '" text-anchor="middle" style="font-size:' + (mobile ? 12 : 12.5) + 'px;font-weight:600">week-end</text>';
+      }
+    });
     s += '<path class="nv-haut" d="' + aire + '" clip-path="url(#nv-haut)"/><path class="nv-bas" d="' + aire + '" clip-path="url(#nv-bas)"/>';
     s += '<line class="nv-axe" x1="' + l + '" x2="' + (W - r) + '" y1="' + base + '" y2="' + base + '"/>'
       + '<line class="nv-moy" x1="' + l + '" x2="' + (W - r) + '" y1="' + pos(ya) + '" y2="' + pos(ya) + '"/>';

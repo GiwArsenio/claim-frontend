@@ -80,6 +80,23 @@ test('C — le week-end se repère au nom du jour', () => {
     .map((date) => ({ date, count: 1 })) } }), false), /class="nv-we"/, 'sans sam/dim, pas de bande');
 });
 
+test('C — un dimanche en tête et un samedi en fin : deux bandes, jamais une seule sur toute la semaine (20/12/2026)', () => {
+  const d = ['2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19'];
+  const m = NO.preparer({ new_jobs_7d: { days: d.map((date, i) => ({ date, count: [22, 33, 17, 12, 11, 8, 11][i] })) } });
+  assert.deepEqual(m.jours.map((j) => j.weekend), [true, false, false, false, false, false, true]);
+  for (const mobile of [false, true]) {
+    const html = NO.rendre(m, mobile);
+    const bandes = [...html.matchAll(/<rect class="nv-we" x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g)].map((x) => [+x[1], +x[2]]);
+    const largeur = +/viewBox="0 0 (\d+)/.exec(html)[1];
+    assert.equal(bandes.length, 2, `${mobile ? 'téléphone' : 'bureau'} : deux bandes`);
+    for (const [x, w] of bandes) assert.ok(w < largeur / 4, `${mobile ? 'téléphone' : 'bureau'} : une bande ne couvre qu'un jour (${w} sur ${largeur})`);
+    assert.ok(bandes[0][0] < largeur / 4 && bandes[1][0] > largeur / 2, 'une bande au début, une à la fin');
+  }
+  /* Samedi et dimanche voisins : une seule bande. */
+  const m2 = NO.preparer({ new_jobs_7d: { days: ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20'].map((date) => ({ date, count: 1 })) } });
+  assert.equal((NO.rendre(m2, false).match(/class="nv-we"/g) || []).length, 1, 'sam + dim voisins : une bande');
+});
+
 test('D — encadré arrondi, ligne pointillée à la vraie moyenne', () => {
   const m = NO.preparer(champ([3, 8, 9, 7, 6, 0, 12])); // total 45, moyenne 6,428…
   assert.equal(m.moyenneArrondie, 6);
