@@ -5,7 +5,7 @@
    l'échelle posée dans assets/theme.css et appliquée par
    tools/codemod-jetons-design.cjs :
 
-     rayons  --r-s · --r-m · --r-l tous à 4 px (arrondi très léger, décision du 11/12/2026), plus 0, inherit, 50 % (cercle)
+     rayons  --r-s · --r-m · --r-l tous à 6 px (décision du 20/12/2026 ; 4 px depuis le 11/12/2026), plus 0, inherit, 50 % (cercle)
              plus de pilule à 9999 px ; aucune autre valeur en dur ;
      ombres  --ombre-1 · --ombre-2 · --ombre-forte, plus l'anneau d'une carte
              sélectionnée ; deux ombres laissées en l'état et nommées ici
@@ -32,7 +32,7 @@ const PERIMETRE = ['index.html', 'job-board.html', 'assets/theme.css', 'assets/a
 const theme = lire('assets/theme.css');
 const jour = theme.slice(theme.indexOf(':root {'), theme.indexOf('html[data-theme="nuit"] {'));
 const nuit = theme.slice(theme.indexOf('html[data-theme="nuit"] {'));
-for (const [nom, valeur] of [['--r-s', '4px'], ['--r-m', '4px'], ['--r-l', '4px']]) {
+for (const [nom, valeur] of [['--r-s', '6px'], ['--r-m', '6px'], ['--r-l', '6px']]) {
   assert.ok(new RegExp(nom + ':\\s*' + valeur + ';').test(jour), `${nom} vaut ${valeur} dans :root`);
 }
 for (const nom of ['--ombre-1', '--ombre-2', '--ombre-forte']) {
@@ -75,7 +75,7 @@ assert.ok(utilises.size <= 3, `au plus trois ombres distinctes (jetons), trouvé
 assert.ok(utilises.has('var(--ombre-1)') && utilises.has('var(--ombre-2)'), 'les deux jetons principaux servent');
 
 // ── 4. Les valeurs verrouillées par d'autres tests restent ce qu'elles sont ──
-assert.ok(/\.pastille \{[^}]*border-radius: var\(--r-m\)/.test(lire('job-board.html')), 'la pastille suit le jeton d\'arrondi (4 px, décision du 11/12/2026)');
+assert.ok(/\.pastille \{[^}]*border-radius: var\(--r-m\)/.test(lire('job-board.html')), 'la pastille suit le jeton d\'arrondi (6 px, décision du 20/12/2026)');
 
 // ── 5. Le codemod : table, idempotence, refus des valeurs inconnues ──
 const rayon = (v) => codemod.convertirRayon(v).valeur;

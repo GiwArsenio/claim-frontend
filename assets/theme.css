@@ -63,16 +63,17 @@
   --duree: .15s;
 
   /* ── Rayons de bordure : un arrondi très léger, partout ──
-     Décision du propriétaire du 11/12/2026 : 4 px sur tous les coins
-     (cartes, boutons, pastilles, champs…), après un essai en angles droits
-     le même jour. Les trois crans restent des jetons, tous à 4 px.
-     Avant : 6 / 12 / 18 px (08/12/2026) et 9999 px pour les pastilles.
+     Décision du propriétaire du 20/12/2026 : 6 px sur tous les coins
+     (cartes, boutons, pastilles, champs…), CLAIM-145. Les trois crans
+     restent des jetons, tous à 6 px.
+     Avant : 4 px (11/12/2026, après un essai en angles droits le même jour) ;
+     6 / 12 / 18 px (08/12/2026) et 9999 px pour les pastilles.
      Seule autre forme : 50 % (un cercle : icônes, points de couleur).
      Une valeur en dur dans une page est une erreur de revue :
      tests/jetons_design.test.cjs la refuse. */
-  --r-s: 4px;
-  --r-m: 4px;
-  --r-l: 4px;
+  --r-s: 6px;
+  --r-m: 6px;
+  --r-l: 6px;
 
   /* ── Surfaces ── */
   --fond: #fff;              /* le plan de la page */
