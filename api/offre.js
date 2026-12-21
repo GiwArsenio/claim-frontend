@@ -669,56 +669,7 @@ ${societe.logo_url
     .consent button { height: 44px; }
   }
 
-  /* Le pied de navigation. La fiche n'en avait aucun : depuis
-     /offre/{slug}, les mentions legales etaient inatteignables. La teinte
-     et la structure sont celles du pied de l'accueil et du board. */
-  #ft { background: var(--teal-fond); color: rgba(255,255,255,0.9);
-        padding: .625rem 1.375rem .5rem; display: flex; flex-direction: column; gap: .4rem;
-        border-top: 2px solid rgba(255,255,255,.28); }
-  #ft .ft-top { display: flex; align-items: center; justify-content: space-between;
-                gap: 1rem; flex-wrap: wrap; max-width: 62rem; margin: 0 auto; width: 100%; }
-  #ft .ft-logo { font-size: .9375rem; font-weight: 900; color: var(--blanc);
-                 letter-spacing: -.05em; text-decoration: none; display: inline-block; padding: .4rem 0; }
-  #ft .ft-logo:hover { color: var(--blanc-survol); }
-  #ft .ft-links { display: flex; gap: .4rem; flex-wrap: wrap; }
-  #ft .ft-links a { color: rgba(255,255,255,0.9); text-decoration: none; font-size: .75rem;
-                    font-weight: 500; padding: .4rem .6rem; border-radius: var(--r-m);
-                    border: 1px solid rgba(255,255,255,.15); transition: background .15s, color .15s; }
-  #ft .ft-links a:hover { background: var(--surbrillance); color: var(--blanc); }
-  #ft .ft-copy { font-size: .75rem; color: rgba(255,255,255,0.9); margin-top: .15rem; }
-
-/* ── PIED SUR TELEPHONE ───────────────────────────────────────────────
-   Le logo et les liens partagent une ligne ; la copie passe dessous.
-   Sans cela, le logo prenait une ligne entiere pour rien, et la copie
-   s'etalait sur cinq lignes dans le pied cantonne a la colonne de
-   gauche du board. display: contents promeut les enfants du div au
-   rang de flex ; order les replace.
-
-   Le gap du ft-top passe de 1rem a .4rem : a 320 px, le logo (45 px)
-   et les liens (267 px) ne tenaient pas dans 288 px avec 16 px de
-   separation. Les liens sont resserres pour que « Confidentialite »
-   ne passe pas a la ligne.
-
-   Ces regles viennent apres le bloc principal du footer : en CSS, la
-   regle qui vient plus tard gagne. */
-  @media (max-width: 768px) {
-    #ft .ft-top { flex-wrap: wrap; align-items: center; gap: .4rem; }
-    #ft .ft-top > div:first-child { display: contents; }
-    #ft .ft-logo { order: 1; }
-    #ft .ft-links { order: 2; gap: .3rem; }
-    #ft .ft-copy { order: 3; flex-basis: 100%; margin-top: 0; gap: .12rem; }
-  }
-
-/* Sous 380 px, la copie tient sur deux lignes seulement a cette taille.
-   Au-dessus, elle tient deja en deux lignes : inutile de la reduire la
-   ou elle n'a pas besoin de l'etre. */
-  @media (max-width: 380px) {
-    #ft .ft-copy { font-size: .75rem; line-height: 1.3; }
-    #ft .ft-copy .heart { font-size: .75rem; }
-  }
-  @media (max-width: 768px) {
-    #ft { padding: .625rem 1rem .5rem; }
-  }
+  /* Pied de page : assets/pied.css (CLAIM-148), commun à toutes les pages sauf la page des offres. */
 </style>
 <!-- Google tag (gtag.js) -->
 <script>
@@ -740,6 +691,7 @@ ${societe.logo_url
 <script>window.__claimMesure = ${JSON.stringify(mesure).replace(/</g, '\\u003c')};</script>
 <script src="/assets/icones.js"></script>
 <script src="/assets/cartes-lignes.js" defer></script>
+<link rel="stylesheet" href="/assets/pied.css">
 <link rel="stylesheet" href="/assets/theme.css">
 <script>(function(){try{var t=localStorage.getItem('claim-theme');if(t==='nuit'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.setAttribute('data-theme','nuit');}}catch(e){}})();</script>
 <script src="/assets/theme.js" defer></script>
@@ -827,20 +779,34 @@ ${BLOC_CONSENTEMENT}
 })();
 </script>
 <footer id="ft">
-  <div class="ft-top">
-    <div>
-      <a class="ft-logo" href="/">Claim!</a>
-      <div class="ft-copy">© 2026 Claim your job</div>
+    <div class="ft-top">
+      <div>
+        <a class="ft-logo" href="/">Claim!</a>
+        <div class="ft-copy">
+          <span>© 2026 Claim your job</span>
+          <span>·</span>
+          <span>Fait avec <span class="heart">♥</span> par un actuaire, pour celles et ceux du métier</span>
+          <span>·</span>
+          <span>Logos : <a href="https://hunter.io" rel="noopener" target="_blank">Hunter.io</a></span>
+        </div>
+      </div>
+      <div class="ft-links">
+        <a href="/a-propos.html">À propos</a>
+        <a href="/cgu.html">CGU</a>
+        <a href="/confidentialite.html">Confidentialité</a>
+        <a href="/mentions-legales.html">Mentions légales</a>
+        <a href="/contact.html">Contact</a>
+        <!-- LinkedIn (CLAIM-131) : la page n'existe pas encore ; le jour où elle existe,
+             remplacer ce bouton par un lien (nouvel onglet). -->
+        <span class="ft-li-zone">
+          <button class="ft-li" id="ft-li" type="button" aria-label="Claim! sur LinkedIn" aria-controls="ft-li-msg" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.6 4.77 6V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg>
+          </button>
+          <span class="ft-li-msg" id="ft-li-msg" role="status" hidden>Bientôt&nbsp;! La page LinkedIn de Claim! arrive très vite.</span>
+        </span>
+      </div>
     </div>
-    <div class="ft-links">
-      <a href="/a-propos.html">À propos</a>
-      <a href="/cgu.html">CGU</a>
-      <a href="/confidentialite.html">Confidentialité</a>
-      <a href="/mentions-legales.html">Mentions légales</a>
-      <a href="/contact.html">Contact</a>
-    </div>
-  </div>
-</footer>
+  </footer>
 <div id="burger-menu">
   <div class="bm-overlay" onclick="closeBurger()"></div>
   <div class="bm-panel">
@@ -931,6 +897,7 @@ document.addEventListener('keydown', function (e) {
     CARTES_LIGNES.installer();
   });
 </script>
+<script src="/assets/pied.js" defer></script>
 </body>
 </html>`;
   return { html, resume };
