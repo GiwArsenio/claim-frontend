@@ -62,6 +62,7 @@ const FAMILLES = {
     // Échelle de rayons et d'ombres, rejouable par tools/codemod-jetons-design.cjs (T08).
     'tests/jetons_design.test.cjs',
     'tests/texte_minuscule.test.cjs',
+    'tests/pied_commun.test.cjs',
     'tests/date-publique.test.cjs',
     'tests/consentement.test.cjs',
     'tests/clarity.test.cjs',
@@ -109,6 +110,7 @@ const FAMILLES = {
   navigateur: [
     'tests/etiquettes_cartes.test.cjs',
     'tests/fiche_lignes.test.cjs',
+    'tests/pied_commun_navigateur.test.cjs',
     'tests/filtres_entrees.test.cjs',
     'tests/expertises_branches_navigateur.test.cjs',
     'tests/accessibilite-a02.test.cjs',

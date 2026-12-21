@@ -25,12 +25,10 @@ const lire = (f) => fs.readFileSync(path.join(RACINE, f), 'utf8');
 // écrites en px ou rem doivent être >= 11 px.
 const PAGES_STRICTES = ['index.html', 'job-board.html', 'api/offre.js'];
 
-// Pied de page, présent sur toutes les pages : ses tailles seulement.
-const PAGES_AVEC_PIED = [
-  'index.html', 'job-board.html', 'api/offre.js', 'a-propos.html', 'cgu.html',
-  'contact.html', 'confidentialite.html', 'claim-entreprises.html',
-  'claim-observatoire.html',
-];
+// Pied de page : ses tailles seulement. Depuis CLAIM-148 (21/12/2026), le pied
+// de toutes les pages sauf le board est dans assets/pied.css (contrôlé par
+// tests/pied_commun.test.cjs) ; le board garde le sien.
+const PAGES_AVEC_PIED = ['assets/pied.css', 'job-board.html'];
 
 function enPx(valeur, unite) {
   return unite === 'rem' ? parseFloat(valeur) * 16 : parseFloat(valeur);
