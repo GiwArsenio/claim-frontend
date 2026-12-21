@@ -98,6 +98,21 @@ function libelleTeletravail(job) {
 
 const LABELS_EXPERIENCE = { junior: 'Junior', confirmed: 'Confirmé', senior: 'Senior', lead: 'Lead' };
 
+// Adresse du balisage JobPosting (CLAIM-71) : « FR, Nanterre » donnait
+// addressLocality « FR, Nanterre ». Le code pays va dans addressCountry
+// (UK s'écrit GB en ISO 3166-1), la ville seule dans addressLocality. Une
+// valeur qui n'est pas un lieu (formaterLieu la rend vide) n'est pas reprise.
+function adresseStructuree(ville) {
+  const brut = String(ville || '').trim();
+  const m = brut.match(/^([A-Z]{2}),\s*(.+)$/);
+  const pays = m ? (m[1] === 'UK' ? 'GB' : m[1]) : 'FR';
+  const localite = m ? m[2].trim() : brut;
+  return {
+    addressCountry: pays,
+    ...(localite && formaterLieu(brut) ? { addressLocality: localite } : {}),
+  };
+}
+
 // La source ne publie pas de date d'expiration : ne pas en fabriquer.
 //
 // La source ne publie pas de date d'expiration. Ne pas fabriquer de
@@ -198,9 +213,40 @@ async function construire(job, urlCanonique) {
   const titreAffiche = casseTitre(job.title || '');
 
   const resume = (premierParagraphe || titreAffiche || '').slice(0, 155).trim();
-  const titrePage = ville
-    ? `${titreAffiche} — ${nomSociete} (${ville}) | Claim!`
+  // Partage (CLAIM-71, décision du propriétaire du 21/12/2026) : titre
+  // « Poste — Employeur, Ville | Claim! », le lieu sans code pays brut
+  // (« Paris », pas « FR, Paris »). Le même titre sert à l'onglet et aux
+  // aperçus de partage (LinkedIn, Google, X).
+  const lieuPartage = formaterLieu(ville);
+  const titrePage = lieuPartage
+    ? `${titreAffiche} — ${nomSociete}, ${lieuPartage} | Claim!`
     : `${titreAffiche} — ${nomSociete} | Claim!`;
+  // Description de partage : des faits, pas le début de l'annonce (souvent la
+  // présentation de l'employeur, coupée au milieu d'une phrase). Seuls les
+  // critères publiés sont repris, comme sur les pastilles.
+  const publiePartage = job.jev_publishable || {};
+  const specialitePartage = (publiePartage.specialty && job.jev_specialty && job.jev_specialty !== 'autre')
+    ? job.jev_specialty : '';
+  const descriptionPartage = [
+    [
+      contrat && contrat !== 'autre' ? (LABELS_CONTRAT[contrat] || contrat) : '',
+      lieuPartage,
+      specialitePartage ? (LABELS_SPECIALITE[specialitePartage] || '') : '',
+    ].filter(Boolean).join(' · '),
+    `Offre de ${nomSociete}, relevée sur son site carrières. La candidature se fait chez l'employeur.`,
+  ].filter(Boolean).join('. ');
+  // Image de partage : une par métier (variante A3, 1200 × 630), sinon
+  // l'image générique. Adresse directe à la racine du domaine : l'ancienne
+  // adresse /fr/assets/… passait par une redirection 301.
+  const IMAGES_PARTAGE = {
+    actuariat: 'partage-actuariat.png',
+    souscription_technique: 'partage-actuariat.png',
+    ia_data: 'partage-data-ia.png',
+  };
+  const imagePartage = `${new URL(SITE_URL).origin}/assets/${IMAGES_PARTAGE[specialitePartage] || 'og-image.png'}`;
+  const altPartage = specialitePartage && IMAGES_PARTAGE[specialitePartage]
+    ? `Claim! : une offre en ${specialitePartage === 'ia_data' ? 'data et IA' : 'actuariat'} dans l'assurance`
+    : "Claim! : toutes les offres en actuariat, data et IA dans l'assurance";
 
   // Haut de la fiche : mêmes règles que la carte (décision du propriétaire,
   // 12/12/2026). Lieu, contrat, expérience, salaire en icône + texte ; la
@@ -280,8 +326,10 @@ async function construire(job, urlCanonique) {
     jobLocation: {
       '@type': 'Place',
       address: {
-        '@type': 'PostalAddress', addressCountry: 'FR',
-        ...(ville ? { addressLocality: ville } : {}),
+        // « FR, Nanterre » : le pays et la ville séparés (CLAIM-71). Sans code
+        // pays, la France reste la valeur par défaut, comme avant. Ni région ni
+        // code postal : l'API ne les publie pas, rien n'est inventé.
+        '@type': 'PostalAddress', ...adresseStructuree(ville),
       },
     },
     identifier: { '@type': 'PropertyValue', name: 'Claim!', value: job.id },
@@ -411,13 +459,19 @@ ${resume ? `<meta name="description" content="${echapper(resume)}">` : ''}
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png"/>
 <style> .ic{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;vertical-align:middle;}</style>
 <meta property="og:type" content="article">
-<meta property="og:title" content="${echapper(titreAffiche + ' — ' + nomSociete)}">
+<meta property="og:site_name" content="Claim!">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="${echapper(titrePage)}">
 <meta property="og:url" content="${echapper(urlCanonique)}">
-${resume ? `<meta property="og:description" content="${echapper(resume)}">` : ''}
-${societe.logo_url
-  ? `<meta property="og:image" content="${echapper(societe.logo_url)}">`
-  : `<meta property="og:image" content="${SITE_URL}/assets/og-image.png">`}
+<meta property="og:description" content="${echapper(descriptionPartage)}">
+<meta property="og:image" content="${echapper(imagePartage)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${echapper(altPartage)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${echapper(titrePage)}">
+<meta name="twitter:description" content="${echapper(descriptionPartage)}">
+<meta name="twitter:image" content="${echapper(imagePartage)}">
 <script type="application/ld+json">${JSON.stringify(offre)}</script>
 <style>
  /* Les couleurs viennent de assets/theme.css (source unique). */
