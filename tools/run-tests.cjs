@@ -140,6 +140,7 @@ const FAMILLES = {
     'tests/cibles_tactiles.test.cjs',
     // CLAIM-73 : zones touchables de 44 px (accueil, board, fiche) et menu de la fiche d'offre.
     'tests/cibles_tactiles_pages.test.cjs',
+    'tests/boutons_offre_mobile.test.cjs',
     'tests/fiche_menu.test.cjs',
     'tests/mobile_grille5.test.cjs',
     'tests/board_etat_erreur.test.cjs',
