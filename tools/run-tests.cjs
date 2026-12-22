@@ -153,6 +153,7 @@ const FAMILLES = {
     'tests/accueil_claim131.test.cjs',
     'tests/accueil_releve.test.cjs',
     'tests/accueil_bureau_claim150.test.cjs',
+    'tests/listes_theme_nuit.test.cjs',
     'tests/nouvelles_offres_navigateur.test.cjs',
     'tests/villes.test.cjs',
     // Simule iOS par l'agent utilisateur, mais tourne sous Chromium comme
