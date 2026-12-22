@@ -398,10 +398,11 @@ html[data-theme="nuit"] {
 
 /* ── Cas qui ne peuvent pas passer par un jeton ──────────────────────────────
    Une flèche de liste déroulante est une image encodée en URL : sa couleur
-   ne peut pas lire une variable. On la redessine pour la nuit. */
+   ne peut pas lire une variable. On la redessine pour la nuit.
+   Seulement sur les listes qui portent cette image : une liste ordinaire garde
+   la flèche du navigateur, et l'image s'y répétait sur tout le champ (CLAIM-151). */
 html[data-theme="nuit"] select.chip,
-html[data-theme="nuit"] select.dd-trigger,
-html[data-theme="nuit"] select {
+html[data-theme="nuit"] select.dd-trigger {
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a9b8be' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
 }
 
