@@ -34,7 +34,7 @@
   .bal .lib-ordi { display: none; }
 
   .enveloppe, #detail .dc { position: relative; }
-  .dact-zone > .bsh { position: absolute; top: .85rem; right: 1.25rem; width: 44px; height: 44px;
+  .dact-zone > .bsh { position: absolute; top: .8rem; right: 1.25rem; width: 46px; height: 46px;
     min-height: 0; padding: 0; justify-content: center; }
   .dact-zone > .bsh .ic { display: block; width: 20px; height: 20px; }
   .dact-zone > .bsh .lib-partage { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
