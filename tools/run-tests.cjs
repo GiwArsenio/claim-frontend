@@ -90,6 +90,7 @@ const FAMILLES = {
     'tests/normalisation_offre.test.cjs',
     'tests/rail_fiche.test.cjs',
     'tests/familles_competences_alignees.test.cjs',
+    'tests/partage_offre.test.cjs',
     'tests/releve.test.cjs',
     'tests/casse_titre.test.cjs',
     'tests/images_dimensions.test.cjs',

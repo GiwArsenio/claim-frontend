@@ -138,9 +138,10 @@ assert.ok(!/<div class="societe">.*ville/.test(offreJs.replace(/\n/g, ' ')), 'la
   assert.equal((visible.match(/Casablanca/g) || []).length, 1, 'la ville ne doit apparaître qu\'une fois sur la fiche');
   assert.ok(!/Société Exemple\s*·/.test(visible), 'plus de « Société · Ville » sous le titre');
 
-  // Observation O1 : la donnée structurée n'est pas touchée par cette tâche.
+  // CLAIM-71 (21/12/2026) : la donnée structurée sépare le pays et la ville.
   const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(h)[1]);
-  assert.equal(ld.jobLocation.address.addressLocality, 'MA, Casablanca', 'le JSON-LD garde la valeur de l\'API');
+  assert.equal(ld.jobLocation.address.addressLocality, 'Casablanca', 'le JSON-LD donne la ville seule');
+  assert.equal(ld.jobLocation.address.addressCountry, 'MA', 'le JSON-LD donne le pays de l\'API');
 
   console.log('Lieux et textes : tests passed');
 })().catch((e) => { console.error(e); process.exit(1); });

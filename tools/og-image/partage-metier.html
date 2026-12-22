@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Image de partage d'une offre, par métier</title>
+<style>
+/* Source de assets/partage-actuariat.png et assets/partage-data-ia.png (1200 × 630).
+   Variante A3 « La carte en avant », choisie par le propriétaire le 21/12/2026 (CLAIM-71).
+   La famille se choisit dans l'adresse : ?famille=actuariat ou ?famille=ia_data.
+   Régénérer : node tools/generer-og-image.cjs
+   Aucun nom d'employeur ni chiffre ici : une image par métier, fixe, juste pour toutes les offres. */
+@font-face{font-family:'Inter';font-weight:300 900;src:url('../../assets/polices/Inter-latin-variable.woff2') format('woff2')}
+@font-face{font-family:'Fraunces';font-weight:100 900;src:url('../../assets/polices/Fraunces-latin-variable.woff2') format('woff2')}
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;overflow:hidden;font-family:'Inter',Arial,sans-serif;color:#fff;background:#006876;
+  display:grid;grid-template-columns:1fr 600px;gap:48px;align-items:center;padding:65px 72px;position:relative}
+body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;
+  background:linear-gradient(90deg,#9fdde2 0 50%,#4fb0ba 50% 82%,#d9542f 82%)}
+.logo{position:relative;display:inline-block;isolation:isolate;font-weight:900;letter-spacing:-.05em;padding:0 .12em;line-height:1;font-size:53px}
+.logo::before{content:"";position:absolute;left:0;right:0;top:48%;height:.46em;background:#d9542f;transform:rotate(-2deg);z-index:-1}
+.t{font:700 52px/1.1 'Fraunces',Georgia,serif;margin-top:40px}
+.t em{font-style:normal;color:#a1efff}
+.sl{position:relative;isolation:isolate;white-space:nowrap;color:#0b2f36}
+.sl::before{content:"";position:absolute;left:-.04em;right:-.04em;top:56%;height:.42em;background:#ffc9b8;transform:rotate(-1.5deg);z-index:-1}
+.s{font-size:24px;color:#dff3f5;margin-top:19px}
+.dom{font-size:24px;margin-top:36px;display:block;font-weight:700}
+.carte{background:#fff;color:#191c1d;border-radius:17px;padding:41px;box-shadow:0 19px 41px rgba(0,0,0,.25);transform:rotate(-2deg)}
+.h{display:flex;gap:19px;align-items:center}
+.av{width:65px;height:65px;border-radius:12px;background:#e9f6f8;border:2px solid #bfe2e8;display:grid;place-items:center;color:#006876;font-weight:800;font-size:29px;flex:none}
+.tit{font:700 35px/1.15 'Fraunces',Georgia,serif;color:#24363d}
+.emp{font-size:23px;color:#4a5a60;margin-top:7px}
+.ch{display:flex;gap:12px;margin-top:31px;flex-wrap:wrap;font-size:20px}
+.ch span{background:#e8f4f6;color:#00545f;border-radius:48px;padding:5px 16px;font-weight:600}
+.ch span.c{background:#ffe6dc;color:#8a2f14}
+.src{margin-top:29px;font-size:20px;color:#4a5a60;display:flex;align-items:center;gap:12px}
+.src i{width:12px;height:12px;border-radius:50%;background:#2e9e5b}
+.btn{display:inline-block;margin-top:29px;background:#e8f4f6;color:#00545f;border:2px solid #bfe2e8;border-radius:12px;padding:12px 24px;font-size:22px;font-weight:700}
+</style></head><body>
+<div>
+  <span class="logo">Claim!</span>
+  <div class="t">Toutes les offres en <em>actuariat</em>, <em>data</em> et <em>IA</em> dans l'<span class="sl">assurance.</span></div>
+  <div class="s">Chaque matin, directement chez les employeurs.</div>
+  <span class="dom">claimyourjob.com</span>
+</div>
+<div class="carte">
+  <div class="h"><span class="av" id="ini">A</span><div><div class="tit" id="tit">Une offre en actuariat</div><div class="emp">Chez un employeur de l'assurance</div></div></div>
+  <div class="ch"><span id="fam">Actuariat</span><span>CDI</span><span class="c">Nouvelle</span></div>
+  <div class="src"><i></i>Relevée chez l'employeur ce matin</div>
+  <span class="btn">Voir l'offre sur Claim!</span>
+</div>
+<script>
+  const FAMILLES = {
+    actuariat: { ini: 'A', tit: 'Une offre en actuariat', fam: 'Actuariat' },
+    ia_data: { ini: 'D', tit: 'Une offre en data et IA', fam: 'Data et IA' },
+  };
+  const f = FAMILLES[new URLSearchParams(location.search).get('famille')] || FAMILLES.actuariat;
+  for (const k of ['ini', 'tit', 'fam']) document.getElementById(k).textContent = f[k];
+</script>
+</body></html>
