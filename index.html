@@ -802,9 +802,9 @@ html[data-theme="nuit"] select.chip {
             font: inherit; font-size: .8125rem; font-weight: 600; }
   .rg-tag:hover { border-color: var(--teal); }
   .rg-tag[aria-pressed="true"] { background: var(--teal-fond); border-color: var(--teal-fond); color: var(--blanc); }
-  /* Ordinateur : la marge d'origine du paragraphe (44 px en haut et en bas)
-     doublait la hauteur de la bande (CLAIM-150). */
-  @media (min-width: 821px) { .rg-nombre { margin: 0; } }
+  /* La marge d'origine du paragraphe (44 px en haut et en bas) gonflait la
+     bande, sur ordinateur (CLAIM-150) comme au téléphone (CLAIM-153). */
+  .rg-nombre { margin: 0; }
   @media (max-width: 820px) {
     .rg-haut { grid-template-columns: 1fr; }
     .rg-resultat { justify-content: space-between; }

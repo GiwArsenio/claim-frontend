@@ -70,7 +70,7 @@ async function executerAction(page, action) {
         });
         // Préférence posée avant le chargement : la page démarre dans le bon thème.
         await ctx.addInitScript((t) => {
-          try { localStorage.setItem('claim-theme', t); } catch (e) {}
+          try { localStorage.setItem('claim-theme-v2', t); } catch (e) {}
         }, theme);
 
         await bloquerMesure(ctx);
