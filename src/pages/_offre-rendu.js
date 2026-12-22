@@ -699,8 +699,10 @@ ${societe.logo_url
 <script>window.__claimMesure = ${JSON.stringify(mesure).replace(/</g, '\\u003c')};</script>
 <script src="/assets/icones.js"></script>
 <script src="/assets/cartes-lignes.js" defer></script>
+<script src="/assets/boutons-offre.js" defer></script>
 <link rel="stylesheet" href="/assets/pied.css">
 <link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/boutons-offre.css">
 <script>(function(){try{var t=localStorage.getItem('claim-theme');if(t==='nuit'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.setAttribute('data-theme','nuit');}}catch(e){}})();</script>
 <script src="/assets/theme.js" defer></script>
 </head>
@@ -732,10 +734,11 @@ ${BLOC_CONSENTEMENT}
   <div class="societe">${tuileSociete}<span>${echapper(nomSociete)}</span></div>
   <div class="faits-offre">${faits.join('')}</div>
   <div class="pastilles">${pastilles.join('')}</div>
-  <div class="dact">
+  <div class="dact-zone"><div class="dact">
     ${job.source_url ? `<a class="bap" href="${echapper(job.source_url)}" target="_blank" rel="nofollow noopener" data-sortie="annonce">Postuler</a>` : ''}
-    <a class="bsh bal" href="${echapper(lienAlerte)}" rel="nofollow">Alerte</a>
-    <button class="bsh" type="button" id="partager-offre" data-url="${echapper(urlCanonique)}" data-titre="${echapper(titreAffiche)}">Partager</button>
+    <a class="bsh bal" href="${echapper(lienAlerte)}" rel="nofollow"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg><span class="lib-tel">Créer une alerte</span><span class="lib-ordi">Alerte</span></a>
+    </div>
+    <button class="bsh" type="button" id="partager-offre" data-url="${echapper(urlCanonique)}" data-titre="${echapper(titreAffiche)}"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></svg><span class="lib-partage">Partager</span></button>
   </div>
   <p class="copie-ok" id="copie-ok" role="status" aria-live="polite" hidden>Lien de l'offre copié</p>
   ${corps || '<p>Description non disponible.</p>'}

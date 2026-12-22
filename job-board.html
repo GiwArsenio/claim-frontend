@@ -1587,6 +1587,7 @@ Clarity seulement (décision du propriétaire du 18/12/2026, CLAIM-44, option B)
      page ne s'affiche en clair avant de basculer. -->
 <script src="/assets/icones.js"></script>
 <script src="/assets/cartes-lignes.js"></script>
+<script src="/assets/boutons-offre.js"></script>
 <style id="plan-critique">
 /* CSS CRITIQUE DU PLAN — injecte, ne pas modifier ici */
 /* ══ CSS CRITIQUE DU PLAN — doit precede la feuille de theme ══
@@ -1718,6 +1719,7 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
 }
 </style>
 <link rel="stylesheet" href="/assets/filtres-entrees.css">
+<link rel="stylesheet" href="/assets/boutons-offre.css">
 </head>
 <body>
 <a class="skip-link" href="#split">Aller au contenu</a>
@@ -3972,7 +3974,7 @@ function dessinerDetail(j, sansCorps) {
           <div class="faits-offre">${faitsOffreHtml(j)}</div>
           <div class="pastilles">${pastillesOffreHtml(j)}</div>
         </div>
-        <div class="dact">
+        <div class="dact-zone"><div class="dact">
           ${j.source_url ? `<a class="bap" href="${escapeHtml(j.source_url)}" target="_blank" rel="nofollow noopener" onclick="mesurerClicPostuler()">Postuler</a>` : ''}
           <button class="bsh bal" type="button"
                   data-titre="${escapeHtml(enCasseDeTitre(j.title))}"
@@ -3980,9 +3982,10 @@ function dessinerDetail(j, sansCorps) {
                   data-logo="${escapeHtml(initialesSociete(co.name || j.source || '?'))}"
                   data-criteres="${escapeHtml(JSON.stringify(criteresAlerte(j)))}"
                   onclick="ouvrirAlerte(this)">
-            <svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg> Alerte
+            <svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg><span class="lib-tel">Créer une alerte</span><span class="lib-ordi">Alerte</span>
           </button>
-          <button class="bsh" type="button" onclick="partagerOffre()">Partager</button>
+          </div>
+          <button class="bsh" type="button" onclick="partagerOffre()"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></svg><span class="lib-partage">Partager</span></button>
         </div>
       </div>
       ${summary}
@@ -3994,6 +3997,8 @@ function dessinerDetail(j, sansCorps) {
   const haut = document.querySelector('#detail .fiche-haut');
   CARTES_LIGNES.ajusterFiche(haut);
   requestAnimationFrame(() => CARTES_LIGNES.ajusterFiche(haut));
+  // Boutons du téléphone (CLAIM-149) : la fiche vient d'être redessinée.
+  if (window.BOUTONS_OFFRE) BOUTONS_OFFRE.ajuster();
 }
 
 // ── Préchargement ──────────────────────────────────────────────────────────
@@ -4093,6 +4098,7 @@ function openDetail() {
 }
 function closeDetail() {
   splitEl.classList.remove('detail-open');
+  if (window.BOUTONS_OFFRE) BOUTONS_OFFRE.ajuster(); // les boutons flottants partent avec la fiche
   hero.classList.remove('collapsed');
   document.body.classList.remove('detail-view');
   document.body.classList.remove('fiche-defilee');
