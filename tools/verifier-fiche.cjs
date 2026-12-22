@@ -61,7 +61,7 @@ const serveur = http.createServer(async (req, res) => {
 
   for (const theme of ['jour', 'nuit']) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'fr-FR' });
-    await ctx.addInitScript((t) => { try { localStorage.setItem('claim-theme', t); } catch (e) {} }, theme);
+    await ctx.addInitScript((t) => { try { localStorage.setItem('claim-theme-v2', t); } catch (e) {} }, theme);
     await bloquerMesure(ctx);
     const page = await ctx.newPage();
     const erreurs = [];

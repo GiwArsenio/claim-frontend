@@ -1,7 +1,7 @@
 /* CLAIM-150 (22/12/2026) — trois retouches de l'accueil sur ordinateur :
    bouton Rechercher en corail, bande « Je cherche un poste » sans marge
    parasite, « Qui est derrière Claim! » alignée sur « Questions fréquentes ».
-   Au téléphone, ces sections gardent leur mise en page. */
+   CLAIM-153 étend les deux derniers points au téléphone. */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -55,13 +55,20 @@ test('CLAIM-150 — accueil sur ordinateur', async (t) => {
         assert.ok(m.debord <= 0, 'pas de défilement horizontal');
       });
     }
-    await t.test('390 px : mise en page inchangée', async () => {
-      const m = await lire(390, 'jour');
-      assert.equal(m.barreVisible, false, 'pas de barre de recherche au téléphone');
-      assert.equal(m.barre.contenu, 'none', 'pas de trait corail');
-      assert.ok(m.texte.y > m.titre.bas);
-      assert.notEqual(m.margeNombre, '0px');
-    });
+    /* CLAIM-153 : bande resserrée et trait corail aussi au téléphone, où
+       titre, pastille et texte restent l'un sous l'autre. */
+    for (const [largeur, theme] of [[390, 'jour'], [390, 'nuit'], [320, 'jour'], [768, 'jour']]) {
+      await t.test(`${largeur} px, ${theme} : bande resserrée et trait corail`, async () => {
+        const m = await lire(largeur, theme);
+        if (largeur < 700) assert.equal(m.barreVisible, false, 'pas de barre de recherche au téléphone');
+        assert.equal(m.margeNombre, '0px');
+        if (largeur === 390) assert.ok(m.bande.h < 210, `bande de ${m.bande.h} px (281 avant)`);
+        assert.equal(m.barre.largeur, '3px');
+        assert.equal(m.barre.fond, m.trait);
+        assert.ok(m.texte.y > m.titre.bas, 'texte sous le titre');
+        assert.ok(m.debord <= 0, 'pas de défilement horizontal');
+      });
+    }
     /* CLAIM-152 : le même bouton, sur la page des offres. */
     for (const theme of ['jour', 'nuit']) {
       await t.test(`page des offres, ${theme} : Rechercher en corail, au repos et au survol`, async () => {
