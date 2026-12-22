@@ -90,6 +90,38 @@
   color: var(--encre);
 }
 
+/* Ordinateur (CLAIM-150, 22/12/2026) : même grille et même trait corail que
+   « Questions fréquentes », la section qui suit. Titre et pastille à gauche,
+   texte à droite sur toute la largeur. Garder les deux grilles identiques. */
+@media (min-width: 821px) {
+  .qui-panneau {
+    display: grid;
+    grid-template-columns: minmax(220px, .8fr) 2fr;
+    grid-template-rows: auto 1fr;
+    column-gap: 2.5rem;
+    align-items: start;
+  }
+  .qui-panneau .tete { margin: 0 0 1.1rem; }
+  .qui-panneau .qui { display: contents; }
+  .qui-panneau .qui-avatar { grid-column: 1; grid-row: 2; }
+  .qui-panneau .qui-texte {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    max-width: none;
+    position: relative;
+    padding-left: 1rem;
+  }
+  .qui-panneau .qui-texte::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: .2rem;
+    bottom: .2rem;
+    width: 3px;
+    background: var(--corail);
+  }
+}
+
 /* ── Questions fréquentes (CLAIM-128, 15/12/2026) ──
    Design « retravaillé » validé par le propriétaire sur maquette : deux
    colonnes au bureau (titre et aide à gauche, questions à droite), une seule

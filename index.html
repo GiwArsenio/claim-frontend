@@ -163,10 +163,11 @@
      2,2:1 dans les deux modes, sous le seuil AA. */
   .sf input::placeholder { color: rgba(var(--gris-doux-rgb), .9); }
   .sdiv { width: 1px; height: 1.4rem; background: var(--bord-doux); flex-shrink: 0; }
-  .btn-srch { background: linear-gradient(135deg, var(--teal-fond), var(--teal-fonce)); color: var(--blanc); border: none;
+  /* Corail, comme les autres boutons d'action (CLAIM-150, 22/12/2026). */
+  .btn-srch { background: var(--corail-bouton); color: var(--blanc); border: none;
               cursor: pointer; padding: .5rem 1.5rem; border-radius: var(--r-m); font-weight: 700;
               font-size: .9375rem; font-family: inherit; white-space: nowrap; }
-  .btn-srch:hover { filter: brightness(1.08); }
+  .btn-srch:hover { background: var(--corail-bouton-survol); }
 
   .chips { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .15rem; }
   .chips::-webkit-scrollbar { display: none; }
@@ -801,6 +802,9 @@ html[data-theme="nuit"] select.chip {
             font: inherit; font-size: .8125rem; font-weight: 600; }
   .rg-tag:hover { border-color: var(--teal); }
   .rg-tag[aria-pressed="true"] { background: var(--teal-fond); border-color: var(--teal-fond); color: var(--blanc); }
+  /* Ordinateur : la marge d'origine du paragraphe (44 px en haut et en bas)
+     doublait la hauteur de la bande (CLAIM-150). */
+  @media (min-width: 821px) { .rg-nombre { margin: 0; } }
   @media (max-width: 820px) {
     .rg-haut { grid-template-columns: 1fr; }
     .rg-resultat { justify-content: space-between; }
@@ -1642,7 +1646,7 @@ html[data-theme="nuit"] body {
 
 <section class="surface" aria-labelledby="titre-qui">
   <div class="env">
-    <div class="panneau">
+    <div class="panneau qui-panneau">
     <div class="tete">
       <div>
         <h2 class="titre-trait" id="titre-qui">Qui est derrière Claim! ?</h2>

@@ -1,0 +1,66 @@
+/* CLAIM-150 (22/12/2026) — trois retouches de l'accueil sur ordinateur :
+   bouton Rechercher en corail, bande « Je cherche un poste » sans marge
+   parasite, « Qui est derrière Claim! » alignée sur « Questions fréquentes ».
+   Au téléphone, ces sections gardent leur mise en page. */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const aide = require('./aide-parcours.cjs');
+
+async function lire(width, theme) {
+  const tel = width <= 768;
+  const { ctx, page } = await aide.ouvrirPage({ viewport: { width, height: 900 }, isMobile: tel, hasTouch: tel });
+  await page.goto(`${aide.BASE}/index.html`, { waitUntil: 'domcontentloaded' });
+  await aide.attendre(page, 1200);
+  const m = await page.evaluate((t) => {
+    document.documentElement.setAttribute('data-theme', t);
+    const q = (s) => document.querySelector(s);
+    const b = (s) => { const r = q(s).getBoundingClientRect(); return { x: r.x, y: r.y, l: r.width, h: r.height, droite: r.right, bas: r.bottom }; };
+    const sonde = document.createElement('i');
+    sonde.style.background = 'var(--corail-bouton)'; document.body.append(sonde);
+    const corail = getComputedStyle(sonde).backgroundColor;
+    sonde.style.background = 'var(--corail)';
+    const trait = getComputedStyle(sonde).backgroundColor;
+    const av = getComputedStyle(q('.qui-texte'), '::before');
+    const pan = getComputedStyle(q('.qui-panneau'));
+    return { corail, trait, bouton: getComputedStyle(q('.btn-srch')).backgroundColor, image: getComputedStyle(q('.btn-srch')).backgroundImage,
+      barreVisible: q('.sbar').getClientRects().length > 0,
+      margeNombre: getComputedStyle(q('.rg-nombre')).marginTop, bande: b('.rg-haut'),
+      titre: b('#titre-qui'), avatar: b('.qui-avatar'), texte: b('.qui-texte'), faq: b('.faq'), titreFaq: b('#titre-faq'),
+      interieur: q('.qui-panneau').getBoundingClientRect().right - parseFloat(pan.paddingRight) - parseFloat(pan.borderRightWidth),
+      barre: { contenu: av.content, largeur: av.width, fond: av.backgroundColor }, debord: document.documentElement.scrollWidth - innerWidth };
+  }, theme);
+  if (process.env.CAPTURES_150) await page.screenshot({ path: `${process.env.CAPTURES_150}/accueil_${width}_${theme}.png`, fullPage: true });
+  await ctx.close();
+  return m;
+}
+
+test('CLAIM-150 — accueil sur ordinateur', async (t) => {
+  await aide.demarrerServeur();
+  await aide.demarrerNavigateur();
+  try {
+    for (const [largeur, theme] of [[1440, 'jour'], [1440, 'nuit'], [1024, 'jour'], [821, 'jour']]) {
+      await t.test(`${largeur} px, ${theme}`, async () => {
+        const m = await lire(largeur, theme);
+        assert.equal(m.bouton, m.corail, 'Rechercher en corail');
+        assert.equal(m.image, 'none', 'plus de dégradé');
+        assert.equal(m.margeNombre, '0px');
+        if (largeur === 1440) assert.ok(m.bande.h < 100, `bande de ${m.bande.h} px (169 avant)`);
+        assert.ok(Math.abs(m.texte.x - m.faq.x) < 1.5, `texte aligné sur la FAQ : ${m.texte.x} / ${m.faq.x}`);
+        assert.ok(Math.abs(m.titre.x - m.titreFaq.x) < 1.5, 'titres alignés');
+        assert.ok(Math.abs(m.texte.droite - m.interieur) < 1.5, 'plus de vide à droite');
+        assert.ok(m.avatar.y >= m.titre.bas && m.avatar.droite < m.texte.x, 'pastille sous le titre, à gauche');
+        assert.equal(m.barre.largeur, '3px');
+        assert.equal(m.barre.fond, m.trait, 'trait du corail de la FAQ');
+        assert.ok(m.debord <= 0, 'pas de défilement horizontal');
+      });
+    }
+    await t.test('390 px : mise en page inchangée', async () => {
+      const m = await lire(390, 'jour');
+      assert.equal(m.barreVisible, false, 'pas de barre de recherche au téléphone');
+      assert.equal(m.barre.contenu, 'none', 'pas de trait corail');
+      assert.ok(m.texte.y > m.titre.bas);
+      assert.notEqual(m.margeNombre, '0px');
+    });
+  } finally { await aide.arreterNavigateur(); await aide.arreterServeur(); }
+});
