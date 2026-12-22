@@ -62,5 +62,31 @@ test('CLAIM-150 — accueil sur ordinateur', async (t) => {
       assert.ok(m.texte.y > m.titre.bas);
       assert.notEqual(m.margeNombre, '0px');
     });
+    /* CLAIM-152 : le même bouton, sur la page des offres. */
+    for (const theme of ['jour', 'nuit']) {
+      await t.test(`page des offres, ${theme} : Rechercher en corail, au repos et au survol`, async () => {
+        const { ctx, page } = await aide.ouvrirPage({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+        try {
+          await page.goto(`${aide.BASE}/job-board.html`, { waitUntil: 'domcontentloaded' });
+          await aide.attendre(page, 1000);
+          const lireBouton = () => page.evaluate((th) => {
+            document.documentElement.setAttribute('data-theme', th);
+            const s = document.createElement('i'); document.body.append(s);
+            const couleur = (v) => { s.style.background = `var(${v})`; return getComputedStyle(s).backgroundColor; };
+            const k = getComputedStyle(document.querySelector('.btn-srch'));
+            const res = { fond: k.backgroundColor, image: k.backgroundImage, repos: couleur('--corail-bouton'), survol: couleur('--corail-bouton-survol') };
+            s.remove(); return res;
+          }, theme);
+          await lireBouton(); await aide.attendre(page, 300);
+          const repos = await lireBouton();
+          assert.equal(repos.fond, repos.repos);
+          assert.equal(repos.image, 'none');
+          if (process.env.CAPTURES_150) await page.screenshot({ path: `${process.env.CAPTURES_150}/offres_${theme}.png`, clip: { x: 0, y: 0, width: 1440, height: 420 } });
+          await page.hover('.btn-srch'); await aide.attendre(page, 400);
+          const survol = await lireBouton();
+          assert.equal(survol.fond, survol.survol);
+        } finally { await ctx.close(); }
+      });
+    }
   } finally { await aide.arreterNavigateur(); await aide.arreterServeur(); }
 });
