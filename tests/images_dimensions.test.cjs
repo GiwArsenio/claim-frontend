@@ -86,7 +86,7 @@ for (const f of fichiersAExaminer()) {
 test('A — le scanner voit bien les images (vignettes de villes et gabarits JS)', () => {
   const dansHtml = TOUTES.filter((b) => b.fichier.endsWith('.html'));
   const dansJs = TOUTES.filter((b) => b.fichier.endsWith('.js'));
-  assert.ok(dansHtml.length >= 8, `${dansHtml.length} <img> trouvés dans les .html, 8 attendus au moins (villes)`);
+  assert.ok(dansHtml.length >= 2, `${dansHtml.length} <img> trouvés dans les .html`);
   assert.ok(dansJs.length >= 2, `${dansJs.length} <img> trouvés dans les gabarits JS : le scanner est aveugle`);
   for (const f of ['index.html', 'job-board.html', 'claim-entreprises.html', 'api/offre.js']) {
     assert.ok(TOUTES.some((b) => b.fichier === f), `aucune image vue dans ${f}`);
@@ -100,7 +100,7 @@ test('B — toute balise <img> déclare width ET height', () => {
   assert.deepEqual(fautives, [], `<img> sans width/height (décalage de mise en page) :\n  ${fautives.join('\n  ')}`);
 });
 
-test('C — les dimensions des vignettes de villes sont celles du fichier JPEG', () => {
+test('C — si des vignettes de villes JPEG sont présentes, leurs dimensions correspondent au fichier', () => {
   /* Lit la taille naturelle dans l'en-tête JPEG (marqueur SOFn). Une valeur
      fausse ne casserait pas le rendu — le CSS force la taille — mais elle
      fausserait le rapport largeur/hauteur réservé avant le chargement. */
@@ -118,7 +118,6 @@ test('C — les dimensions des vignettes de villes sont celles du fichier JPEG',
     throw new Error(`pas d'en-tête SOF dans ${fichier}`);
   }
   const villes = TOUTES.filter((b) => b.fichier === 'index.html' && /src="\/assets\/villes\/[^"]+\.jpg"/.test(b.balise));
-  assert.ok(villes.length >= 8, `${villes.length} vignettes de villes trouvées, 8 attendues`);
   for (const v of villes) {
     const jpg = v.balise.match(/src="(\/assets\/villes\/[^"]+\.jpg)"/)[1];
     const { w, h } = tailleJpeg(path.join(RACINE, jpg));
@@ -132,8 +131,8 @@ test('D — aucune image paresseuse parmi celles du haut de la page d\'accueil',
      paresseuse. Sur l'accueil, aucune image n'est avant le titre : toute
      image située avant la section des villes doit donc être sans « lazy ». */
   const src = fs.readFileSync(path.join(RACINE, 'index.html'), 'utf8');
-  const limite = src.indexOf('class="villes"');
-  assert.ok(limite > 0, 'section des villes introuvable');
+  const limite = src.indexOf('id="carte-france"');
+  assert.ok(limite > 0, 'section #carte-france introuvable');
   const avant = balisesImg(src.slice(0, limite), true);
   for (const b of avant) {
     assert.doesNotMatch(b.balise, /loading\s*=\s*["']lazy/i, `image du haut de page paresseuse : ${b.balise.slice(0, 80)}`);

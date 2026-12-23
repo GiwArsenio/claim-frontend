@@ -116,7 +116,7 @@ test('Recherche guidée — choix, phrase, lien et nombre suivent le visiteur', 
       /* État de départ : Actuariat, IARD, toutes expertises. */
       await attendreNombre(await totalAPI('specialty=actuariat&branche=IARD'));
       let m = await page.evaluate(lire);
-      assert.equal(m.suivante, 'pour-debuter', 'la section précède « Pour débuter » (CLAIM-131)');
+      assert.equal(m.suivante, 'pourquoi-et-debuter', 'la section précède le bloc « Pourquoi Claim! » + « Pour débuter »');
       assert.equal(m.titre, 'Par métier et par business');
       assert.equal(m.phrase, 'Je cherche un poste en Actuariat, branche IARD.');
       assert.equal(m.lien, '/job-board.html?specialite=actuariat&branche=IARD');
