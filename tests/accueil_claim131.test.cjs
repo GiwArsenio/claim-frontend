@@ -238,25 +238,27 @@ test('LinkedIn — un logo dans le pied de page, le clic affiche « Bientôt »'
   });
 });
 
-test('Cartes — Métier, Pour débuter, Qui recrute ? et France ont les marges des autres sections', async () => {
+test('Rythme — seuls les 3 modules outils/data utilisent .panneau, tous alignés dans .env', async () => {
   await avecPage(BUREAU, {}, async (page) => {
     await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#qui-recrute:not([hidden])', { timeout: 15000 });
     const m = await page.evaluate(() => {
       const bord = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; };
-      return { ref: bord('#faq .panneau'),
-        pd: bord('#pour-debuter .panneau'), qr: bord('#qui-recrute .panneau'),
-        am: bord('#acces-metiers > .env > .panneau'), cf: bord('#carte-france > .env > .panneau'),
+      return {
+        panneaux: [...document.querySelectorAll('main .panneau')].map((p) => p.closest('section')?.id),
+        qr: bord('#qui-recrute .panneau'),
+        am: bord('#acces-metiers > .env > .panneau'),
+        pq: bord('#pourquoi-et-debuter > .env'),
+        cf: bord('#carte-france > .env'),
+        faq: bord('#faq > .env'),
         page: document.documentElement.clientWidth,
-        pdTitre: document.querySelector('#pour-debuter h2').getBoundingClientRect().left,
-        pdCarte: document.querySelector('#pour-debuter .panneau').getBoundingClientRect().left };
+      };
     });
-    assert.deepEqual(m.pd, m.ref, 'même largeur que les autres cartes');
-    assert.deepEqual(m.qr, m.ref, 'même largeur que les autres cartes');
-    assert.deepEqual(m.am, m.ref, 'Par métier et par business : même largeur que les autres cartes');
-    assert.deepEqual(m.cf, m.ref, 'Partout en France : même largeur que les autres cartes');
-    assert.ok(m.ref[0] > 0 && m.ref[1] < m.page, 'les cartes ne touchent pas les bords de la page');
-    assert.ok(m.pdTitre - m.pdCarte >= 16, 'le titre a une marge intérieure');
+    assert.deepEqual(m.panneaux, ['nouvelles-offres', 'acces-metiers', 'qui-recrute']);
+    assert.deepEqual(m.qr, m.am, 'Qui recrute ? et Par métier ont la même largeur');
+    assert.deepEqual(m.pq, m.cf, 'les sections éditoriales partagent la même enveloppe .env');
+    assert.deepEqual(m.cf, m.faq, 'le registre France et la FAQ partagent la même enveloppe .env');
+    assert.ok(m.qr[0] > 0 && m.qr[1] < m.page, 'les cartes ne touchent pas les bords de la page');
   });
 });
 

@@ -392,40 +392,7 @@ html[data-theme="nuit"] select.chip {
     .employeurs-piste { animation: none; }
   }
 
-  /* ── CONTACT ── */
-  /* La section de contact et le pied sont tous deux teal : sans un
-     espace, ils se lisent comme un seul bloc. Le filet ne suffisait pas —
-     il faut de l'air. La page est blanche : cette marge se voit.
-
-     La hauteur : la section mesurait 209 px. Le contenu en fait 113, le
-     reste etait du vide — 48 px de padding en haut et en bas. Le padding
-     tombe a 1.375rem (22 px) : 157 px, soit 25 % de moins. */
-  /* L'espace entre le bandeau et le pied : deux zones teal separees par
-     une respiration a la teinte du reste de la page. */
-  /* La section d'appel prend la forme des sections qui la precedent :
-     une bande .surface contenant un .panneau. Le fond, la bordure, le
-     rayon et l'ombre viennent de .panneau — rien n'est redefini ici, la
-     forme ne peut donc pas deriver. Il ne reste que la disposition. */
-  .contact-panneau { display: flex; justify-content: space-between; align-items: center;
-                     gap: 2rem; flex-wrap: wrap; }
-  .contact-panneau h2 { font-size: 1.375rem; }
-  .contact-panneau p { margin: .35rem 0 0; color: var(--gris); font-size: .9375rem; max-width: 58ch; }
-  /* L'aplat vient de `--teal-fond`, comme tous les autres aplats du
-     site. `--teal` est la couleur du TEXTE de marque : en mode nuit elle
-     vire au turquoise clair (#4fb3c2), et le bouton devenait un aplat
-     clair pose sur une page sombre. Le texte blanc passait encore, mais
-     la surface ne suivait pas le theme. */
-  .bteal { background: var(--teal-fond); color: var(--blanc); padding: .6rem 1.4rem; border-radius: var(--r-m);
-            font-weight: 700; font-size: .9375rem; text-decoration: none; white-space: nowrap;
-            display: inline-block;
-            transition: background .15s, color .15s, transform .1s; }
-  /* Le bouton ne reagissait a rien : il n'avait aucun style de survol.
-     En mode nuit, il restait blanc sur un aplat sombre, immobile.
-     Le jeton de survol existe dans les deux themes : il s'eclaircit en
-     jour, il s'assombrit en nuit, et le texte reste lisible. */
-  .bteal:hover { background: var(--teal-aplat-survol); color: var(--blanc); }
-  .bteal:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
-
+  
   /* ── PIED ── */
   /* ── PIED ──
      Il ferme la page : un filet net le sépare du contenu, le logo reprend son
@@ -580,84 +547,9 @@ html[data-theme="nuit"] select.chip {
 
 
 
-  /* ── Les villes ──────────────────────────────────────────────────────────
-     Quatre villes en photo, les autres en pastilles. Chaque bloc est un
-     lien vers le board filtre : « Voir les offres » mene quelque part.
+    .qr-n { font-family: var(--police-titre); }
 
-     Depuis le 16/12/2026, la section est une carte blanche (.panneau) sur
-     le fond gris (.surface), comme les autres sections de l'accueil : la
-     bande blanche bord à bord (.france) touchait les bords de l'écran. */
-
-  .villes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
-  .ville-carte { position: relative; display: block; aspect-ratio: 4 / 3;
-                 border-radius: var(--r-l); overflow: hidden; text-decoration: none;
-                 background: var(--champ); }
-  .ville-carte img { position: absolute; inset: 0; width: 100%; height: 100%;
-                     object-fit: cover; transition: transform .5s ease; }
-  .ville-carte:hover img { transform: scale(1.04); }
-  /* Le voile est le PARENT du texte, pas un frere : pose en frere, il
-     n'entrait pas dans la chaine de fond mesuree par l'audit de contraste,
-     et le nom blanc etait juge sur le blanc de la carte. */
-  .ville-texte { position: absolute; inset: 0; display: flex; flex-direction: column;
-                 justify-content: space-between; align-items: flex-start;
-                 padding: .85rem 1rem;
-                 background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.12) 42%,
-                            rgba(0,0,0,.38) 100%); }
-  .ville-nom { font-family: var(--police-titre); color: #fff; font-size: 1.375rem; font-weight: 700;
-               letter-spacing: -.015em; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
-  /* Le bouton garde ses couleurs fixes : en theme nuit, « encre » devient
-     clair, et le texte blanc sur la pastille blanche disparaissait. */
-  .ville-btn { background: #fff; color: #191c1d; font-size: .8125rem; font-weight: 700;
-               padding: .48rem .9rem; border-radius: var(--r-m); white-space: nowrap;
-               transition: background .15s, color .15s; }
-  .ville-carte:hover .ville-btn { background: var(--teal); color: #fff; }
-  .ville-carte:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
-
-  @media (max-width: 900px) {
-    .villes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
-  }
-  @media (max-width: 768px) {
-    .ville-texte { padding: .7rem .75rem; }
-    .ville-nom { font-size: 1.0625rem; }
-    .ville-btn { font-size: .75rem; padding: .42rem .75rem; }
-  }
-  /* ── Pour débuter (CLAIM-131) ───────────────────────────────────────────
-     Le parcours de l'école au premier poste : quatre étapes reliées par un
-     pointillé corail, chacune avec son nombre d'offres (lu sur l'API, « — »
-     tant qu'il n'est pas connu). Les médaillons (style « N1 », choisi le
-     16/12/2026) passent d'un anneau clair à un anneau corail ; le chiffre
-     reste blanc sur l'aplat de marque pour garder son contraste. */
-  /* Police de titrage des nouvelles sections, en une seule règle (tests/identite_marque.test.cjs). */
-  .pd-pas span, .pd-nom, .qr-n { font-family: var(--police-titre); }
-  .pd-parcours { list-style: none; margin: 0; padding: 0; display: grid;
-                 grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem; position: relative; }
-  .pd-parcours::before { content: ""; position: absolute; top: 1.55rem; left: 12%; right: 12%; height: 3px;
-                         background: repeating-linear-gradient(90deg, var(--corail) 0 10px, transparent 10px 18px); }
-  .pd-etape { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
-              gap: .3rem; padding: 0 .4rem .6rem; text-decoration: none; color: inherit; border-radius: var(--r-m); }
-  .pd-etape:focus-visible { outline: 3px solid var(--teal-vif); outline-offset: 3px; }
-  .pd-pas { width: 3.25rem; height: 3.25rem; border-radius: 50%; padding: 4px; border: 3px solid var(--pd-anneau, var(--teal-fond));
-            background: var(--surface); outline: 6px solid var(--surface); margin-bottom: .55rem;
-            transition: transform .15s ease; }
-  .pd-pas span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%;
-                 background: var(--pd-plein, var(--teal-fond)); color: var(--blanc);
-                 font-size: 1.3rem; font-weight: 700; line-height: 1; }
-  .pd-parcours li:nth-child(1) { --pd-anneau: var(--teal-bord); }
-  .pd-parcours li:nth-child(2) { --pd-anneau: var(--teal-vif); }
-  .pd-parcours li:nth-child(3) { --pd-anneau: var(--teal-fond); }
-  .pd-parcours li:nth-child(4) { --pd-anneau: var(--corail-bouton); --pd-plein: var(--corail-bouton); }
-  .pd-etape:hover .pd-pas { transform: scale(1.07); }
-  .pd-quand { font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--gris); }
-  .pd-nom { font-size: 1.35rem; font-weight: 700; color: var(--encre-forte); }
-  .pd-nb { background: var(--teal-clair); color: var(--teal-texte); font-weight: 800; border-radius: 9999px; padding: .12rem .8rem; }
-  .pd-detail { font-size: .875rem; color: var(--gris); }
-  @media (max-width: 900px) {
-    .pd-parcours { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.6rem; }
-    .pd-parcours::before { display: none; }
-  }
-  @media (prefers-reduced-motion: reduce) { .pd-pas { transition: none; } }
-
-  /* ── Qui recrute ? (CLAIM-131) ──────────────────────────────────────────
+/* ── Qui recrute ? (CLAIM-131) ──────────────────────────────────────────
      Les offres en ligne par type d'employeur, lues dans /stats/published
      (champ by_company_type) : rien n'est écrit en dur, et la section reste
      cachée tant que l'API ne publie pas ce champ. Au bureau, des colonnes
@@ -1172,7 +1064,7 @@ html[data-theme="nuit"] body {
       "name": "Quels employeurs et recruteurs sont suivis ?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Les acteurs du secteur : assureurs, mutuelles, institutions de prévoyance, réassureurs, courtiers, cabinets de conseil actuariel, et cabinets de recrutement spécialisés (chasse de têtes). Les employeurs qui recrutent en ce moment sont listés plus bas sur cette page."
+        "text": "Les acteurs du secteur : assureurs, mutuelles, institutions de prévoyance, réassureurs, courtiers, cabinets de conseil actuariel, et cabinets de recrutement spécialisés (chasse de têtes). Les employeurs qui recrutent en ce moment sont listés plus haut sur cette page."
       }
     },
     {
@@ -1451,298 +1343,317 @@ html[data-theme="nuit"] body {
     </div>
 </section>
 
-<!-- Pour débuter (CLAIM-131, maquette « N1 » validée le 16/12/2026). Quatre étapes,
-     de l'école au premier poste ; chacune ouvre job-board.html filtrée (contrat ou
-     niveau d'expérience). Les nombres viennent de l'API au moment où la section
-     approche de l'écran ; « — » tant qu'ils ne sont pas connus. -->
-<section class="surface" id="pour-debuter" aria-labelledby="titre-debuter">
+<!-- ═══════════════════════════════════════════════════════════════════════
+     RUPTURE 1 — LA MARGE INDEXÉE + RUBAN DE TICKETS (ZÉRO PANNEAU BLANC)
+     Regroupe « Pourquoi Claim! » (#pq-sources) et « Pour débuter » (#pour-debuter)
+     directement sur le papier --champ.
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="prop-marge" id="pourquoi-et-debuter" aria-labelledby="titre-pourquoi">
   <div class="env">
-    <div class="panneau">
-    <div class="tete">
-      <div>
-        <h2 class="titre-trait" id="titre-debuter">Pour débuter</h2>
-        <p>De l'école au premier poste&nbsp;: à chaque étape, les offres du moment.</p>
+    <div class="marge-grille">
+      <aside class="marge-rail">
+        <p class="marge-surtitre">Trois partis pris</p>
+        <h2 class="marge-titre" id="titre-pourquoi"><span class="titre-trait">Pourquoi Claim!</span></h2>
+        <p class="marge-intro">Trois partis pris, en trois chiffres — posés à même le papier, sans encadré superflu.</p>
+        <ul class="marge-sommaire">
+          <li><span>Sources suivies</span> <strong>01 · Direct</strong></li>
+          <li><span>Cadence</span> <strong>02 · 7 j/7</strong></li>
+          <li><span>Périmètre</span> <strong>03 · Métier</strong></li>
+        </ul>
+      </aside>
+
+      <div class="pourquoi-corps">
+        <!-- Le nombre vient de l'API (`sources_tracked`, même réponse que le Relevé du jour) :
+             il n'est jamais écrit en dur. Sans réponse, le tiret d'attente reste. -->
+        <div class="marge-chapitres pourquoi-chiffres">
+          <div class="pourquoi-chiffre chapitre-item">
+            <p class="pourquoi-n"><span id="pq-sources" class="attente" data-surligne>—</span></p>
+            <div>
+              <h3>sources relevées une par une</h3>
+              <p>Y compris les sites carrières que les agrégateurs laissent de côté. L'offre d'un assureur régional y figure comme celle d'un grand groupe.</p>
+            </div>
+          </div>
+          <div class="pourquoi-chiffre chapitre-item">
+            <p class="pourquoi-n"><span class="surligne">7 j/7</span></p>
+            <div>
+              <h3>un relevé chaque matin</h3>
+              <p>La collecte tourne avant l'ouverture. Une offre retirée par l'employeur quitte Claim! le lendemain, pas dans trois semaines.</p>
+            </div>
+          </div>
+          <div class="pourquoi-chiffre chapitre-item">
+            <p class="pourquoi-n"><span class="surligne">2</span></p>
+            <div>
+              <h3>spécialités, et rien d'autre</h3>
+              <p>Actuariat et IA / Data. Le tri est fait à la collecte : vous n'avez pas à le refaire à la main.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pour débuter (CLAIM-131, ruban de tickets --teal-pale) -->
+        <div class="debuter-ruban" id="pour-debuter" aria-labelledby="titre-debuter">
+          <div class="debuter-entete">
+            <h2 class="titre-trait" id="titre-debuter">Pour débuter</h2>
+            <p>De l'école au premier poste&nbsp;: à chaque étape, les offres du moment.</p>
+          </div>
+          <ol class="pd-parcours tickets-grille">
+            <li><a class="ticket-etape pd-etape" href="/job-board.html?contrat=stage" data-api="contract=stage" data-repartition="oui">
+              <div>
+                <div class="ticket-haut"><span class="pd-quand">Pendant les études</span><span class="pd-pas" aria-hidden="true"><span>1</span></span></div>
+                <span class="pd-nom">Stages</span>
+                <span class="pd-nb"><span class="pd-n">—</span> offres</span>
+              </div>
+              <span class="pd-detail">Stages en actuariat, data et IA.</span>
+            </a></li>
+            <li><a class="ticket-etape pd-etape" href="/job-board.html?contrat=alternance" data-api="contract=alternance" data-repartition="oui" data-peu="La saison des alternances commence au printemps.">
+              <div>
+                <div class="ticket-haut"><span class="pd-quand">En parallèle des cours</span><span class="pd-pas" aria-hidden="true"><span>2</span></span></div>
+                <span class="pd-nom">Alternances</span>
+                <span class="pd-nb"><span class="pd-n">—</span> offres</span>
+              </div>
+              <span class="pd-detail">Apprentissage et contrats de professionnalisation.</span>
+            </a></li>
+            <li><a class="ticket-etape pd-etape" href="/job-board.html?contrat=vie" data-api="contract=vie">
+              <div>
+                <div class="ticket-haut"><span class="pd-quand">Une expérience à l'étranger</span><span class="pd-pas" aria-hidden="true"><span>3</span></span></div>
+                <span class="pd-nom">VIE</span>
+                <span class="pd-nb"><span class="pd-n">—</span> offres</span>
+              </div>
+              <span class="pd-detail">Volontariat international en entreprise, de 6 à 24&nbsp;mois.</span>
+            </a></li>
+            <li><a class="ticket-etape pd-etape" href="/job-board.html?experience=junior" data-api="experience=junior" data-repartition="oui">
+              <div>
+                <div class="ticket-haut"><span class="pd-quand">Diplôme en poche</span><span class="pd-pas" aria-hidden="true"><span>4</span></span></div>
+                <span class="pd-nom">Premiers postes</span>
+                <span class="pd-nb"><span class="pd-n">—</span> offres</span>
+              </div>
+              <span class="pd-detail">Niveau junior, 0 à 3&nbsp;ans d'expérience.</span>
+            </a></li>
+          </ol>
+        </div>
       </div>
     </div>
-    <ol class="pd-parcours">
-      <li><a class="pd-etape" href="/job-board.html?contrat=stage" data-api="contract=stage" data-repartition="oui">
-        <span class="pd-pas" aria-hidden="true"><span>1</span></span>
-        <span class="pd-quand">Pendant les études</span>
-        <span class="pd-nom">Stages</span>
-        <span class="pd-nb"><span class="pd-n">—</span> offres</span>
-        <span class="pd-detail">Stages en actuariat, data et IA.</span>
-      </a></li>
-      <li><a class="pd-etape" href="/job-board.html?contrat=alternance" data-api="contract=alternance" data-repartition="oui" data-peu="La saison des alternances commence au printemps.">
-        <span class="pd-pas" aria-hidden="true"><span>2</span></span>
-        <span class="pd-quand">En parallèle des cours</span>
-        <span class="pd-nom">Alternances</span>
-        <span class="pd-nb"><span class="pd-n">—</span> offres</span>
-        <span class="pd-detail">Apprentissage et contrats de professionnalisation.</span>
-      </a></li>
-      <li><a class="pd-etape" href="/job-board.html?contrat=vie" data-api="contract=vie">
-        <span class="pd-pas" aria-hidden="true"><span>3</span></span>
-        <span class="pd-quand">Une expérience à l'étranger</span>
-        <span class="pd-nom">VIE</span>
-        <span class="pd-nb"><span class="pd-n">—</span> offres</span>
-        <span class="pd-detail">Volontariat international en entreprise, de 6 à 24&nbsp;mois.</span>
-      </a></li>
-      <li><a class="pd-etape" href="/job-board.html?experience=junior" data-api="experience=junior" data-repartition="oui">
-        <span class="pd-pas" aria-hidden="true"><span>4</span></span>
-        <span class="pd-quand">Diplôme en poche</span>
-        <span class="pd-nom">Premiers postes</span>
-        <span class="pd-nb"><span class="pd-n">—</span> offres</span>
-        <span class="pd-detail">Niveau junior, 0 à 3&nbsp;ans d'expérience.</span>
-      </a></li>
-    </ol>
   </div>
-    </div>
 </section>
 
-<!-- Qui recrute ? (CLAIM-131, maquette « D3 » validée le 16/12/2026). Rempli depuis
-     /stats/published (champ by_company_type) ; reste caché si l'API ne le publie pas.
-     Les employeurs classés « job_board » sont écartés : la règle du projet est de ne
-     relever que les sites des employeurs. -->
+<!-- ═══════════════════════════════════════════════════════════════════════
+     PANNEAU BLANC CONSERVÉ #3 : QUI RECRUTE ? (CLAIM-131, maquette D3)
+     ═══════════════════════════════════════════════════════════════════════ -->
 <section class="surface" id="qui-recrute" aria-labelledby="titre-qui-recrute">
   <div class="env">
     <div class="panneau">
-    <div class="tete">
-      <div>
-        <h2 class="titre-trait" id="titre-qui-recrute">Qui recrute&nbsp;?</h2>
-        <p id="qr-sous">Les employeurs dont les annonces sont relevées chaque matin.</p>
-      </div>
-    </div>
-    <ul class="qr-graphe" id="qr-graphe" aria-label="Offres par type d'employeur" hidden></ul>
-    <!-- Quelques logos d'employeurs (ex-section « Ils recrutent en ce moment »,
-         fusionnée ici le 16/12/2026). Ils viennent de l'annuaire du site, pas de l'API :
-         ils restent affichés même si les statistiques ne répondent pas. -->
-    <div class="qr-employeurs">
-      <p class="qr-employeurs-titre">Quelques employeurs relevés chaque matin</p>
-      <div class="employeurs" id="employeurs"></div>
-    </div>
-  </div>
-    </div>
-</section>
-
-<!-- Ou sont les offres. Quatre villes en tete, les autres en pastilles.
-     Les liens pointent sur le board filtre par ville : /job-board.html sans
-     prefixe redirige vers le marche (/fr) en gardant la requete.
-     Photos : Unsplash (Unsplash License : usage libre, sans attribution
-     obligatoire), sans texte dans l'image. La provenance (auteur, page)
-     reste dans assets/villes/PROVENANCE.json. -->
-<section class="surface" id="carte-france" aria-labelledby="titre-france">
-  <div class="env">
-    <div class="panneau">
-    <div class="tete">
-      <div>
-        <h2 class="titre-trait" id="titre-france">Partout en France</h2>
-        <p>Le relevé des offres en assurance, actuariat et data, partout en France.</p>
-      </div>
-    </div>
-
-    <div class="villes">
-        <a class="ville-carte" href="/job-board.html?city=Paris">
-          <img src="/assets/villes/paris.jpg" alt="" aria-hidden="true"
-               width="1000" height="667" loading="lazy" decoding="async"/>
-          <span class="ville-texte">
-            <span class="ville-nom">Paris</span>
-            <span class="ville-btn">Voir les offres</span>
-          </span>
-        </a>
-        <a class="ville-carte" href="/job-board.html?city=Lyon">
-          <img src="/assets/villes/lyon.jpg" alt="" aria-hidden="true"
-               width="1000" height="667" loading="lazy" decoding="async"/>
-          <span class="ville-texte">
-            <span class="ville-nom">Lyon</span>
-            <span class="ville-btn">Voir les offres</span>
-          </span>
-        </a>
-        <a class="ville-carte" href="/job-board.html?city=Marseille">
-          <img src="/assets/villes/marseille.jpg" alt="" aria-hidden="true"
-               width="800" height="533" loading="lazy" decoding="async"/>
-          <span class="ville-texte">
-            <span class="ville-nom">Marseille</span>
-            <span class="ville-btn">Voir les offres</span>
-          </span>
-        </a>
-        <a class="ville-carte" href="/job-board.html?city=Nantes">
-          <img src="/assets/villes/nantes.jpg" alt="" aria-hidden="true"
-               width="800" height="533" loading="lazy" decoding="async"/>
-          <span class="ville-texte">
-            <span class="ville-nom">Nantes</span>
-            <span class="ville-btn">Voir les offres</span>
-          </span>
-        </a>
-        <a class="ville-carte" href="/job-board.html?city=Toulouse">
-          <img src="/assets/villes/toulouse.jpg" alt="" aria-hidden="true"
-               width="800" height="533" loading="lazy" decoding="async"/>
-          <span class="ville-texte">
-            <span class="ville-nom">Toulouse</span>
-            <span class="ville-btn">Voir les offres</span>
-          </span>
-        </a>
-        <a class="ville-carte" href="/job-board.html?city=Strasbourg">
-          <img src="/assets/villes/strasbourg.jpg" alt="" aria-hidden="true"
-               width="800" height="533" loading="lazy" decoding="async"/>
-          <span class="ville-texte">
-            <span class="ville-nom">Strasbourg</span>
-            <span class="ville-btn">Voir les offres</span>
-          </span>
-        </a>
-        <a class="ville-carte" href="/job-board.html?city=Lille">
-          <img src="/assets/villes/lille.jpg" alt="" aria-hidden="true"
-               width="800" height="533" loading="lazy" decoding="async"/>
-          <span class="ville-texte">
-            <span class="ville-nom">Lille</span>
-            <span class="ville-btn">Voir les offres</span>
-          </span>
-        </a>
-        <a class="ville-carte" href="/job-board.html?city=Bordeaux">
-          <img src="/assets/villes/bordeaux.jpg" alt="" aria-hidden="true"
-               width="800" height="533" loading="lazy" decoding="async"/>
-          <span class="ville-texte">
-            <span class="ville-nom">Bordeaux</span>
-            <span class="ville-btn">Voir les offres</span>
-          </span>
-        </a>
-    </div>
-  </div>
-    </div>
-</section>
-
-<section class="surface pourquoi">
-  <div class="env">
-    <div class="panneau">
-    <div class="tete">
-      <div>
-        <h2 class="titre-trait">Pourquoi Claim!</h2>
-        <p>Trois partis pris, en trois chiffres.</p>
-      </div>
-    </div>
-    <!-- Le « 75 » vient de l'API (`sources_tracked`, même réponse que le Relevé du jour) :
-         il n'est jamais écrit en dur. Sans réponse, le tiret d'attente reste. -->
-    <div class="pourquoi-chiffres">
-      <div class="pourquoi-chiffre">
-        <p class="pourquoi-n"><span id="pq-sources" class="attente" data-surligne>—</span></p>
-        <h3>sources relevées une par une</h3>
-        <p>Y compris les sites carrières que les agrégateurs laissent de côté. L'offre d'un assureur
-           régional y figure comme celle d'un grand groupe.</p>
-      </div>
-      <div class="pourquoi-chiffre">
-        <p class="pourquoi-n"><span class="surligne">7 j/7</span></p>
-        <h3>un relevé chaque matin</h3>
-        <p>La collecte tourne avant l'ouverture. Une offre retirée par l'employeur quitte Claim! le
-           lendemain, pas dans trois semaines.</p>
-      </div>
-      <div class="pourquoi-chiffre">
-        <p class="pourquoi-n"><span class="surligne">2</span></p>
-        <h3>spécialités, et rien d'autre</h3>
-        <p>Actuariat et IA / Data. Le tri est fait à la collecte : vous n'avez pas à le
-           refaire à la main.</p>
-      </div>
-    </div>
-    </div>
-  </div>
-</section>
-
-<section class="surface" aria-labelledby="titre-qui">
-  <div class="env">
-    <div class="panneau qui-panneau">
-    <div class="tete">
-      <div>
-        <h2 class="titre-trait" id="titre-qui">Qui est derrière Claim! ?</h2>
-        <p>Un actuaire, passé par la même recherche que vous.</p>
-      </div>
-    </div>
-    <div class="qui">
-      <div class="qui-avatar" aria-hidden="true"><span class="logo-c">C!</span></div>
-      <div class="qui-texte">
-        <p>Je suis actuaire. Chercher un poste dans notre métier, c'était ouvrir trente onglets&nbsp;: un site
-           carrières par assureur, des sites généralistes où l'actuariat se perd entre deux annonces de
-           développeur, et des offres encore affichées des semaines après avoir été pourvues.</p>
-        <p>J'ai fini par construire le relevé que j'aurais voulu trouver&nbsp;: tout le métier, rien que le
-           métier, remis à jour chaque matin. Et quand vous écrivez, c'est moi qui vous lis et qui vous réponds.</p>
-        <p class="qui-signe">Bonne recherche à vous. Un confrère.</p>
-      </div>
-    </div>
-    </div>
-  </div>
-</section>
-
-<!-- Questions fréquentes (CLAIM-128). Décidée par le propriétaire le 15/12/2026 sur maquette
-     (design « retravaillé », 10 questions). Seul endroit du site qui nomme d'autres sites d'emploi :
-     en citation neutre, sans critique ni logo. Chaque réponse reprend un fait publié ailleurs sur le
-     site (CGU, À propos, fenêtre d'alerte) ou vérifié dans claim-api (sources suivies).
-     Les alertes e-mail y sont décrites avant d'être en service : décision du propriétaire (CLAIM-121). -->
-<section class="surface" id="faq" aria-labelledby="titre-faq">
-  <div class="env">
-    <div class="panneau">
-    <div class="faq-grille">
-      <div class="faq-intro">
-        <div class="tete">
-          <div>
-            <h2 class="titre-trait" id="titre-faq">Questions fréquentes</h2>
-            <p>Ce qu'on nous demande le plus souvent.</p>
-          </div>
+      <div class="tete">
+        <div>
+          <h2 class="titre-trait" id="titre-qui-recrute">Qui recrute&nbsp;?</h2>
+          <p id="qr-sous">Les employeurs dont les annonces sont relevées chaque matin.</p>
         </div>
-        <p class="faq-aide">Une autre question&nbsp;? <a href="#contact">Écrivez-nous</a>&nbsp;: c'est un actuaire qui vous répond.</p>
       </div>
-      <div class="faq">
-      <details class="faq-question" open>
-        <summary>Quelle différence avec LinkedIn, Indeed ou Welcome to the Jungle&nbsp;?</summary>
-        <p>Ces sites couvrent tous les métiers et tous les secteurs. Claim! fait une seule chose : relever chaque matin les offres d'actuariat et d'IA / Data dans l'assurance, directement chez les employeurs et les cabinets de recrutement, y compris ceux qui publient seulement sur leur propre site. Les deux se complètent : gardez vos habitudes, et passez sur Claim! pour ne rien rater dans votre métier.</p>
-      </details>
-      <details class="faq-question">
-        <summary>D'où viennent les offres&nbsp;?</summary>
-        <p>Des employeurs et des cabinets de recrutement, toujours sur leur propre site : leur page carrières ou leur outil de recrutement. Claim! ne recopie jamais un autre site d'emploi. Chaque offre renvoie vers l'annonce d'origine, où vous postulez.</p>
-      </details>
-      <details class="faq-question">
-        <summary>Les offres sont-elles à jour&nbsp;?</summary>
-        <p>Le relevé tourne chaque matin, 7 jours sur 7. Une offre retirée par l'employeur quitte Claim! le lendemain.</p>
-      </details>
-      <details class="faq-question">
-        <summary>Quels employeurs et recruteurs sont suivis&nbsp;?</summary>
-        <p>Les acteurs du secteur : assureurs, mutuelles, institutions de prévoyance, réassureurs, courtiers, cabinets de conseil actuariel, et cabinets de recrutement spécialisés (chasse de têtes). Les employeurs qui recrutent en ce moment sont listés plus bas sur cette page.</p>
-      </details>
-      <details class="faq-question">
-        <summary>Comment trouver les offres qui me correspondent&nbsp;?</summary>
-        <p>Filtrez par métier (actuariat, IA / Data, expertise), par business (IARD, Santé-Prévoyance, Épargne-Retraite-Vie), par contrat, par niveau d'expérience et par date de publication.</p>
-      </details>
-      <details class="faq-question">
-        <summary>Puis-je recevoir les nouvelles offres par e-mail&nbsp;?</summary>
-        <p>Oui. Sur la page des offres, faites votre recherche puis créez une alerte : vous recevez les offres qui correspondent chaque matin ou une fois par semaine, au choix. Un premier e-mail vous demande de confirmer votre adresse.</p>
-      </details>
-      <details class="faq-question">
-        <summary>Comment arrêter une alerte&nbsp;?</summary>
-        <p>Chaque e-mail d'alerte contient un lien pour vous désinscrire en un clic. Sans action de votre part, une alerte est conservée un an.</p>
-      </details>
-      <details class="faq-question">
-        <summary>Comment postuler&nbsp;?</summary>
-        <p>Le bouton « Postuler » ouvre l'annonce d'origine, chez l'employeur ou le cabinet qui l'a publiée. Vous postulez directement chez eux : Claim! ne reçoit pas votre candidature et ne garde rien de vous.</p>
-      </details>
-      <details class="faq-question">
-        <summary>Est-ce gratuit&nbsp;? Faut-il créer un compte&nbsp;?</summary>
-        <p>Claim! est gratuit, sans compte et sans abonnement : les offres se consultent librement.</p>
-      </details>
-      <details class="faq-question">
-        <summary>Une offre que j'ai vue ailleurs n'apparaît pas : pourquoi&nbsp;?</summary>
-        <p>Soit elle sort de l'actuariat et de l'IA / Data, soit nous ne suivons pas encore le site de cet employeur ou de ce cabinet. Dans ce cas, <a href="#contact">dites-le nous</a> : nous l'ajoutons au relevé.</p>
-      </details>
+      <ul class="qr-graphe" id="qr-graphe" aria-label="Offres par type d'employeur" hidden></ul>
+      <div class="qr-employeurs">
+        <p class="qr-employeurs-titre">Quelques employeurs relevés chaque matin</p>
+        <div class="employeurs" id="employeurs"></div>
       </div>
-    </div>
     </div>
   </div>
 </section>
 
-<section class="surface" id="contact">
+<!-- ═══════════════════════════════════════════════════════════════════════
+     RUPTURE 2 — LE GRAND REGISTRE TABULAIRE (« Partout en France »)
+     Bandeau pleine largeur sur --surface-liste + compteurs en direct de l'API
+     par ville et par branche, sans photos décoratives.
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="prop-registre" id="carte-france" aria-labelledby="titre-france">
   <div class="env">
-    <div class="panneau contact-panneau">
+    <div class="registre-entete">
+      <div class="tete">
+        <div>
+          <h2 class="titre-trait" id="titre-france">Partout en France</h2>
+          <p>Le relevé des offres en assurance, actuariat et data, partout en France.</p>
+        </div>
+      </div>
+      <div class="registre-filtres" role="group" aria-label="Filtrer les bassins par branche">
+        <button type="button" class="reg-pilule" data-reg-branche="" aria-pressed="true">Toutes branches</button>
+        <button type="button" class="reg-pilule" data-reg-branche="IARD" aria-pressed="false">IARD</button>
+        <button type="button" class="reg-pilule" data-reg-branche="Santé-Prévoyance" aria-pressed="false">Santé-Prévoyance</button>
+        <button type="button" class="reg-pilule" data-reg-branche="Épargne-Retraite-Vie" aria-pressed="false">Épargne-Retraite-Vie</button>
+      </div>
+    </div>
+
+    <table class="registre-table" aria-label="Répartition des offres par bassin d'emploi">
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">Ville</th>
+          <th scope="col" class="col-bassin">Écosystème local</th>
+          <th scope="col" class="jauge-cell">Poids relatif</th>
+          <th scope="col" class="col-num col-part">Part</th>
+          <th scope="col" class="col-num">Offres actives</th>
+        </tr>
+      </thead>
+      <tbody id="registre-villes-corps">
+        <tr class="ville-ligne" data-ville="Paris" data-tag="Sièges &amp; Réassurance" data-acteurs="AXA, SCOR, Cardif, Generali, Cabinets">
+          <td class="ville-rang">01</td>
+          <td><a class="ville-lien" href="/job-board.html?city=Paris">Paris</a></td>
+          <td class="col-bassin"><span class="etq-bassin">Sièges &amp; Réassurance</span><span class="ville-acteurs">AXA, SCOR, Cardif, Generali, Cabinets</span></td>
+          <td class="jauge-cell"><div class="jauge-rail"><i class="jauge-rempli" style="width:0%"></i></div></td>
+          <td class="col-num col-part ville-part">—</td>
+          <td class="col-num"><span class="ville-total-chiffre ville-n">—</span> <span class="ville-total-unite">offres</span></td>
+        </tr>
+        <tr class="ville-ligne" data-ville="Niort" data-tag="Mutuelles IARD" data-acteurs="Covéa (MAAF), MAIF, MACIF, IMA">
+          <td class="ville-rang">02</td>
+          <td><a class="ville-lien" href="/job-board.html?city=Niort">Niort</a></td>
+          <td class="col-bassin"><span class="etq-bassin">Mutuelles IARD</span><span class="ville-acteurs">Covéa (MAAF), MAIF, MACIF, IMA</span></td>
+          <td class="jauge-cell"><div class="jauge-rail"><i class="jauge-rempli" style="width:0%"></i></div></td>
+          <td class="col-num col-part ville-part">—</td>
+          <td class="col-num"><span class="ville-total-chiffre ville-n">—</span> <span class="ville-total-unite">offres</span></td>
+        </tr>
+        <tr class="ville-ligne" data-ville="Lyon" data-tag="Santé &amp; Courtage" data-acteurs="APRIL, Groupe APICIL, Alptis, Groupama">
+          <td class="ville-rang">03</td>
+          <td><a class="ville-lien" href="/job-board.html?city=Lyon">Lyon</a></td>
+          <td class="col-bassin"><span class="etq-bassin">Santé &amp; Courtage</span><span class="ville-acteurs">APRIL, Groupe APICIL, Alptis, Groupama</span></td>
+          <td class="jauge-cell"><div class="jauge-rail"><i class="jauge-rempli" style="width:0%"></i></div></td>
+          <td class="col-num col-part ville-part">—</td>
+          <td class="col-num"><span class="ville-total-chiffre ville-n">—</span> <span class="ville-total-unite">offres</span></td>
+        </tr>
+        <tr class="ville-ligne" data-ville="Nantes" data-tag="Santé &amp; Bancassurance" data-acteurs="Harmonie Mutuelle, Suravenir, Courtiers">
+          <td class="ville-rang">04</td>
+          <td><a class="ville-lien" href="/job-board.html?city=Nantes">Nantes</a></td>
+          <td class="col-bassin"><span class="etq-bassin">Santé &amp; Bancassurance</span><span class="ville-acteurs">Harmonie Mutuelle, Suravenir, Courtiers</span></td>
+          <td class="jauge-cell"><div class="jauge-rail"><i class="jauge-rempli" style="width:0%"></i></div></td>
+          <td class="col-num col-part ville-part">—</td>
+          <td class="col-num"><span class="ville-total-chiffre ville-n">—</span> <span class="ville-total-unite">offres</span></td>
+        </tr>
+        <tr class="ville-ligne" data-ville="Le Mans" data-tag="Pôle IARD &amp; Vie" data-acteurs="MMA (Covéa), Groupe VYV">
+          <td class="ville-rang">05</td>
+          <td><a class="ville-lien" href="/job-board.html?city=Le%20Mans">Le Mans</a></td>
+          <td class="col-bassin"><span class="etq-bassin">Pôle IARD &amp; Vie</span><span class="ville-acteurs">MMA (Covéa), Groupe VYV</span></td>
+          <td class="jauge-cell"><div class="jauge-rail"><i class="jauge-rempli" style="width:0%"></i></div></td>
+          <td class="col-num col-part ville-part">—</td>
+          <td class="col-num"><span class="ville-total-chiffre ville-n">—</span> <span class="ville-total-unite">offres</span></td>
+        </tr>
+        <tr class="ville-ligne" data-ville="Strasbourg" data-tag="Assurance mutuelle" data-acteurs="Assurances du Crédit Mutuel, Roederer">
+          <td class="ville-rang">06</td>
+          <td><a class="ville-lien" href="/job-board.html?city=Strasbourg">Strasbourg</a></td>
+          <td class="col-bassin"><span class="etq-bassin">Assurance mutuelle</span><span class="ville-acteurs">Assurances du Crédit Mutuel, Roederer</span></td>
+          <td class="jauge-cell"><div class="jauge-rail"><i class="jauge-rempli" style="width:0%"></i></div></td>
+          <td class="col-num col-part ville-part">—</td>
+          <td class="col-num"><span class="ville-total-chiffre ville-n">—</span> <span class="ville-total-unite">offres</span></td>
+        </tr>
+        <tr class="ville-ligne" data-ville="Bordeaux" data-tag="Courtage &amp; Mutuelles" data-acteurs="Bessé, Filhet-Allard, Mutuelles régionales">
+          <td class="ville-rang">07</td>
+          <td><a class="ville-lien" href="/job-board.html?city=Bordeaux">Bordeaux</a></td>
+          <td class="col-bassin"><span class="etq-bassin">Courtage &amp; Mutuelles</span><span class="ville-acteurs">Bessé, Filhet-Allard, Mutuelles régionales</span></td>
+          <td class="jauge-cell"><div class="jauge-rail"><i class="jauge-rempli" style="width:0%"></i></div></td>
+          <td class="col-num col-part ville-part">—</td>
+          <td class="col-num"><span class="ville-total-chiffre ville-n">—</span> <span class="ville-total-unite">offres</span></td>
+        </tr>
+        <tr class="ville-ligne" data-ville="Lille" data-tag="Prévoyance &amp; Épargne" data-acteurs="AG2R La Mondiale, Verspieren, Sogécap">
+          <td class="ville-rang">08</td>
+          <td><a class="ville-lien" href="/job-board.html?city=Lille">Lille</a></td>
+          <td class="col-bassin"><span class="etq-bassin">Prévoyance &amp; Épargne</span><span class="ville-acteurs">AG2R La Mondiale, Verspieren, Sogécap</span></td>
+          <td class="jauge-cell"><div class="jauge-rail"><i class="jauge-rempli" style="width:0%"></i></div></td>
+          <td class="col-num col-part ville-part">—</td>
+          <td class="col-num"><span class="ville-total-chiffre ville-n">—</span> <span class="ville-total-unite">offres</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="registre-pied">
+      <span>Chaque ligne ouvre directement la liste des offres filtrée sur le bassin choisi.</span>
+      <a class="btn-corail" id="reg-lien-board" href="/job-board.html">Explorer toutes les offres →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     RUPTURE 3A — BANDEAU « ENCRE » INVERSÉ (« Qui est derrière Claim! ? »)
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="prop-manifeste" aria-labelledby="titre-qui">
+  <div class="env">
+    <div class="manifeste-grille">
+      <div class="manifeste-guillemet" aria-hidden="true">«</div>
+      <div class="manifeste-texte">
+        <h2 id="titre-qui">Qui est derrière Claim! ?</h2>
+        <p class="manifeste-citation">Je suis actuaire. Chercher un poste dans notre métier, c'était ouvrir trente onglets&nbsp;: un site carrières par assureur, des sites généralistes où l'actuariat se perd entre deux annonces de développeur, et des offres encore affichées des semaines après avoir été pourvues.</p>
+        <p class="manifeste-suite">J'ai fini par construire le relevé que j'aurais voulu trouver&nbsp;: tout le métier, rien que le métier, remis à jour chaque matin.</p>
+      </div>
+      <div class="manifeste-signature">
+        <div class="qui-avatar" aria-hidden="true"><span class="logo-c">C!</span></div>
+        <p class="qui-signe">Bonne recherche à vous. Un confrère.</p>
+        <p class="sig-role">Un actuaire, passé par la même recherche que vous. Quand vous écrivez, c'est moi qui vous lis et qui vous réponds.</p>
+        <a class="sig-lien" href="#contact">Écrire à Claim! →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     RUPTURE 3B — RÉPERTOIRE FAQ 10 QUESTIONS EN 2 COLONNES + COLOPHON CORAIL
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="prop-repertoire-faq" id="faq" aria-labelledby="titre-faq">
+  <div class="env">
+    <div class="tete">
+      <div>
+        <h2 class="titre-trait" id="titre-faq">Questions fréquentes</h2>
+        <p>Ce qu'on nous demande le plus souvent.</p>
+      </div>
+      <p class="faq-aide" style="margin:0">Une autre question&nbsp;? <a href="#contact">Écrivez-nous</a>&nbsp;: c'est un actuaire qui vous répond.</p>
+    </div>
+
+    <div class="faq faq-colonnes">
+      <div class="faq-col">
+        <details class="faq-question" open>
+          <summary>Quelle différence avec LinkedIn, Indeed ou Welcome to the Jungle&nbsp;?</summary>
+          <p>Ces sites couvrent tous les métiers et tous les secteurs. Claim! fait une seule chose : relever chaque matin les offres d'actuariat et d'IA / Data dans l'assurance, directement chez les employeurs et les cabinets de recrutement, y compris ceux qui publient seulement sur leur propre site. Les deux se complètent : gardez vos habitudes, et passez sur Claim! pour ne rien rater dans votre métier.</p>
+        </details>
+        <details class="faq-question">
+          <summary>D'où viennent les offres&nbsp;?</summary>
+          <p>Des employeurs et des cabinets de recrutement, toujours sur leur propre site : leur page carrières ou leur outil de recrutement. Claim! ne recopie jamais un autre site d'emploi. Chaque offre renvoie vers l'annonce d'origine, où vous postulez.</p>
+        </details>
+        <details class="faq-question">
+          <summary>Les offres sont-elles à jour&nbsp;?</summary>
+          <p>Le relevé tourne chaque matin, 7 jours sur 7. Une offre retirée par l'employeur quitte Claim! le lendemain.</p>
+        </details>
+        <details class="faq-question">
+          <summary>Quels employeurs et recruteurs sont suivis&nbsp;?</summary>
+          <p>Les acteurs du secteur : assureurs, mutuelles, institutions de prévoyance, réassureurs, courtiers, cabinets de conseil actuariel, et cabinets de recrutement spécialisés (chasse de têtes). Les employeurs qui recrutent en ce moment sont listés plus haut sur cette page.</p>
+        </details>
+        <details class="faq-question">
+          <summary>Comment trouver les offres qui me correspondent&nbsp;?</summary>
+          <p>Filtrez par métier (actuariat, IA / Data, expertise), par business (IARD, Santé-Prévoyance, Épargne-Retraite-Vie), par contrat, par niveau d'expérience et par date de publication.</p>
+        </details>
+      </div>
+
+      <div class="faq-col">
+        <details class="faq-question">
+          <summary>Puis-je recevoir les nouvelles offres par e-mail&nbsp;?</summary>
+          <p>Oui. Sur la page des offres, faites votre recherche puis créez une alerte : vous recevez les offres qui correspondent chaque matin ou une fois par semaine, au choix. Un premier e-mail vous demande de confirmer votre adresse.</p>
+        </details>
+        <details class="faq-question">
+          <summary>Comment arrêter une alerte&nbsp;?</summary>
+          <p>Chaque e-mail d'alerte contient un lien pour vous désinscrire en un clic. Sans action de votre part, une alerte est conservée un an.</p>
+        </details>
+        <details class="faq-question">
+          <summary>Comment postuler&nbsp;?</summary>
+          <p>Le bouton « Postuler » ouvre l'annonce d'origine, chez l'employeur ou le cabinet qui l'a publiée. Vous postulez directement chez eux : Claim! ne reçoit pas votre candidature et ne garde rien de vous.</p>
+        </details>
+        <details class="faq-question">
+          <summary>Est-ce gratuit&nbsp;? Faut-il créer un compte&nbsp;?</summary>
+          <p>Claim! est gratuit, sans compte et sans abonnement : les offres se consultent librement.</p>
+        </details>
+        <details class="faq-question">
+          <summary>Une offre que j'ai vue ailleurs n'apparaît pas : pourquoi&nbsp;?</summary>
+          <p>Soit elle sort de l'actuariat et de l'IA / Data, soit nous ne suivons pas encore le site de cet employeur ou de ce cabinet. Dans ce cas, <a href="#contact">dites-le nous</a> : nous l'ajoutons au relevé.</p>
+        </details>
+      </div>
+    </div>
+
+    <div class="colophon-contact" id="contact">
       <div>
         <h2>Une offre manque ? Une source à ajouter ?</h2>
-        <p>Dites-nous quel employeur ou quel site carrières nous ne suivons pas encore : nous
-           l'ajoutons, et vous le retrouvez dans le relevé du lendemain.</p>
+        <p>Dites-nous quel employeur ou quel site carrières nous ne suivons pas encore : nous l'ajoutons, et vous le retrouvez dans le relevé du lendemain.</p>
       </div>
       <!-- À CONFIRMER : cette adresse doit exister, sinon les messages se perdent. -->
-      <a class="bteal" href="mailto:contact@claimyourjob.com">Écrivez-nous</a>
+      <a class="btn-corail" href="mailto:contact@claimyourjob.com">Écrivez-nous →</a>
     </div>
   </div>
 </section>
@@ -2448,6 +2359,94 @@ function criteresRecherche() {
   if (e) { filtres.expertise = e.dataset.valeur; libelles.push(e.dataset.valeur); }
   return { filtres, libelles };
 }
+
+// ── Grand Registre « Partout en France » ────────────────────────────────────
+// Hydrate les 8 bassins depuis l'API (/jobs?limit=1&city=... [&branche=...]).
+// En cas d'erreur réseau, « — » reste affiché : aucun faux chiffre.
+function brancherVilles() {
+  const section = document.getElementById('carte-france');
+  if (!section) return;
+  const lignes = [...section.querySelectorAll('.ville-ligne[data-ville]')];
+  const pilules = [...section.querySelectorAll('.reg-pilule[data-reg-branche]')];
+  const lienBoard = document.getElementById('reg-lien-board');
+  let demande = 0;
+  let totalGlobal = null;
+  let actif = false;
+
+  const fr = (n) => Number(n).toLocaleString('fr-FR');
+  const compter = (params) => fetch(`${API_BASE}/jobs?limit=1&per_page=1&page=1&${params.toString()}`)
+    .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    .then((d) => (d && d.pagination && Number.isFinite(d.pagination.total) ? d.pagination.total : null))
+    .catch((e) => { console.error('[accueil] registre villes :', e.message); return null; });
+
+  async function charger(branche) {
+    const ici = ++demande;
+    if (lienBoard) {
+      lienBoard.href = branche
+        ? `${prefMarche()}/job-board.html?branche=${encodeURIComponent(branche)}`
+        : `${prefMarche()}/job-board.html`;
+    }
+    const baseParams = new URLSearchParams();
+    if (branche) baseParams.set('branche', branche);
+
+    const [totalBranche, ...comptes] = await Promise.all([
+      compter(baseParams),
+      ...lignes.map((tr) => {
+        const p = new URLSearchParams(baseParams);
+        p.set('city', tr.dataset.ville);
+        return compter(p);
+      }),
+    ]);
+    if (ici !== demande) return;
+
+    const valides = comptes.filter((n) => n !== null);
+    if (!valides.length) return;
+    if (!branche && totalBranche !== null) totalGlobal = totalBranche;
+    const denom = (totalBranche && totalBranche > 0) ? totalBranche : (totalGlobal || Math.max(...valides, 1));
+    const maxSqrt = Math.max(...valides.map((n) => Math.sqrt(n)), 1);
+
+    lignes.forEach((tr, i) => {
+      const n = comptes[i];
+      const lien = tr.querySelector('.ville-lien');
+      if (lien) {
+        const u = new URLSearchParams({ city: tr.dataset.ville });
+        if (branche) u.set('branche', branche);
+        lien.href = `${prefMarche()}/job-board.html?${u.toString()}`;
+      }
+      if (n === null) return;
+      const elN = tr.querySelector('.ville-n');
+      const elUnite = tr.querySelector('.ville-total-unite');
+      const elPart = tr.querySelector('.ville-part');
+      const jauge = tr.querySelector('.jauge-rempli');
+      if (elN) elN.textContent = fr(n);
+      if (elUnite) elUnite.textContent = n > 1 ? 'offres' : 'offre';
+      if (elPart) elPart.textContent = n === 0 ? '0 %' : `${Math.max(1, Math.round((n / denom) * 100))} %`;
+      if (jauge) {
+        const w = n === 0 ? 0 : Math.max(8, Math.round((Math.sqrt(n) / maxSqrt) * 100));
+        jauge.style.width = `${w}%`;
+      }
+    });
+  }
+
+  pilules.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      pilules.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      btn.setAttribute('aria-pressed', 'true');
+      actif = true;
+      charger(btn.dataset.regBranche || '');
+    });
+  });
+
+  if (!('IntersectionObserver' in window)) { charger(''); return; }
+  const obs = new IntersectionObserver((entrees) => {
+    if (!entrees.some((e) => e.isIntersecting) || actif) return;
+    obs.disconnect();
+    actif = true;
+    charger('');
+  }, { rootMargin: '400px 0px' });
+  obs.observe(section);
+}
+
 function brancherAlerteRecherche() {
   const form = document.getElementById('rg-alerte-form');
   if (!form) return;
@@ -2597,6 +2596,7 @@ chargerOffres();
 chargerChiffres();
 brancherRecherche();
 brancherDebuter();
+brancherVilles();
 brancherAlerteRecherche();
 </script>
 <!-- ══ TIROIR DU MENU (téléphone) ══ -->

@@ -1,215 +1,745 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   ACCUEIL — « POURQUOI CLAIM! » ET « QUI EST DERRIÈRE CLAIM! ? »
+   ACCUEIL — RUPTURES DE RYTHME ÉDITORIALES (V2, zéro panneau blanc redondant)
 
-   « Pourquoi Claim! » se lit en trois chiffres : trois tuiles posées dans un
-   seul encadré blanc (le .panneau, le même que « Ils recrutent en ce
-   moment »). Le chiffre est en teal, surligné de corail pâle ; le « 75 » vient
-   de l'API (voir index.html, `pq-sources`). Refonte du 08/12/2026, décidée par
-   le propriétaire sur maquette : elle remplace les trois colonnes séparées par
-   un filet.
+   Les trois modules analytiques/outils de l'accueil (#nouvelles-offres,
+   #acces-metiers, #qui-recrute) conservent leur conteneur .panneau blanc.
+   Toutes les autres sections de contenu adoptent trois registres distincts :
 
-   « Qui est derrière Claim! ? » : un avatar « C! » et quelques lignes, sans
-   identité (le propriétaire ne peut pas la publier pour des raisons
-   professionnelles).
+     1. La Marge Indexée + Tickets (#pourquoi-et-debuter) :
+        « Pourquoi Claim! » (filet haut encre + rail sticky numéroté) et
+        « Pour débuter » (ruban de 4 tickets teintés --teal-pale) posés
+        directement sur le papier --champ, sans .panneau.
+     2. Le Grand Registre Tabulaire (#carte-france) :
+        bandeau pleine largeur sur --surface-liste avec filtres par branche
+        et table de cotation des bassins d'assurance.
+     3. Le Bandeau « Encre » + Répertoire FAQ 2 colonnes + Colophon (#qui-est-derriere, #faq, #contact) :
+        prise de parole du fondateur sur bandeau sombre éditorial (--inverse-fond
+        le jour, --teal-clair la nuit), FAQ à filets sur 2 colonnes directement
+        sur --champ, et colophon horizontal --corail-pale en clôture.
 
-   Cette feuille ne définit aucune couleur : tout vient des jetons de
-   assets/theme.css, qui suivent le thème (jour par défaut, nuit sur demande).
+   Règles du dépôt tenues ici :
+     • aucune couleur ni rayon en dur : uniquement les jetons de assets/theme.css ;
+     • contraste >= 4,5:1 de jour comme de nuit ;
+     • préservation des hooks JS (#pq-sources, #pour-debuter .pd-etape[data-api], #contact).
    ───────────────────────────────────────────────────────────────────────────── */
 
-/* Trois tuiles qui passent à la ligne dès qu'elles n'ont plus 230 px. */
-.pourquoi-chiffres {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 1rem;
+/* Police de titrage regroupée (tests/identite_marque.test.cjs) */
+.marge-titre, .pourquoi-n, .debuter-entete h2,
+.ticket-etape .pd-nom, .ticket-etape .pd-nb,
+.manifeste-guillemet, .manifeste-texte h2, .manifeste-citation, .qui-signe,
+.colophon-contact h2 {
+  font-family: var(--police-titre);
 }
-.pourquoi-chiffre {
-  background: var(--surface-2);
-  border-radius: var(--r-l);
-  padding: 1.3rem 1.4rem;
+
+/* ── 1. LA MARGE INDEXÉE + RUBAN DE TICKETS (« Pourquoi Claim! » + « Pour débuter ») ── */
+.prop-marge {
+  background: var(--champ);
+  padding: 2.75rem 0 3.25rem;
+  border-top: 1px solid var(--bord);
+  border-bottom: 1px solid var(--bord);
+}
+.marge-grille {
+  display: grid;
+  grid-template-columns: 265px minmax(0, 1fr);
+  gap: 2.75rem;
+  align-items: start;
+  border-top: 2px solid var(--encre);
+  padding-top: 2rem;
+}
+.marge-rail {
+  position: sticky;
+  top: 5.25rem;
+  padding-right: 1.25rem;
+  border-right: 1px solid var(--bord-fort);
+}
+.marge-surtitre {
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--teal-texte);
+  margin: 0 0 .4rem;
+}
+.marge-titre {
+  font-size: clamp(1.45rem, 2.2vw, 1.8rem);
+  line-height: 1.15;
+  margin: 0 0 .65rem;
+}
+.marge-intro {
+  font-size: .9rem;
+  color: var(--gris-texte);
+  margin: 0 0 1.15rem;
+  line-height: 1.55;
+}
+.marge-sommaire {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--bord);
+}
+.marge-sommaire li {
+  display: flex;
+  justify-content: space-between;
+  padding: .48rem 0;
+  border-bottom: 1px solid var(--bord);
+  font-size: .82rem;
+  color: var(--gris);
+}
+.marge-sommaire strong {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: .78rem;
+  color: var(--corail-vif);
+}
+
+.marge-chapitres {
+  display: flex;
+  flex-direction: column;
+}
+.pourquoi-chiffre.chapitre-item {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 1.35rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--bord-fort);
+  align-items: baseline;
+  background: transparent;
+}
+.pourquoi-chiffre.chapitre-item:first-child {
+  padding-top: 0;
 }
 .pourquoi-n {
   margin: 0;
-  font-family: var(--police-titre);
-  font-size: 2.75rem;
+  font-size: 2.55rem;
   font-weight: 800;
   letter-spacing: -.02em;
   line-height: 1.05;
   color: var(--teal);
 }
-/* Le tiret d'attente (API pas encore répondu, ou en panne) reste discret. */
 .pourquoi-n .attente { color: var(--gris-doux); }
-.pourquoi-chiffre h3 {
-  margin: .5rem 0 .4rem;
-  font-size: 1rem;
+.pourquoi-chiffre.chapitre-item h3 {
+  margin: 0 0 .35rem;
+  font-size: 1.05rem;
   font-weight: 800;
   letter-spacing: -.015em;
   line-height: 1.3;
   color: var(--encre);
 }
-.pourquoi-chiffre p:not(.pourquoi-n) {
+.pourquoi-chiffre.chapitre-item p:not(.pourquoi-n) {
   margin: 0;
   font-size: .9375rem;
   line-height: 1.6;
-  color: var(--gris);
+  color: var(--gris-texte);
+  max-width: 60ch;
 }
 
-/* ── Qui est derrière Claim! ? ── */
-.qui {
+/* Ruban « Pour débuter » en 4 tickets teintés --teal-pale */
+.debuter-ruban {
+  margin-top: 1.85rem;
+}
+.debuter-entete {
   display: flex;
-  gap: 1.4rem;
-  align-items: flex-start;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: .9rem;
   flex-wrap: wrap;
+}
+.debuter-entete h2 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+.debuter-entete p {
+  margin: 0;
+  font-size: .875rem;
+  color: var(--gris);
+}
+.pd-parcours.tickets-grille {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .65rem;
+  position: static;
+}
+.pd-parcours.tickets-grille::before {
+  display: none;
+}
+.pd-parcours.tickets-grille > li {
+  display: flex;
+}
+.ticket-etape.pd-etape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  justify-content: space-between;
+  width: 100%;
+  gap: .35rem;
+  padding: .9rem .95rem;
+  background: var(--teal-pale);
+  border: 1px solid var(--teal-bord);
+  border-left: 3px solid var(--teal);
+  border-radius: var(--r-m);
+  color: var(--encre);
+  text-decoration: none;
+  transition: background var(--duree) ease, border-color var(--duree) ease;
+}
+.ticket-etape.pd-etape:hover {
+  background: var(--teal-survol-element);
+  border-color: var(--teal);
+  text-decoration: none;
+}
+.ticket-etape.pd-etape:focus-visible {
+  outline: 3px solid var(--teal-vif);
+  outline-offset: 2px;
+}
+.ticket-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  margin-bottom: .25rem;
+}
+.ticket-haut .pd-quand {
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--teal-texte);
+}
+.ticket-haut .pd-pas {
+  width: auto;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: .75rem;
+  font-weight: 800;
+  color: var(--teal-texte);
+  font-variant-numeric: tabular-nums;
+}
+.ticket-haut .pd-pas span {
+  display: inline;
+  width: auto;
+  height: auto;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
+.ticket-etape .pd-nom {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--encre-forte);
+  line-height: 1.25;
+}
+.ticket-etape .pd-nb {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: .15rem;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--encre-forte);
+  font-variant-numeric: tabular-nums;
+}
+.ticket-etape .pd-detail {
+  margin-top: .35rem;
+  padding-top: .45rem;
+  border-top: 1px dashed var(--teal-bord);
+  font-size: .78rem;
+  line-height: 1.45;
+  color: var(--gris-texte);
+}
+
+/* ── 2. LE GRAND REGISTRE TABULAIRE (« Partout en France » sur --surface-liste) ── */
+.prop-registre {
+  background: var(--surface-liste);
+  border-top: 1px solid var(--bord-fort);
+  border-bottom: 1px solid var(--bord-fort);
+  padding: 2.75rem 0 3rem;
+}
+.registre-entete {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.35rem;
+  flex-wrap: wrap;
+}
+.registre-entete .tete {
+  margin-bottom: 0;
+}
+.registre-filtres {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+.reg-pilule {
+  appearance: none;
+  border: 1px solid var(--bord-fort);
+  background: var(--surface);
+  color: var(--encre);
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 700;
+  padding: .45rem .8rem;
+  min-height: 36px;
+  border-radius: var(--r-s);
+  cursor: pointer;
+  transition: background var(--duree) ease, border-color var(--duree) ease, color var(--duree) ease;
+}
+.reg-pilule:hover {
+  background: var(--surface-survol);
+  border-color: var(--teal-bord);
+}
+.reg-pilule[aria-pressed="true"] {
+  background: var(--teal-fond);
+  border-color: var(--teal-fond);
+  color: var(--blanc);
+}
+.reg-pilule[aria-pressed="true"]:hover {
+  background: var(--teal-aplat-survol);
+  border-color: var(--teal-aplat-survol);
+}
+.reg-pilule:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.registre-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 2px solid var(--encre);
+  border-bottom: 2px solid var(--encre);
+}
+.registre-table thead th {
+  text-align: left;
+  font-size: .75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--gris-doux);
+  padding: .65rem .7rem;
+  border-bottom: 1px solid var(--bord-fort);
+}
+.registre-table th.col-num,
+.registre-table td.col-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.registre-table tbody tr {
+  border-bottom: 1px solid var(--bord-fort);
+  transition: background var(--duree) ease;
+}
+.registre-table tbody tr:hover {
+  background: var(--teal-survol-element);
+}
+.registre-table td {
+  padding: .68rem .7rem;
+  font-size: .92rem;
+  vertical-align: middle;
+}
+.ville-rang {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: .78rem;
+  color: var(--gris-doux);
+  width: 2.6rem;
+}
+.ville-lien {
+  display: inline-block;
+  font-weight: 700;
+  color: var(--encre);
+  text-decoration: none;
+  padding: .25rem 0;
+}
+.ville-lien:hover {
+  color: var(--teal-texte);
+  text-decoration: underline;
+}
+.ville-lien:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+.etq-bassin {
+  display: inline-block;
+  font-size: .75rem;
+  font-weight: 700;
+  padding: .12rem .48rem;
+  border-radius: var(--r-s);
+  background: var(--corail-pale);
+  border: 1px solid var(--corail-bord);
+  color: var(--corail-texte);
+  margin-right: .45rem;
+}
+.ville-acteurs {
+  color: var(--gris-texte);
+  font-size: .84rem;
+}
+.jauge-cell { width: 200px; }
+.jauge-rail {
+  height: 6px;
+  background: var(--bord-fort);
+  border-radius: var(--r-s);
+  overflow: hidden;
+}
+.jauge-rempli {
+  display: block;
+  height: 100%;
+  background: var(--teal);
+  border-radius: var(--r-s);
+  transition: width .25s ease;
+}
+.registre-table tbody tr:first-child .jauge-rempli {
+  background: var(--corail);
+}
+.ville-part {
+  color: var(--gris-doux);
+  font-size: .84rem;
+}
+.ville-total-chiffre {
+  color: var(--teal-texte);
+  font-weight: 800;
+}
+.ville-total-unite {
+  color: var(--gris-doux);
+  font-size: .8125rem;
+}
+.registre-pied {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.1rem;
+  font-size: .875rem;
+  color: var(--gris-texte);
+  flex-wrap: wrap;
+}
+.btn-corail {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  background: var(--corail-bouton);
+  color: var(--blanc);
+  font-weight: 700;
+  font-size: .9rem;
+  padding: .6rem 1.15rem;
+  min-height: 44px;
+  border-radius: var(--r-m);
+  text-decoration: none;
+  transition: background var(--duree) ease;
+}
+.btn-corail:hover {
+  background: var(--corail-bouton-survol);
+  color: var(--blanc);
+  text-decoration: none;
+}
+.btn-corail:focus-visible {
+  outline: 2px solid var(--encre);
+  outline-offset: 2px;
+}
+
+/* ── 3A. BANDEAU « ENCRE » INVERSÉ (« Qui est derrière Claim! ? ») ── */
+.prop-manifeste {
+  background: var(--inverse-fond);
+  color: var(--inverse-texte);
+  border-top: 3px solid var(--corail);
+  border-bottom: 1px solid var(--surbrillance-forte);
+  padding: 2.75rem 0;
+}
+html[data-theme="nuit"] .prop-manifeste {
+  background: var(--teal-clair);
+  color: var(--encre);
+  border-bottom-color: var(--teal-bord);
+}
+.manifeste-grille {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1.35fr) minmax(240px, .65fr);
+  gap: 1.85rem;
+  align-items: center;
+}
+.manifeste-guillemet {
+  font-size: 4.5rem;
+  line-height: .8;
+  color: var(--corail);
+  user-select: none;
+}
+.manifeste-texte h2 {
+  font-size: .8125rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: var(--blanc-survol);
+  margin: 0 0 .55rem;
+}
+.manifeste-citation {
+  font-size: clamp(1.12rem, 1.7vw, 1.38rem);
+  line-height: 1.45;
+  margin: 0 0 .7rem;
+  color: inherit;
+}
+.manifeste-suite {
+  margin: 0;
+  font-size: .9375rem;
+  line-height: 1.6;
+  color: var(--gris-pale);
+}
+html[data-theme="nuit"] .manifeste-suite {
+  color: var(--gris-texte);
+}
+.manifeste-signature {
+  border-left: 1px solid var(--surbrillance-forte);
+  padding-left: 1.45rem;
+}
+html[data-theme="nuit"] .manifeste-signature {
+  border-left-color: var(--teal-bord);
 }
 .qui-avatar {
   flex: none;
-  width: 64px;
-  height: 64px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--teal-fond);
+  border: 2px solid var(--corail);
   color: var(--blanc);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
+  font-size: 16px;
   font-weight: 900;
   letter-spacing: -.05em;
+  margin-bottom: .55rem;
 }
-.qui-texte {
-  flex: 1 1 420px;
-  min-width: 0;
-  max-width: 62ch;
-  position: relative;
-  padding-left: 1rem;
+.qui-signe {
+  font-style: italic;
+  font-size: 1.02rem;
+  margin: 0 0 .25rem;
+  color: inherit;
 }
-/* Trait corail de « Questions fréquentes », à toutes les largeurs (CLAIM-150,
-   puis CLAIM-153 pour le téléphone). */
-.qui-texte::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: .2rem;
-  bottom: .2rem;
-  width: 3px;
-  background: var(--corail);
+.sig-role {
+  font-size: .84rem;
+  line-height: 1.5;
+  color: var(--gris-pale);
+  margin: 0 0 .85rem;
 }
-.qui-texte p {
-  margin: 0 0 .7rem;
-  line-height: 1.6;
+html[data-theme="nuit"] .sig-role {
   color: var(--gris-texte);
 }
-.qui-texte .qui-signe {
-  margin: 0;
-  font-weight: 600;
-  color: var(--encre);
-}
-
-/* Ordinateur (CLAIM-150, 22/12/2026) : même grille que
-   « Questions fréquentes », la section qui suit. Titre et pastille à gauche,
-   texte à droite sur toute la largeur. Garder les deux grilles identiques. */
-@media (min-width: 821px) {
-  .qui-panneau {
-    display: grid;
-    grid-template-columns: minmax(220px, .8fr) 2fr;
-    grid-template-rows: auto 1fr;
-    column-gap: 2.5rem;
-    align-items: start;
-  }
-  .qui-panneau .tete { margin: 0 0 1.1rem; }
-  .qui-panneau .qui { display: contents; }
-  .qui-panneau .qui-avatar { grid-column: 1; grid-row: 2; }
-  .qui-panneau .qui-texte {
-    grid-column: 2;
-    grid-row: 1 / 3;
-    max-width: none;
-  }
-}
-
-/* ── Questions fréquentes (CLAIM-128, 15/12/2026) ──
-   Design « retravaillé » validé par le propriétaire sur maquette : deux
-   colonnes au bureau (titre et aide à gauche, questions à droite), une seule
-   sur téléphone. Les questions forment une liste séparée par des filets, sans
-   bloc de fond, pour ne pas répéter les tuiles de « Pourquoi Claim! ». La
-   question ouverte passe en teal, marquée d'un trait corail à gauche (le corail
-   du soulignement des titres, décoratif seulement) ; un chevron pivote.
-   Un <details> natif : s'ouvre au clavier et au toucher, sans script. */
-.faq-grille {
-  display: grid;
-  grid-template-columns: minmax(220px, .8fr) 2fr;
-  gap: 2.5rem;
-  align-items: start;
-}
-@media (max-width: 820px) {
-  .faq-grille { grid-template-columns: 1fr; gap: 1.2rem; }
-}
-.faq-intro .tete { margin: 0; }
-.faq-aide {
-  margin: 1.2rem 0 0;
-  font-size: .9375rem;
-  line-height: 1.6;
-  color: var(--gris);
-}
-.faq-aide a,
-.faq-question p a {
-  color: var(--teal-texte);
+.sig-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: .84rem;
   font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--blanc-survol);
+  padding: .4rem .85rem;
+  border: 1px solid var(--surbrillance-forte);
+  border-radius: var(--r-s);
+  background: var(--surbrillance);
+  text-decoration: none;
 }
-.faq { border-top: 1px solid var(--bord); }
-.faq-question {
+.sig-lien:hover {
+  background: var(--surbrillance-forte);
+  color: var(--blanc);
+  text-decoration: none;
+}
+html[data-theme="nuit"] .sig-lien {
+  border-color: var(--teal-bord);
+}
+
+/* ── 3B. RÉPERTOIRE FAQ 2 COLONNES + COLOPHON CORAIL ── */
+.prop-repertoire-faq {
+  background: var(--champ);
+  padding: 2.75rem 0 3.25rem;
+}
+.faq-colonnes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 2.5rem;
+  border-top: 2px solid var(--encre);
+}
+.faq-col .faq-question {
   position: relative;
-  border-bottom: 1px solid var(--bord);
+  border-bottom: 1px solid var(--bord-fort);
 }
-.faq-question::before {
+.faq-col .faq-question::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 1.1rem;
-  bottom: 1.1rem;
+  top: .95rem;
+  bottom: .95rem;
   width: 3px;
   background: transparent;
 }
-.faq-question[open]::before { background: var(--corail); }
-.faq-question summary {
+.faq-col .faq-question[open]::before {
+  background: var(--corail);
+}
+.faq-col .faq-question summary {
   cursor: pointer;
   list-style: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.2rem;
-  padding: 1.15rem .2rem 1.15rem 1rem;
-  font-size: 1.0625rem;
+  gap: 1rem;
+  padding: .95rem .2rem .95rem .95rem;
+  font-size: .96875rem;
   font-weight: 800;
   line-height: 1.4;
   color: var(--encre);
 }
-.faq-question summary::-webkit-details-marker { display: none; }
-.faq-question summary:hover,
-.faq-question[open] summary { color: var(--teal-texte); }
-.faq-question summary::after {
-  content: "";
-  flex: none;
-  width: .55rem;
-  height: .55rem;
-  margin: -.3rem .6rem 0 0;
-  border-right: 2px solid var(--teal);
-  border-bottom: 2px solid var(--teal);
-  transform: rotate(45deg);
-  transition: transform .2s;
+.faq-col .faq-question summary::-webkit-details-marker { display: none; }
+.faq-col .faq-question summary:hover,
+.faq-col .faq-question[open] summary {
+  color: var(--teal-texte);
 }
-.faq-question[open] summary::after { transform: rotate(-135deg); margin-top: .3rem; }
-.faq-question summary:focus-visible {
+.faq-col .faq-question summary::after {
+  content: "+";
+  flex: none;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--teal);
+}
+.faq-col .faq-question[open] summary::after {
+  content: "−";
+  color: var(--corail-vif);
+}
+.faq-col .faq-question summary:focus-visible {
   outline: 2px solid var(--teal);
   outline-offset: 2px;
 }
-.faq-question p {
-  margin: -.3rem 0 0;
-  padding: 0 2.5rem 1.3rem 1rem;
-  max-width: 68ch;
-  font-size: .96875rem;
-  line-height: 1.7;
+.faq-col .faq-question p {
+  margin: -.2rem 0 0;
+  padding: 0 1.25rem 1.05rem .95rem;
+  font-size: .9rem;
+  line-height: 1.65;
   color: var(--gris-texte);
 }
+.faq-col .faq-question p a {
+  color: var(--teal-texte);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.colophon-contact {
+  margin-top: 2rem;
+  padding: 1.15rem 1.4rem;
+  background: var(--corail-pale);
+  border: 1px solid var(--corail-bord);
+  border-left: 4px solid var(--corail);
+  border-radius: var(--r-m);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+.colophon-contact h2 {
+  font-size: 1.18rem;
+  margin: 0 0 .2rem;
+  color: var(--corail-texte);
+}
+.colophon-contact p {
+  margin: 0;
+  font-size: .9rem;
+  color: var(--corail-texte);
+  max-width: 60ch;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .marge-grille {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .marge-rail {
+    position: static;
+    border-right: 0;
+    padding-right: 0;
+  }
+  .pd-parcours.tickets-grille {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .manifeste-grille {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+  }
+  .manifeste-guillemet {
+    display: none;
+  }
+  .manifeste-signature {
+    border-left: 0;
+    border-top: 1px solid var(--surbrillance-forte);
+    padding-left: 0;
+    padding-top: 1rem;
+  }
+  html[data-theme="nuit"] .manifeste-signature {
+    border-top-color: var(--teal-bord);
+  }
+  .faq-colonnes {
+    grid-template-columns: 1fr;
+  }
+  .jauge-cell,
+  .col-bassin {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .pourquoi-chiffre.chapitre-item {
+    grid-template-columns: 1fr;
+    gap: .35rem;
+  }
+  .pd-parcours.tickets-grille {
+    grid-template-columns: 1fr;
+  }
+  .registre-table th.col-part,
+  .registre-table td.col-part {
+    display: none;
+  }
+  .colophon-contact {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .colophon-contact .btn-corail {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .registre-filtres {
+    row-gap: .6rem;
+    column-gap: .45rem;
+  }
+  .reg-pilule {
+    min-height: 44px;
+  }
+  .ville-lien {
+    position: relative;
+  }
+  .ville-lien::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .faq-question summary::after { transition: none; }
+  .jauge-rempli,
+  .ticket-etape.pd-etape,
+  .reg-pilule,
+  .btn-corail {
+    transition: none;
+  }
 }
