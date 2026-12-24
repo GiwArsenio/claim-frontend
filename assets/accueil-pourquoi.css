@@ -253,7 +253,6 @@ html[data-theme="nuit"] .fr-part .fr-p1 { background: var(--teal-aplat-survol); 
   display: block;
   flex: 1;
   min-height: 300px;
-  max-height: 640px;
   border-radius: var(--r-m);
   overflow: hidden;
   /* Fond sombre : le texte blanc reste lisible avant que la photo n'arrive. */

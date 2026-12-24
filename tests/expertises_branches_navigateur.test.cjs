@@ -50,6 +50,32 @@ async function avecServeur(expertises, fn) {
   }
 }
 
+test('« Métier » sur ordinateur : « Métiers voisins » seul ne laisse pas de fenêtre vide (CLAIM-162)', async () => {
+  await avecServeur(true, async () => {
+    const { ctx, page } = await ouvrirBoard(BUREAU);
+    try {
+      const mesurer = () => page.evaluate(() => {
+        const r = (s) => document.querySelector(s).getBoundingClientRect();
+        const corps = document.querySelector('#filtres-panneau .fp-corps');
+        return { h: r('#filtres-panneau').height, bas: r('#filtres-panneau').bottom, corps: corps.clientHeight,
+          utile: [...corps.children].reduce((s, e) => s + e.getBoundingClientRect().height, 0),
+          puce: r('[data-filtre="specialty-filter"] [data-valeur="autre"]').top };
+      });
+      await page.click('.filtre-entree[data-categorie="specialty-filter"]');
+      await page.waitForSelector('#filtres-panneau.ouvert');
+      const avant = await mesurer();
+      await choisir(page, 'specialty-filter', 'autre');
+      const apres = await mesurer();
+      assert.ok(apres.h < avant.h, `la fenêtre reste à ${apres.h} px`);
+      assert.ok(apres.corps - apres.utile <= 4, `${apres.corps - apres.utile} px vides dans la fenêtre`);
+      assert.ok(Math.abs(apres.puce - avant.puce) <= 1, 'la pastille bouge sous la souris');
+      assert.ok(avant.bas <= 900, 'la fenêtre dépasse de l\'écran');
+      await choisir(page, 'specialty-filter', 'autre');
+      assert.equal((await mesurer()).h, avant.h, 'la liste des expertises revient');
+    } finally { await ctx.close(); }
+  });
+});
+
 for (const [nom, format] of [['bureau', BUREAU], ['téléphone', TELEPHONE]]) {
   test(`E01 (${nom}) — API ancienne : rien ne casse, groupes masqués, aucune pastille d'expertise`, async () => {
     await avecServeur(false, async () => {

@@ -175,6 +175,7 @@ function lireCartes(sel) {
       pastilles,
       anciennes: carte.querySelectorAll('.tag, .tm, .tn, .ccomp, .card-fact--loc, .card-fact--spec').length,
       pastillesDansLigne1: cm.querySelectorAll('.etq').length,
+      visible: carteR.height > 0,
       debordeX: carte.scrollWidth > carte.clientWidth + 1,
     };
   });
@@ -184,10 +185,16 @@ function lireCartes(sel) {
 async function ouvrir(surface, format, theme, options = {}) {
   const { ctx, page } = await aide.ouvrirPage(format, { theme });
   await installerOffresCompletes(page, options);
-  await page.goto(aide.BASE + surface.url, { waitUntil: 'domcontentloaded' });
   // Au téléphone, l'accueil n'affiche que trois cartes (CLAIM-159, tests/accueil_raccourci.test.cjs) :
-  // on les montre toutes ici, pour mesurer la mise en page de chacune.
-  await page.addStyleTag({ content: '#liste .oc:nth-child(n) { display: flex !important; }' });
+  // on les montre toutes ici, pour mesurer la mise en page de chacune. Le style est posé AVANT le
+  // chargement : la page ne mesure pas une carte cachée, et la montrer après coup échouait une fois
+  // sur quelques passages (« pastilles sur 3 lignes », CLAIM-162). « #liste#liste » l'emporte sur la page.
+  await page.addInitScript(() => {
+    const s = new CSSStyleSheet(); // une balise <style> posée ici serait perdue au chargement
+    s.replaceSync('#liste#liste .oc:nth-child(n) { display: flex !important; }');
+    document.adoptedStyleSheets = [s];
+  });
+  await page.goto(aide.BASE + surface.url, { waitUntil: 'domcontentloaded' });
   await aide.attendre(page, 1800);
   await page.evaluate(() => { const b = document.querySelector('#claim-consentement'); if (b) b.remove(); });
   return { ctx, page };
@@ -209,6 +216,7 @@ function verifier(quoi, lecture, largeur) {
   const { ref, cartes } = lecture;
   const maxInfos = largeur <= 768 ? 2 : 1;
   assert.ok(cartes.length >= 4, `${quoi} : il faut des cartes (${cartes.length})`);
+  assert.ok(cartes.every((c) => c.lignesInfos + c.lignesPastilles > 0 && c.visible), `${quoi} : une carte est cachée, donc non mesurée`);
   const vu = { plusInfos: 0, plusPastilles: 0, traits: 0, sansPastille: 0, sansSpecialite: 0, branche: 0, avantage: 0 };
 
   for (const c of cartes) {

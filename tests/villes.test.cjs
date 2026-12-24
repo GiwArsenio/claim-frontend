@@ -89,6 +89,20 @@ test('Partout en France', async (t) => {
       } finally { await ctx.close(); }
     });
 
+    await t.test('bureau : la photo de Paris descend jusqu\'en bas de la section (CLAIM-162)', async () => {
+      const ligne = (i) => lieu(`Ville ${i}`, 5, 'Mutuelles', 'AXA France');
+      const { ctx, page } = await ouvrir(BUREAU, { reponse: { ...COMPLET,
+        regions: { ...COMPLET.regions, places: Array.from({ length: 13 }, (_, i) => ligne(i)) } } });
+      try {
+        const m = await page.evaluate(() => {
+          const r = (s) => document.querySelector(s).getBoundingClientRect();
+          return { h: r('#fr-photo').height, vide: r('.fr-trois').bottom - r('#fr-paris-eco').bottom };
+        });
+        assert.ok(m.h > 640, `la liste d'essai doit être longue (photo de ${m.h} px)`);
+        assert.ok(Math.abs(m.vide) <= 2, `vide de ${m.vide} px sous la photo`);
+      } finally { await ctx.close(); }
+    });
+
     for (const theme of ['jour', 'nuit']) {
       await t.test(`téléphone, ${theme} : 3 lignes puis un bouton, rien ne déborde, textes lisibles`, async () => {
         const { ctx, page } = await ouvrir(PHONE, { theme, reponse: COMPLET });
