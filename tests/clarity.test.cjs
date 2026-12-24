@@ -105,8 +105,8 @@ for (const page of ['index.html', 'job-board.html', 'claim-entreprises.html', 'c
 const MASQUES = {
   'index.html': ['id="q"'],
   'job-board.html': ['id="q-input"', 'id="city-input"', 'id="alerte-mail"'],
-  'claim-entreprises.html': ['id="search-input"', 'id="chantier-email"'],
-  'claim-observatoire.html': ['id="chantier-email"', 'class="nl-input"', 'class="nl-section-input"'],
+  'claim-entreprises.html': ['id="chantier-email"'],
+  'claim-observatoire.html': ['id="chantier-email"'],
 };
 
 for (const [page, champs] of Object.entries(MASQUES)) {
