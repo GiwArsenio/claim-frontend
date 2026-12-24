@@ -34,6 +34,7 @@ test('CLAIM-163 — page des stages', async (t) => {
           await page.click('#st-tout');
           assert.equal(await visibles(page), 30);
           assert.equal(await page.isVisible('#st-tout'), false);
+          assert.equal(await page.isVisible('.st-comparer'), width > 900, 'lien « Comparer » sur ordinateur seulement');
           const petites = await page.evaluate(() => [...document.querySelectorAll('.st-ville, .st-bouton, .st-liens a')]
             .filter((e) => e.getClientRects().length && e.getBoundingClientRect().height < 43.5).length);
           assert.equal(petites, 0, 'zones à toucher de 44 px');
@@ -48,7 +49,11 @@ test('CLAIM-163 — page des stages', async (t) => {
         const b = await page.locator('.st-carte:nth-child(2) .st-bas').boundingBox();
         await page.mouse.click(b.x + 4, b.y + 4);
         await page.waitForURL(/\/offre\//);
-        await page.goto(`${aide.BASE}/job-board.html?contract=stage&specialty=actuariat#alerte`);
+        await page.goto(`${aide.BASE}/stage-actuariat`, { waitUntil: 'domcontentloaded' });
+        await page.click('.st-comparer');
+        await page.waitForURL(/\/job-board\.html\?contract=stage&specialty=actuariat$/);
+        await page.goto(`${aide.BASE}/stage-actuariat`, { waitUntil: 'domcontentloaded' });
+        await page.click('.st-cote .st-bouton');
         await page.waitForSelector('#voile-alerte:not([hidden])', { timeout: 10000 });
       } finally { await ctx.close(); }
     });

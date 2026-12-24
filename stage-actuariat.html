@@ -97,6 +97,11 @@
   .st-ville:hover { border-color: var(--teal); }
   .st-ville[aria-pressed="true"] { background: var(--teal-fond); border-color: var(--teal-fond); color: var(--blanc); }
   .st-ville[aria-pressed="true"] span { color: inherit; }
+  /* Vers la page des offres, déjà filtrée : la liste et la fiche côte à côte. Ordinateur
+     seulement : au téléphone, cette page n'a pas d'écran partagé. */
+  .st-comparer { display: inline-flex; align-items: center; min-height: 44px; margin-top: .5rem; font-size: .9375rem; font-weight: 700;
+    color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 900px) { .st-comparer { display: none; } }
   .st-colonnes { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.5rem; align-items: start; padding-block: 1.5rem 3.5rem; }
   .st-liste, .st-employeurs, .st-liens { list-style: none; margin: 0; padding: 0; }
   .st-liste { display: grid; gap: .75rem; }

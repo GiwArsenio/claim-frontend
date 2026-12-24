@@ -147,6 +147,7 @@ ${donnees ? `<script type="application/ld+json">${JSON.stringify(donnees).replac
     contenu: `<header class="st-tete"><div class="st-large">${FIL}
 <p class="chapo">${pluriel(n, 'stage')} ${n > 1 ? 'ouverts' : 'ouvert'} ${chez}, ${n > 1 ? 'relevés' : 'relevé'} directement sur ${employeurs.length > 1 ? 'leurs sites carrières' : 'son site carrières'}. Vous postulez directement chez l'employeur.</p>
 ${villes.length > 1 ? `<div class="st-villes" role="group" aria-label="Choisir une ville">${chip('', 'Toutes', n, true)}${grandes.map((v) => chip(v.id, v.nom, v.n, false)).join('')}</div>` : ''}
+<a class="st-comparer" href="${BOARD_STAGES}">Comparer ces stages</a>
 <p class="sr-only" id="st-annonce" role="status"></p></div></header>
 <div class="st-large st-colonnes"><div>
 <ul class="st-liste" id="st-liste">${offres.map(carte).join('\n')}</ul>
