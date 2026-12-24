@@ -20,7 +20,6 @@ const QUESTIONS = [
   'Comment arrêter une alerte ?',
   'Comment postuler ?',
   'Est-ce gratuit ? Faut-il créer un compte ?',
-  'Une offre que j\'ai vue ailleurs n\'apparaît pas : pourquoi ?',
 ];
 
 function mesurer() {
@@ -66,7 +65,6 @@ function mesurer() {
     contrastes: {
       h2: ratio(section.querySelector('h2')),
       sousTitre: ratio(section.querySelector('.tete p')),
-      aide: ratio(section.querySelector('.faq-aide')),
       question: Math.min(...details.map((d) => ratio(d.querySelector('summary')))),
       reponse: ratio(ouverte.querySelector('p')),
       colophon: ratio(section.querySelector('.colophon-contact p')),
@@ -100,7 +98,7 @@ for (const [nom, format] of [['bureau 1440 px', BUREAU], ['téléphone 390 px', 
           assert.equal(m.filet, 'solid');
           assert.notEqual(m.trait, 'rgba(0, 0, 0, 0)');
           assert.equal(m.traitFerme, 'rgba(0, 0, 0, 0)');
-          assert.deepEqual(m.liensContact, ['#contact', '#contact']);
+          assert.deepEqual(m.liensContact, [], 'l\'encadré du dessous suffit pour écrire (CLAIM-156)');
           assert.ok(m.contactExiste);
 
           const [g, d] = m.colonnes;

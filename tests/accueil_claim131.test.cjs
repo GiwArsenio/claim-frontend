@@ -164,36 +164,49 @@ test('Qui recrute ? — types, offres et employeurs de /stats/published', async 
   });
 });
 
-test('Qui recrute ? — sans statistiques, le graphe est caché mais les logos restent', async () => {
+test('Qui recrute ? — sans statistiques, la section est cachée (pas de carte vide)', async () => {
   await avecPage(BUREAU, { controle: { statsKO: true } }, async (page) => {
     await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('#qui-recrute #employeurs .employeurs-piste li', { state: 'attached', timeout: 15000 });
+    await page.waitForSelector('.oc', { timeout: 15000 });
     await page.waitForTimeout(1500);
-    assert.equal(await page.$eval('#qr-graphe', (g) => g.hidden), true, 'pas de graphe vide');
-    assert.equal(await page.isVisible('#qr-graphe'), false);
-    assert.equal(await page.isVisible('#qui-recrute #employeurs'), true, 'les logos restent visibles');
+    assert.equal(await page.isVisible('#qui-recrute'), false);
   });
 });
 
-test('Qui recrute ? — les logos des employeurs sont dans la même carte, l\'ancienne section a disparu', async () => {
+test('Qui recrute ? — la bande de logos qui défile a disparu (CLAIM-156)', async () => {
   await avecPage(BUREAU, {}, async (page) => {
     await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#qr-graphe:not([hidden]) .qr-lien', { timeout: 15000 });
     const r = await page.evaluate(() => ({
-      dansLaCarte: !!document.querySelector('#qui-recrute .panneau #employeurs'),
-      ordre: !!(document.querySelector('#qr-graphe').compareDocumentPosition(document.querySelector('#employeurs')) & Node.DOCUMENT_POSITION_FOLLOWING),
-      titre: document.querySelector('.qr-employeurs-titre').textContent.trim(),
-      ancienne: [...document.querySelectorAll('h2')].some((h) => /Ils recrutent en ce moment/.test(h.textContent)),
-      nbEmployeurs: document.querySelectorAll('#employeurs').length,
+      visible: document.querySelector('#qui-recrute').getClientRects().length > 0,
+      bande: document.querySelectorAll('#employeurs, .employeurs-piste, .firme, .qr-employeurs-titre').length,
+      texte: /Quelques employeurs relevés chaque matin/.test(document.body.innerText),
       lienBoard: document.querySelector('#lien-board').textContent.trim(),
     }));
-    assert.equal(r.dansLaCarte, true);
-    assert.equal(r.ordre, true, 'les logos viennent sous le graphe');
-    assert.equal(r.titre, 'Quelques employeurs relevés chaque matin', 'le défilé ne montre pas tous les employeurs');
-    assert.equal(r.ancienne, false, 'plus de section « Ils recrutent en ce moment »');
-    assert.equal(r.nbEmployeurs, 1);
+    assert.equal(r.visible, true);
+    assert.equal(r.bande, 0);
+    assert.equal(r.texte, false);
     // Statistiques chargées (le graphe est visible) : le lien garde son texte, sans nombre.
     assert.equal(r.lienBoard, 'Voir toutes les offres →');
+  });
+});
+
+test('CLAIM-156 — deux polices au plus et 16 tailles de texte au plus sur ordinateur', async () => {
+  await avecPage(BUREAU, {}, async (page) => {
+    await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#qr-graphe:not([hidden]) .qr-lien', { timeout: 15000 });
+    const r = await page.evaluate(() => {
+      const tailles = new Set(); const polices = new Set();
+      for (const e of document.querySelectorAll('main *')) {
+        if (!(e instanceof HTMLElement) || e.offsetParent === null) continue;
+        if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+        const s = getComputedStyle(e);
+        tailles.add(s.fontSize); polices.add(s.fontFamily.split(',')[0].replace(/["']/g, ''));
+      }
+      return { tailles: [...tailles], polices: [...polices].sort() };
+    });
+    assert.deepEqual(r.polices, ['Fraunces', 'Inter']);
+    assert.ok(r.tailles.length <= 16, `${r.tailles.length} tailles : ${r.tailles.join(', ')}`);
   });
 });
 

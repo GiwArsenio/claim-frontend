@@ -61,36 +61,16 @@
   margin: 0 0 .4rem;
 }
 .marge-titre {
-  font-size: clamp(1.45rem, 2.2vw, 1.8rem);
+  font-size: 1.5rem;
   line-height: 1.15;
   margin: 0 0 .65rem;
 }
 .marge-intro {
-  font-size: .9rem;
+  font-size: .875rem;
   color: var(--gris-texte);
   margin: 0 0 1.15rem;
   line-height: 1.55;
 }
-.marge-sommaire {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  border-top: 1px solid var(--bord);
-}
-.marge-sommaire li {
-  display: flex;
-  justify-content: space-between;
-  padding: .48rem 0;
-  border-bottom: 1px solid var(--bord);
-  font-size: .82rem;
-  color: var(--gris);
-}
-.marge-sommaire strong {
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-size: .78rem;
-  color: var(--corail-vif);
-}
-
 .marge-chapitres {
   display: flex;
   flex-direction: column;
@@ -109,7 +89,7 @@
 }
 .pourquoi-n {
   margin: 0;
-  font-size: 2.55rem;
+  font-size: 2.75rem;
   font-weight: 800;
   letter-spacing: -.02em;
   line-height: 1.05;
@@ -118,7 +98,7 @@
 .pourquoi-n .attente { color: var(--gris-doux); }
 .pourquoi-chiffre.chapitre-item h3 {
   margin: 0 0 .35rem;
-  font-size: 1.05rem;
+  font-size: 1.0625rem;
   font-weight: 800;
   letter-spacing: -.015em;
   line-height: 1.3;
@@ -232,7 +212,7 @@
 }
 .ticket-etape .pd-nom {
   display: block;
-  font-size: 1.15rem;
+  font-size: 1.25rem;
   font-weight: 700;
   color: var(--encre-forte);
   line-height: 1.25;
@@ -244,7 +224,7 @@
   padding: 0;
   background: transparent;
   border-radius: 0;
-  font-size: 1.45rem;
+  font-size: 1.5rem;
   font-weight: 800;
   color: var(--encre-forte);
   font-variant-numeric: tabular-nums;
@@ -253,7 +233,7 @@
   margin-top: .35rem;
   padding-top: .45rem;
   border-top: 1px dashed var(--teal-bord);
-  font-size: .78rem;
+  font-size: .75rem;
   line-height: 1.45;
   color: var(--gris-texte);
 }
@@ -343,12 +323,13 @@
 }
 .registre-table td {
   padding: .68rem .7rem;
-  font-size: .92rem;
+  font-size: .9375rem;
   vertical-align: middle;
 }
 .ville-rang {
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-size: .78rem;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  font-size: .75rem;
   color: var(--gris-doux);
   width: 2.6rem;
 }
@@ -380,7 +361,7 @@
 }
 .ville-acteurs {
   color: var(--gris-texte);
-  font-size: .84rem;
+  font-size: .8125rem;
 }
 .jauge-cell { width: 200px; }
 .jauge-rail {
@@ -401,7 +382,7 @@
 }
 .ville-part {
   color: var(--gris-doux);
-  font-size: .84rem;
+  font-size: .8125rem;
 }
 .ville-total-chiffre {
   color: var(--teal-texte);
@@ -428,7 +409,7 @@
   background: var(--corail-bouton);
   color: var(--blanc);
   font-weight: 700;
-  font-size: .9rem;
+  font-size: .875rem;
   padding: .6rem 1.15rem;
   min-height: 44px;
   border-radius: var(--r-m);
@@ -479,7 +460,7 @@ html[data-theme="nuit"] .prop-manifeste {
   margin: 0 0 .55rem;
 }
 .manifeste-citation {
-  font-size: clamp(1.12rem, 1.7vw, 1.38rem);
+  font-size: 1.375rem;
   line-height: 1.45;
   margin: 0 0 .7rem;
   color: inherit;
@@ -511,19 +492,19 @@ html[data-theme="nuit"] .manifeste-signature {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 900;
   letter-spacing: -.05em;
   margin-bottom: .55rem;
 }
 .qui-signe {
   font-style: italic;
-  font-size: 1.02rem;
+  font-size: 1rem;
   margin: 0 0 .25rem;
   color: inherit;
 }
 .sig-role {
-  font-size: .84rem;
+  font-size: .8125rem;
   line-height: 1.5;
   color: var(--gris-pale);
   margin: 0 0 .85rem;
@@ -535,7 +516,7 @@ html[data-theme="nuit"] .sig-role {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-size: .84rem;
+  font-size: .8125rem;
   font-weight: 700;
   color: var(--blanc-survol);
   padding: .4rem .85rem;
@@ -588,7 +569,7 @@ html[data-theme="nuit"] .sig-lien {
   justify-content: space-between;
   gap: 1rem;
   padding: .95rem .2rem .95rem .95rem;
-  font-size: .96875rem;
+  font-size: .9375rem;
   font-weight: 800;
   line-height: 1.4;
   color: var(--encre);
@@ -601,8 +582,9 @@ html[data-theme="nuit"] .sig-lien {
 .faq-col .faq-question summary::after {
   content: "+";
   flex: none;
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-size: 1.05rem;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.0625rem;
   font-weight: 700;
   color: var(--teal);
 }
@@ -617,7 +599,7 @@ html[data-theme="nuit"] .sig-lien {
 .faq-col .faq-question p {
   margin: -.2rem 0 0;
   padding: 0 1.25rem 1.05rem .95rem;
-  font-size: .9rem;
+  font-size: .875rem;
   line-height: 1.65;
   color: var(--gris-texte);
 }
@@ -642,13 +624,13 @@ html[data-theme="nuit"] .sig-lien {
   flex-wrap: wrap;
 }
 .colophon-contact h2 {
-  font-size: 1.18rem;
+  font-size: 1.25rem;
   margin: 0 0 .2rem;
   color: var(--corail-texte);
 }
 .colophon-contact p {
   margin: 0;
-  font-size: .9rem;
+  font-size: .875rem;
   color: var(--corail-texte);
   max-width: 60ch;
 }
@@ -742,4 +724,9 @@ html[data-theme="nuit"] .sig-lien {
   .btn-corail {
     transition: none;
   }
+}
+
+@media (max-width: 768px) {
+  /* La citation garde sa taille de téléphone (18 px). */
+  .manifeste-citation { font-size: 1.125rem; }
 }
