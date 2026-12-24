@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   « POURQUOI CLAIM! » : MARGE INDEXÉE SUR PAPIER (--champ), SANS ENCADRÉ BLANC
+   « POURQUOI CLAIM! » ET « POUR DÉBUTER » SUR TOUTE LA LARGEUR (CLAIM-158)
    ───────────────────────────────────────────────────────────────────────────── */
 'use strict';
 
@@ -58,8 +58,10 @@ function mesurer() {
     h3: h3.map((e) => norm(e.textContent)),
     paragraphes: points.map((p) => norm(p.querySelector('p:not(.pourquoi-n)').textContent)),
     chiffres: points.map((p) => norm(p.querySelector('.pourquoi-n').textContent)),
-    railADroiteCorps: corps.left > rail.right,
     corpsSousRail: corps.top >= rail.bottom - 1,
+    largeur: [corps.width, section.querySelector('.env > .marge-grille').getBoundingClientRect().width].map(Math.round),
+    debuter: (() => { const e = section.querySelector('.debuter-entete'); const h = e.querySelector('h2').getBoundingClientRect();
+      const p = e.querySelector('p').getBoundingClientRect(); return { sous: p.top >= h.bottom - 1, texte: norm(e.querySelector('p').textContent) }; })(),
     hauts: points.map((p) => Math.round(p.getBoundingClientRect().top)),
     deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
     contrastes: {
@@ -75,7 +77,7 @@ function mesurer() {
 
 for (const [nom, format] of [['bureau 1440 px', BUREAU], ['téléphone 390 px', PHONE]]) {
   for (const theme of ['jour', 'nuit']) {
-    test(`Pourquoi Claim! — ${nom}, ${theme} : marge indexée sur papier, sans panneau blanc`, async () => {
+    test(`Pourquoi Claim! — ${nom}, ${theme} : titre puis trois chiffres, sans panneau blanc`, async () => {
       await aide.demarrerServeur();
       await aide.demarrerNavigateur();
       try {
@@ -89,9 +91,12 @@ for (const [nom, format] of [['bureau 1440 px', BUREAU], ['téléphone 390 px', 
           assert.deepEqual(m.paragraphes, TEXTES);
           assert.deepEqual(m.chiffres, CHIFFRES);
           assert.equal(m.deborde, false);
-          assert.ok(m.hauts[0] < m.hauts[1] && m.hauts[1] < m.hauts[2], 'chapitres empilés');
-          if (format === BUREAU) assert.ok(m.railADroiteCorps, 'rail à gauche des chapitres au bureau');
-          else assert.ok(m.corpsSousRail, 'chapitres sous le rail sur téléphone');
+          assert.ok(m.corpsSousRail, 'le titre est au-dessus des trois chiffres');
+          assert.equal(m.largeur[0], m.largeur[1], 'les chiffres prennent toute la largeur');
+          if (format === BUREAU) assert.equal(new Set(m.hauts).size, 1, 'trois chiffres côte à côte au bureau');
+          else assert.ok(m.hauts[0] < m.hauts[1] && m.hauts[1] < m.hauts[2], 'chiffres empilés sur téléphone');
+          assert.ok(m.debuter.sous, 'la phrase est sous le titre « Pour débuter »');
+          assert.equal(m.debuter.texte, "De l'école au premier poste : à chaque étape, les offres du moment.");
           for (const [cle, v] of Object.entries(m.contrastes)) {
             assert.ok(v >= 4.5, `contraste « ${cle} » ${v}:1 sous 4,5:1 (${theme})`);
           }

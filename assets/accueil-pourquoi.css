@@ -39,53 +39,30 @@
   border-bottom: 1px solid var(--bord);
 }
 .marge-grille {
-  display: grid;
-  grid-template-columns: 265px minmax(0, 1fr);
-  gap: 2.75rem;
-  align-items: start;
   border-top: 2px solid var(--encre);
   padding-top: 2rem;
 }
 .marge-rail {
-  position: sticky;
-  top: 5.25rem;
-  padding-right: 1.25rem;
-  border-right: 1px solid var(--bord-fort);
-}
-.marge-surtitre {
-  font-size: .75rem;
-  font-weight: 800;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--teal-texte);
-  margin: 0 0 .4rem;
+  margin-bottom: 1.6rem;
 }
 .marge-titre {
-  font-size: 1.5rem;
+  font-size: 1.375rem;
   line-height: 1.15;
-  margin: 0 0 .65rem;
+  margin: 0 0 .25rem;
 }
 .marge-intro {
-  font-size: .875rem;
-  color: var(--gris-texte);
-  margin: 0 0 1.15rem;
+  font-size: .9375rem;
+  color: var(--gris);
+  margin: 0;
   line-height: 1.55;
 }
 .marge-chapitres {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.75rem;
 }
 .pourquoi-chiffre.chapitre-item {
-  display: grid;
-  grid-template-columns: 124px minmax(0, 1fr);
-  gap: 1.35rem;
-  padding: 1.25rem 0;
-  border-bottom: 1px solid var(--bord-fort);
-  align-items: baseline;
   background: transparent;
-}
-.pourquoi-chiffre.chapitre-item:first-child {
-  padding-top: 0;
 }
 .pourquoi-n {
   margin: 0;
@@ -97,7 +74,7 @@
 }
 .pourquoi-n .attente { color: var(--gris-doux); }
 .pourquoi-chiffre.chapitre-item h3 {
-  margin: 0 0 .35rem;
+  margin: .8rem 0 .35rem;
   font-size: 1.0625rem;
   font-weight: 800;
   letter-spacing: -.015em;
@@ -114,23 +91,18 @@
 
 /* Ruban « Pour débuter » en 4 tickets teintés --teal-pale */
 .debuter-ruban {
-  margin-top: 1.85rem;
+  margin-top: 2.6rem;
 }
 .debuter-entete {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  margin-bottom: .9rem;
-  flex-wrap: wrap;
+  margin-bottom: 1rem;
 }
 .debuter-entete h2 {
   font-size: 1.25rem;
   margin: 0;
 }
 .debuter-entete p {
-  margin: 0;
-  font-size: .875rem;
+  margin: .35rem 0 0;
+  font-size: .9375rem;
   color: var(--gris);
 }
 .pd-parcours.tickets-grille {
@@ -238,115 +210,148 @@
   color: var(--gris-texte);
 }
 
-/* ── 2. LE GRAND REGISTRE TABULAIRE (« Partout en France » sur --surface-liste) ── */
+/* ── 2. « PARTOUT EN FRANCE » (CLAIM-158) : Paris, Île-de-France, autres régions ── */
 .prop-registre {
   background: var(--surface-liste);
   border-top: 1px solid var(--bord-fort);
   border-bottom: 1px solid var(--bord-fort);
   padding: 2.75rem 0 3rem;
 }
-.registre-entete {
+.fr-part {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.25rem;
-  margin-bottom: 1.35rem;
-  flex-wrap: wrap;
+  gap: 4px;
+  height: 14px;
 }
-.registre-entete .tete {
-  margin-bottom: 0;
-}
-.registre-filtres {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: .35rem;
-}
-.reg-pilule {
-  appearance: none;
-  border: 1px solid var(--bord-fort);
-  background: var(--surface);
-  color: var(--encre);
-  font: inherit;
-  font-size: .8125rem;
-  font-weight: 700;
-  padding: .45rem .8rem;
-  min-height: 36px;
+.fr-part i {
+  background: var(--teal);
   border-radius: var(--r-s);
-  cursor: pointer;
-  transition: background var(--duree) ease, border-color var(--duree) ease, color var(--duree) ease;
 }
-.reg-pilule:hover {
-  background: var(--surface-survol);
-  border-color: var(--teal-bord);
+.fr-part .fr-p1 { opacity: .6; }
+html[data-theme="nuit"] .fr-part .fr-p0,
+html[data-theme="nuit"] .fr-part .fr-p1 { background: var(--teal-aplat-survol); }
+.fr-part .fr-p2 { background: var(--corail); }
+.fr-trois {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.5rem;
+  padding-top: 1.3rem;
 }
-.reg-pilule[aria-pressed="true"] {
-  background: var(--teal-fond);
-  border-color: var(--teal-fond);
-  color: var(--blanc);
+.fr-paris {
+  display: flex;
+  flex-direction: column;
 }
-.reg-pilule[aria-pressed="true"]:hover {
-  background: var(--teal-aplat-survol);
-  border-color: var(--teal-aplat-survol);
+.fr-photo {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-height: 300px;
+  max-height: 640px;
+  border-radius: var(--r-m);
+  overflow: hidden;
+  /* Fond sombre : le texte blanc reste lisible avant que la photo n'arrive. */
+  background: #14313a;
+  color: #fff;
+  text-decoration: none;
 }
-.reg-pilule:focus-visible {
-  outline: 2px solid var(--teal);
-  outline-offset: 2px;
-}
-
-.registre-table {
+.fr-photo img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  border-collapse: collapse;
-  border-top: 2px solid var(--encre);
-  border-bottom: 2px solid var(--encre);
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 50%;
 }
-.registre-table thead th {
-  text-align: left;
-  font-size: .75rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .07em;
-  color: var(--gris-doux);
-  padding: .65rem .7rem;
-  border-bottom: 1px solid var(--bord-fort);
+.fr-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 40%, rgba(0,0,0,.72));
 }
-.registre-table th.col-num,
-.registre-table td.col-num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.registre-table tbody tr {
-  border-bottom: 1px solid var(--bord-fort);
-  transition: background var(--duree) ease;
-}
-.registre-table tbody tr:hover {
-  background: var(--teal-survol-element);
-}
-.registre-table td {
-  padding: .68rem .7rem;
-  font-size: .9375rem;
-  vertical-align: middle;
-}
-.ville-rang {
-  font-family: inherit;
-  font-variant-numeric: tabular-nums;
-  font-size: .75rem;
-  color: var(--gris-doux);
-  width: 2.6rem;
-}
-.ville-lien {
-  display: inline-block;
+.fr-photo-texte {
+  position: absolute;
+  left: 1.2rem;
+  bottom: 1rem;
+  z-index: 1;
   font-weight: 700;
+}
+.fr-n {
+  font-family: var(--police-titre);
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -.02em;
+}
+.fr-photo .fr-n { margin-right: .4rem; }
+.fr-paris > .fr-eco { margin: .8rem 0 0; }
+.fr-titre {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.fr-titre a {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 3.2rem;
+  line-height: 1.25;
   color: var(--encre);
   text-decoration: none;
-  padding: .25rem 0;
 }
-.ville-lien:hover {
-  color: var(--teal-texte);
-  text-decoration: underline;
-}
-.ville-lien:focus-visible {
+.fr-titre .fr-n { color: var(--teal-texte); }
+.fr-regions .fr-titre .fr-n { color: var(--corail-vif); }
+.fr-titre a:hover span,
+.fr-liste a:hover .fr-nom { text-decoration: underline; }
+.fr-photo:focus-visible,
+.fr-titre a:focus-visible,
+.fr-liste a:focus-visible,
+.fr-plus:focus-visible {
   outline: 2px solid var(--teal);
   outline-offset: 2px;
+}
+.fr-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.fr-liste a,
+.fr-ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .9rem;
+  align-items: start;
+  padding: .55rem 0;
+  border-bottom: 1px solid var(--bord-fort);
+  color: var(--encre);
+  text-decoration: none;
+  font-size: .9375rem;
+  line-height: 1.35;
+}
+.fr-liste b { font-variant-numeric: tabular-nums; }
+.fr-nom { font-weight: 700; }
+.fr-eco {
+  display: block;
+  margin-top: .3rem;
+  line-height: 1.6;
+}
+.fr-plus {
+  display: none;
+  appearance: none;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--teal-texte);
+  font: inherit;
+  font-size: .9375rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.fr-note {
+  margin: 1.1rem 0 0;
+  font-size: .8125rem;
+  color: var(--gris-texte);
 }
 .etq-bassin {
   display: inline-block;
@@ -362,45 +367,6 @@
 .ville-acteurs {
   color: var(--gris-texte);
   font-size: .8125rem;
-}
-.jauge-cell { width: 200px; }
-.jauge-rail {
-  height: 6px;
-  background: var(--bord-fort);
-  border-radius: var(--r-s);
-  overflow: hidden;
-}
-.jauge-rempli {
-  display: block;
-  height: 100%;
-  background: var(--teal);
-  border-radius: var(--r-s);
-  transition: width .25s ease;
-}
-.registre-table tbody tr:first-child .jauge-rempli {
-  background: var(--corail);
-}
-.ville-part {
-  color: var(--gris-doux);
-  font-size: .8125rem;
-}
-.ville-total-chiffre {
-  color: var(--teal-texte);
-  font-weight: 800;
-}
-.ville-total-unite {
-  color: var(--gris-doux);
-  font-size: .8125rem;
-}
-.registre-pied {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 1.1rem;
-  font-size: .875rem;
-  color: var(--gris-texte);
-  flex-wrap: wrap;
 }
 .btn-corail {
   display: inline-flex;
@@ -637,15 +603,20 @@ html[data-theme="nuit"] .sig-lien {
 
 /* ── RESPONSIVE ── */
 @media (max-width: 768px) {
-  .marge-grille {
+  .marge-chapitres,
+  .fr-trois {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
+    gap: 1.6rem;
   }
-  .marge-rail {
-    position: static;
-    border-right: 0;
-    padding-right: 0;
+  .pourquoi-chiffre.chapitre-item {
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--bord-fort);
   }
+  .pourquoi-chiffre.chapitre-item h3 { margin-top: .35rem; }
+  .fr-photo { flex: none; height: 170px; min-height: 0; }
+  .fr-pliee li:nth-child(n+5) { display: none; }
+  .fr-plus { display: block; }
+  .prop-registre .tete { flex-direction: column; align-items: flex-start; gap: .4rem; }
   .pd-parcours.tickets-grille {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -668,23 +639,11 @@ html[data-theme="nuit"] .sig-lien {
   .faq-colonnes {
     grid-template-columns: 1fr;
   }
-  .jauge-cell,
-  .col-bassin {
-    display: none;
-  }
 }
 
 @media (max-width: 640px) {
-  .pourquoi-chiffre.chapitre-item {
-    grid-template-columns: 1fr;
-    gap: .35rem;
-  }
   .pd-parcours.tickets-grille {
     grid-template-columns: 1fr;
-  }
-  .registre-table th.col-part,
-  .registre-table td.col-part {
-    display: none;
   }
   .colophon-contact {
     flex-direction: column;
@@ -695,32 +654,8 @@ html[data-theme="nuit"] .sig-lien {
   }
 }
 
-@media (max-width: 768px) {
-  .registre-filtres {
-    row-gap: .6rem;
-    column-gap: .45rem;
-  }
-  .reg-pilule {
-    min-height: 44px;
-  }
-  .ville-lien {
-    position: relative;
-  }
-  .ville-lien::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: max(100%, 44px);
-    height: max(100%, 44px);
-    transform: translate(-50%, -50%);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .jauge-rempli,
   .ticket-etape.pd-etape,
-  .reg-pilule,
   .btn-corail {
     transition: none;
   }

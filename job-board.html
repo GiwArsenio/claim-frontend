@@ -2195,6 +2195,30 @@ function retirerTypeEmployeur() {
   window.location.assign(adresse.pathname + adresse.search + adresse.hash);
 }
 
+/* Lieu (CLAIM-158) : posé par « Partout en France » sur l'accueil (?lieu=lyon).
+   Une zone, ou une ville et ses communes voisines ; slugs de config/lieux.yaml
+   (claim-api). Même rappel au-dessus de la liste que le type d'employeur. */
+const LIEUX_PHRASE = {
+  paris: 'à Paris', 'ile-de-france-hors-paris': 'en Île-de-France, hors Paris',
+  'autres-regions': 'hors Île-de-France', 'ile-de-france-non-precise': 'en Île-de-France, sans commune indiquée',
+  'la-defense': 'à La Défense et alentours', 'saint-denis': 'à Saint-Denis', orleans: 'à Orléans', 'le-mans': 'au Mans',
+};
+const lieuDemande = (() => {
+  const v = new URLSearchParams(window.location.search).get('lieu') || '';
+  return /^[a-z0-9]+(-[a-z0-9]+){0,9}$/.test(v) && v.length <= 60 ? v : '';
+})();
+function phraseLieu(slug) {
+  if (Object.prototype.hasOwnProperty.call(LIEUX_PHRASE, slug)) return LIEUX_PHRASE[slug];
+  const petits = ['en', 'sur', 'sous', 'les', 'la', 'le', 'de', 'des', 'du', 'd', 'l'];
+  return 'à ' + slug.split('-').map((m, i) => (i && petits.includes(m) ? m : m[0].toUpperCase() + m.slice(1))).join('-');
+}
+function retirerLieu() {
+  const adresse = new URL(window.location.href);
+  adresse.searchParams.delete('lieu');
+  adresse.searchParams.delete('page');
+  window.location.assign(adresse.pathname + adresse.search + adresse.hash);
+}
+
 function remplirDepuisAdresse() {
   const params = new URLSearchParams(window.location.search);
   Object.entries(PARAMETRES_URL).forEach(([cle, id]) => {
@@ -2242,6 +2266,7 @@ function buildJobsUrl(page) {
   if (f.branche) params.set('branche', f.branche);
   if (f.days) params.set('days', f.days);
   if (typeEmployeur) params.set('company_type', typeEmployeur);
+  if (lieuDemande) params.set('lieu', lieuDemande);
   // Plus de filtre France côté navigateur : la portée géographique est
   // appliquée à la collecte (cabinets de conseil uniquement).
   if (!isSearch) params.set('order', 'desc');
@@ -2955,9 +2980,11 @@ async function loadJobs(forcedPage) {
     document.querySelector('.pl-hd').innerHTML =
       `<b>${Number(TOTAL_SERVER) || 0}</b> offre${TOTAL_SERVER > 1 ? 's' : ''} disponible${TOTAL_SERVER > 1 ? 's' : ''}` +
       (typeEmployeur ? ` <span class="pl-type">chez les ${TYPES_EMPLOYEUR[typeEmployeur].toLowerCase()}` +
-        ` <button type="button" class="pl-type-retirer" aria-label="Retirer le filtre : ${TYPES_EMPLOYEUR[typeEmployeur]}">×</button></span>` : '');
-    const retirer = document.querySelector('.pl-type-retirer');
-    if (retirer) retirer.addEventListener('click', retirerTypeEmployeur);
+        ` <button type="button" class="pl-type-retirer" aria-label="Retirer le filtre : ${TYPES_EMPLOYEUR[typeEmployeur]}">×</button></span>` : '') +
+      (lieuDemande ? ` <span class="pl-type">${escapeHtml(phraseLieu(lieuDemande))}` +
+        ` <button type="button" class="pl-type-retirer" data-retirer="lieu" aria-label="Retirer le filtre : ${escapeHtml(phraseLieu(lieuDemande))}">×</button></span>` : '');
+    document.querySelectorAll('.pl-type-retirer').forEach((bouton) => bouton.addEventListener('click',
+      bouton.dataset.retirer === 'lieu' ? retirerLieu : retirerTypeEmployeur));
 
     // Injecter les liens SEO invisibles vers toutes les pages
     injectSeoLinks(SERVER_PAGES);
@@ -3323,6 +3350,7 @@ function criteresRecherche() {
   if (f.q) liste.push({ libelle: f.q, cle: 'q', valeur: f.q });
   var ville = normalizeLocationQuery(f.city);
   if (ville) liste.push({ libelle: f.city, cle: 'city', valeur: ville });
+  if (lieuDemande) liste.push({ libelle: phraseLieu(lieuDemande), cle: 'lieu', valeur: lieuDemande });
   // La date de publication n'a pas de sens pour une alerte : elle n'envoie
   // que les offres nouvelles.
   [['contract-filter', 'contract'], ['specialty-filter', 'specialty'],
