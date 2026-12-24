@@ -52,6 +52,7 @@ export async function rendreSitemap(env) {
       { url: '/',                          lastmod: today, priority: '1.0', changefreq: 'daily' },
       { url: '/job-board.html',            lastmod: today, priority: '0.9', changefreq: 'daily' },
       // Listes fixes (CLAIM-163, CLAIM-165) : leur contenu suit la collecte du matin.
+      { url: '/charge-etudes-actuarielles', lastmod: today, priority: '0.8', changefreq: 'daily' },
       { url: '/emploi-actuaire',           lastmod: today, priority: '0.8', changefreq: 'daily' },
       { url: '/stage-actuariat',           lastmod: today, priority: '0.8', changefreq: 'daily' },
       // Ces deux pages changent rarement. Mieux vaut ne rien déclarer qu'une

@@ -36,7 +36,7 @@ const PAGES_AVEC_RECHERCHE = ['/index.html', '/job-board.html'];
 const PAGES_AVEC_ENTETE = [
   ...PAGES_AVEC_RECHERCHE,
   '/claim-entreprises.html', '/claim-observatoire.html', '/a-propos.html',
-  '/contact.html', '/stage-actuariat', '/emploi-actuaire', '/cgu.html', '/confidentialite.html',
+  '/contact.html', '/stage-actuariat', '/emploi-actuaire', '/charge-etudes-actuarielles', '/cgu.html', '/confidentialite.html',
 ];
 
 /** Mesure les boutons, l'en-tête et les écarts, dans la page ouverte. */

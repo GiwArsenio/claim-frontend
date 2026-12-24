@@ -33,6 +33,7 @@ const PAGES = [
   { nom: 'contact', url: '/contact.html', cible: 'contenu' },
   { nom: 'stages', url: '/stage-actuariat', cible: 'contenu' },
   { nom: 'emploi', url: '/emploi-actuaire', cible: 'contenu' },
+  { nom: 'charge-etudes', url: '/charge-etudes-actuarielles', cible: 'contenu' },
   { nom: 'entreprises', url: '/claim-entreprises.html', cible: 'contenu' },
   { nom: 'observatoire', url: '/claim-observatoire.html', cible: 'contenu' },
   { nom: 'fiche /offre/{slug}', url: '/offre/actuaire-confirme-risques-non-vie', cible: 'contenu' },

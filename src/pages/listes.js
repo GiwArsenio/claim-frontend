@@ -2,6 +2,7 @@
 //
 //   /fr/stage-actuariat   Stages en actuariat (CLAIM-163)
 //   /fr/emploi-actuaire   Emploi actuaire : CDI et CDD (CLAIM-165)
+//   /fr/charge-etudes-actuarielles   Chargé d'études actuarielles : CDI et CDD (CLAIM-169)
 //
 // Une page = une entrée de LISTES (adresse, filtre, textes). Le gabarit commun
 // est stage-actuariat.html, à la racine du dépôt comme les autres pages : même
@@ -11,7 +12,9 @@
 // du gabarit ne fait que filtrer par ville et replier la fin de la liste.
 //
 // Le nombre affiché est celui de la page des offres avec les mêmes filtres :
-// même API, mêmes paramètres.
+// même API, mêmes paramètres. Exception : une liste qui a `garder` trie en plus
+// sur le titre, car la recherche de l'API n'isole pas un métier (« chargé
+// d'études actuarielles » y rendait tout l'actuariat le 24/12/2026).
 
 import ANNUAIRE from '../../assets/companies-data.js';
 import casseTitre from '../../assets/casse-titre.js';
@@ -19,6 +22,10 @@ import formaterLieu from '../../assets/lieu.js';
 import { reecrireLiens } from '../maillage.js';
 
 const GABARIT = '/stage-actuariat.html';
+
+// Titre sans accents ni majuscules, entités comprises (« d&apos;études »).
+const titreSimple = (o) => String(o.title || '').replace(/&(?:apos|#39);/g, "'")
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 // `genre` accorde « relevés / relevées » ; `contrat` ajoute le contrat sur les cartes.
 export const LISTES = {
@@ -34,6 +41,7 @@ export const LISTES = {
     recruteurs: 'Qui recrute des stagiaires',
     voirAussi: [
       ['/emploi-actuaire', "Emplois d'actuaire en CDI et CDD"],
+      ['/charge-etudes-actuarielles', "Chargé d'études actuarielles"],
       ['/job-board.html?contract=stage&specialty=ia_data', 'Stages en data et IA'],
       ['/job-board.html?contract=alternance', 'Alternances'],
       ['/job-board.html', 'Toutes les offres'],
@@ -51,9 +59,30 @@ export const LISTES = {
     alerte: ['Recevez les nouvelles offres', "Un e-mail avec les nouvelles offres d'emploi en actuariat, chaque matin ou une fois par semaine."],
     recruteurs: 'Qui recrute en actuariat',
     voirAussi: [
+      ['/charge-etudes-actuarielles', "Chargé d'études actuarielles"],
       ['/job-board.html?experience=junior&specialty=actuariat', 'Premiers postes en actuariat'],
       ['/stage-actuariat', 'Stages en actuariat'],
       ['/job-board.html?contract=cdi&specialty=ia_data', 'CDI en data et IA'],
+      ['/job-board.html', 'Toutes les offres'],
+    ],
+  },
+  '/charge-etudes-actuarielles': {
+    filtre: 'contract=cdi,cdd&specialty=actuariat',
+    // « Chargé(e) d'études techniques et actuarielles », « CHARGE D'ETUDES D'ACTUARIAT »…
+    garder: (o) => /charge.{0,8}etudes?\b.*actua/.test(titreSimple(o)),
+    nom: "Chargé d'études actuarielles", titre: "Chargé d'études actuarielles",
+    mot: 'offre', genre: 'f', sujet: "de chargé d'études actuarielles, en CDI et CDD,", contrat: true,
+    precision: 'Tarification, inventaire, Solvabilité II, santé et prévoyance.',
+    vide: "Aucune offre de chargé d'études actuarielles n'est ouverte aujourd'hui.",
+    panne: 'La liste des offres est momentanément indisponible.',
+    resumeVide: "Les offres de chargé d'études actuarielles relevées sur les sites carrières des employeurs de l'assurance.",
+    // Page des offres et alerte ne savent filtrer que tout l'actuariat : on le dit.
+    comparer: "Comparer toutes les offres d'actuariat",
+    alerte: ['Recevez les nouvelles offres', "Un e-mail avec toutes les nouvelles offres d'emploi en actuariat, dont celles de chargé d'études, chaque matin ou une fois par semaine."],
+    recruteurs: "Qui recrute des chargés d'études",
+    voirAussi: [
+      ['/emploi-actuaire', "Emplois d'actuaire en CDI et CDD"],
+      ['/stage-actuariat', 'Stages en actuariat'],
       ['/job-board.html', 'Toutes les offres'],
     ],
   },
@@ -186,12 +215,13 @@ ${donnees ? `<script type="application/ld+json">${JSON.stringify(donnees).replac
   }];
 
   const chip = (id, nom, nb, actif) => `<button type="button" class="st-ville" data-lieu="${id}" aria-pressed="${actif}">${echapper(nom)} <span>${nb}</span></button>`;
-  const grandes = villes.slice(0, VILLES_MAX);
+  // Un bouton pour une seule offre n'aide pas à choisir.
+  const grandes = villes.filter((v) => v.n > 1).slice(0, VILLES_MAX);
   return {
     tete: tete(titre, resume, donnees),
     contenu: `<header class="st-tete"><div class="st-large">${fil}
 <p class="chapo">${pluriel(n, liste.mot)} ${accord('ouvert')}${liste.contrat ? ' en CDI et CDD' : ''} ${chez}, ${accord('relevé')} directement sur ${employeurs.length > 1 ? 'leurs sites carrières' : 'son site carrières'}. ${liste.precision ? `${liste.precision} ` : ''}Vous postulez directement chez l'employeur.</p>
-${villes.length > 1 ? `<div class="st-villes" role="group" aria-label="Choisir une ville">${chip('', 'Toutes', n, true)}${grandes.map((v) => chip(v.id, v.nom, v.n, false)).join('')}</div>` : ''}
+${villes.length > 1 && grandes.length ? `<div class="st-villes" role="group" aria-label="Choisir une ville">${chip('', 'Toutes', n, true)}${grandes.map((v) => chip(v.id, v.nom, v.n, false)).join('')}</div>` : ''}
 <a class="st-comparer" href="${adresseBoard(liste)}">${liste.comparer}</a>
 <p class="sr-only" id="st-annonce" role="status"></p></div></header>
 <div class="st-large st-colonnes"><div>
@@ -201,7 +231,7 @@ ${villes.length > 1 ? `<div class="st-villes" role="group" aria-label="Choisir u
   };
 }
 
-async function lireOffres(apiBase, filtre) {
+async function lireOffres(apiBase, { filtre, garder }) {
   const offres = [];
   for (let page = 1; page <= PAGES_MAX; page++) {
     const r = await fetch(`${apiBase}/jobs?${filtre}&per_page=${PAR_PAGE}&limit=${PAR_PAGE}&page=${page}`);
@@ -212,7 +242,7 @@ async function lireOffres(apiBase, filtre) {
     if (page >= ((d.pagination && d.pagination.pages) || 1)) break;
   }
   // Une fiche de test ne se publie pas (même garde que le sitemap).
-  return offres.filter((o) => o.slug && o.source !== 'test_source' && !String(o.slug).startsWith('test-'));
+  return offres.filter((o) => o.slug && o.source !== 'test_source' && !String(o.slug).startsWith('test-') && (!garder || garder(o)));
 }
 
 // L'API met 1 à 2,5 s à rendre la liste (mesuré le 24/12/2026) : la page prête
@@ -267,7 +297,7 @@ async function composer(chemin, request, env) {
       if (!r.ok) throw new Error(`gabarit des listes : HTTP ${r.status}`);
       return r.text();
     }),
-    lireOffres(apiBase, LISTES[chemin].filtre).catch((e) => { console.error(`[liste ${chemin}]`, e); return null; }),
+    lireOffres(apiBase, LISTES[chemin]).catch((e) => { console.error(`[liste ${chemin}]`, e); return null; }),
   ]);
   const { tete, contenu } = construireListe(chemin, offres, siteUrl);
   // Remplacement par fonction : un « $ » dans un titre d'offre reste un « $ ».
