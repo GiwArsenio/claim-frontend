@@ -207,7 +207,7 @@ test('CLAIM-170 — actuaire junior : niveau du site corrigé par le titre, sans
   assert.equal((await visiter('https://claimyourjob.fr/actuaire-junior.html', page([]))).r.headers.get('location'), adresse);
   const { html: xml } = await visiter('https://claimyourjob.com/fr/sitemap.xml', page([]));
   assert.ok(xml.includes(`<loc>${adresse}</loc>`));
-  for (const autre of ['stage-actuariat', 'emploi-actuaire']) {
+  for (const autre of ['stage-actuariat', 'emploi-actuaire', 'charge-etudes-actuarielles', 'actuaire-paris']) {
     assert.ok((await visiter(`https://claimyourjob.com/fr/${autre}`, page(EMPLOIS))).html.includes('href="/fr/actuaire-junior"'), autre);
   }
   for (const f of ['index.html', 'job-board.html']) assert.ok(fs.readFileSync(path.join(RACINE, f), 'utf8').includes('href="/actuaire-junior"'), f);

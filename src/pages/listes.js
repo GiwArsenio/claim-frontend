@@ -99,6 +99,7 @@ export const LISTES = {
     recruteurs: "Qui recrute des chargés d'études",
     voirAussi: [
       ['/emploi-actuaire', "Emplois d'actuaire en CDI et CDD"],
+      ['/actuaire-junior', 'Actuaire junior'],
       ['/stage-actuariat', 'Stages en actuariat'],
       ['/job-board.html', 'Toutes les offres'],
     ],
