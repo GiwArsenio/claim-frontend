@@ -84,21 +84,21 @@ test('Pour débuter — 4 étapes, nombres de l\'API et liens', async () => {
     for (const e of etapes) {
       const n = await totalAPI(e.api);
       assert.equal(e.nb, n ? `${enNombre(n)} ${n > 1 ? 'offres' : 'offre'}` : 'Pas d\'offre en ce moment', `nombre de l'étape « ${e.nom} »`);
-      // Le détail par métier atteint le total : « Autres » compte le reste (19/12/2026).
+      // Le détail par métier atteint le total : « Métiers voisins » compte le reste (19/12/2026).
       if (e.repartition && n >= 10) {
         const a = await totalAPI(`${e.api}&specialty=actuariat`);
         const i = await totalAPI(`${e.api}&specialty=ia_data`);
         if (a + i === 0) continue;
         const nb = '\u00a0';
         const attendu = [`Actuariat${nb}${enNombre(a)}`, `IA${nb}/${nb}Data${nb}${enNombre(i)}`]
-          .concat(n - a - i > 0 ? [`Autres${nb}${enNombre(n - a - i)}`] : []).join(' · ');
+          .concat(n - a - i > 0 ? [`Métiers${nb}voisins${nb}${enNombre(n - a - i)}`] : []).join(' · ');
         assert.equal(e.detail, attendu, `détail de l'étape « ${e.nom} »`);
       }
     }
   });
 });
 
-test('Pour débuter — le détail atteint le total : « Autres » compte le reste (19/12/2026)', async () => {
+test('Pour débuter — le détail atteint le total : « Métiers voisins » compte le reste (19/12/2026)', async () => {
   await avecPage(BUREAU, {}, async (page) => {
     // Réponses simulées : 12 premiers postes, dont 5 en Actuariat et 4 en IA / Data ; 30 stages, 18 + 12.
     const TOTAUX = { 'experience=junior': 12, 'experience=junior&specialty=actuariat': 5, 'experience=junior&specialty=ia_data': 4,
@@ -115,9 +115,9 @@ test('Pour débuter — le détail atteint le total : « Autres » compte le res
     await page.waitForFunction(() => /Actuariat/.test(document.querySelector('#pour-debuter a[data-api="experience=junior"] .pd-detail').textContent), null, { timeout: 15000 });
     const detail = (api) => page.$eval(`#pour-debuter a[data-api="${api}"] .pd-detail`, (e) => e.textContent);
     const nb = '\u00a0';
-    assert.equal(await detail('experience=junior'), `Actuariat${nb}5 · IA${nb}/${nb}Data${nb}4 · Autres${nb}3`, 'premiers postes : 5 + 4 + 3 = 12');
-    // Quand tout est classé, pas de « Autres 0 ».
-    assert.equal(await detail('contract=stage'), `Actuariat${nb}18 · IA${nb}/${nb}Data${nb}12`, 'stages : 18 + 12 = 30, sans « Autres »');
+    assert.equal(await detail('experience=junior'), `Actuariat${nb}5 · IA${nb}/${nb}Data${nb}4 · Métiers${nb}voisins${nb}3`, 'premiers postes : 5 + 4 + 3 = 12');
+    // Quand tout est classé, pas de « Métiers voisins 0 ».
+    assert.equal(await detail('contract=stage'), `Actuariat${nb}18 · IA${nb}/${nb}Data${nb}12`, 'stages : 18 + 12 = 30, sans « Métiers voisins »');
   });
 });
 
@@ -295,7 +295,7 @@ test('Alerte — le résumé suit la recherche, l\'envoi porte métier, branche 
     await page.click('#acces-metiers [data-choix="b"][data-valeur="Santé-Prévoyance"]');
     await page.click('#acces-metiers [data-choix="e"][data-valeur="Data scientist"]');
     assert.equal(norm(await page.textContent('#rg-resume')), 'IA / Data · Santé-Prévoyance · Data scientist');
-    /* Le bouton est corail, « Voir les offres » reste bleu-vert. */
+    /* Le bouton est corail plein, « Voir les offres » seulement cerné (CLAIM-161). */
     const couleurs = await page.evaluate(() => [getComputedStyle(document.querySelector('.rg-alerte-cta')).backgroundColor,
       getComputedStyle(document.querySelector('#rg-bouton')).backgroundColor]);
     assert.equal(couleurs[0], 'rgb(176, 60, 23)');

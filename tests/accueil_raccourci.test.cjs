@@ -53,6 +53,9 @@ const lire = () => {
     details: vus('.pd-detail').length,
     vie: document.querySelector('.pd-vide').textContent.replace(/\s+/g, ' ').trim(),
     pire: Math.min(...vus('.deplier, .pd-vide, .nv-avant').map(ratio)),
+    coraux: [...document.querySelectorAll('.deplier, .rg-bouton, #lien-board, #carte-france .lien')].every((e) => {
+      const c = getComputedStyle(e); const [r, v, b] = rgb(c.color);
+      return r > v && r > b && c.color === c.borderTopColor && c.borderTopStyle === 'solid'; }),
     deborde: document.documentElement.scrollWidth - document.documentElement.clientWidth,
   };
 };
@@ -72,6 +75,7 @@ test('Accueil raccourci au téléphone', async (t) => {
           assert.equal(m.lienHaut, 0);
           assert.deepEqual(m.boutons, ['Voir les 477 offres →', 'Préciser une expertise (13)', 'Afficher les 3 autres types']);
           assert.ok(Math.min(...m.hauteurs) >= 44, 'boutons d\'au moins 44 px');
+          assert.ok(m.coraux, 'texte et cadre corail (CLAIM-161)');
           assert.equal(m.expertises, 0);
           assert.equal(m.types, 5);
           assert.equal(m.colonnes, 2);
@@ -115,6 +119,7 @@ test('Accueil raccourci au téléphone', async (t) => {
         assert.equal(m.offres, m.total);
         assert.deepEqual(m.boutons, []);
         assert.equal(m.lienHaut, 1);
+        assert.ok(m.coraux, 'texte et cadre corail (CLAIM-161)');
         assert.equal(m.expertises, 13);
         assert.equal(m.types, 8);
         assert.equal(m.colonnes, 4);

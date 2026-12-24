@@ -16,16 +16,18 @@ vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, '../assets/
 vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, '../assets/description-format.js'), 'utf8'), context);
 // La règle des lignes (CLAIM-140 : une rangée qui se replie, mesurée en navigateur, « +X » pour le reste) : la carte l'appelle.
 vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, '../assets/cartes-lignes.js'), 'utf8'), context);
-vm.runInContext(`const JEV_SPECIALTY_LABELS = {"actuariat": "Actuariat", "ia_data": "IA / Data", "souscription_technique": "Souscription technique", "autre": "Autre"}; const JEV_EXPERIENCE_LABELS = {senior:"Senior"}; const CONTRACT_LABELS = {cdi:"CDI"}; const DESCRIPTION_PREVIEW_CHARS = 600; let descExpanded = {}; let descSections = []; const SECTION_ICONS = { "Le poste": "briefcase", "Missions": "list-checks", "Profil recherché": "person" }; function escapeHtml(x){return x;} const location={origin:"https://claimyourjob.com",href:"https://claimyourjob.com/fr/job-board.html",pathname:"/fr/job-board.html"}; ${funcs}`, context);
+vm.runInContext(`const JEV_SPECIALTY_LABELS = {"actuariat": "Actuariat", "ia_data": "IA / Data", "souscription_technique": "Souscription technique", "autre": "Métiers voisins"}; const JEV_EXPERIENCE_LABELS = {senior:"Senior"}; const CONTRACT_LABELS = {cdi:"CDI"}; const DESCRIPTION_PREVIEW_CHARS = 600; let descExpanded = {}; let descSections = []; const SECTION_ICONS = { "Le poste": "briefcase", "Missions": "list-checks", "Profil recherché": "person" }; function escapeHtml(x){return x;} const location={origin:"https://claimyourjob.com",href:"https://claimyourjob.com/fr/job-board.html",pathname:"/fr/job-board.html"}; ${funcs}`, context);
 
 function label(row){context.row = row;return vm.runInContext('specialtyLabel(row)', context);}
 assert.equal(label({specialty:'actuariat_iard',jev_specialty:'ia_data',jev_curation_status:'done',jev_publishable:{specialty:true}}), 'IA / Data');
 for (const row of [
- {jev_specialty:'autre',jev_curation_status:'done',jev_publishable:{specialty:true}},
+ {jev_specialty:'autre',jev_curation_status:'pending',jev_publishable:{specialty:false}},
  {jev_specialty:'actuariat',jev_curation_status:'done',jev_publishable:{specialty:false}},
  {specialty:'actuariat_vie'},
  {jev_specialty:'actuariat',jev_curation_status:'pending',jev_publishable:{specialty:true}}
 ]) assert.equal(label(row), '');
+// Ni Actuariat ni IA / Data : « Métiers voisins » (CLAIM-161), même si l'API ne dit pas la valeur publiable.
+assert.equal(label({jev_specialty:'autre',jev_curation_status:'done',jev_publishable:{specialty:false}}), 'Métiers voisins');
 assert.ok(!html.includes('id="category-filter"'));
 assert.ok(!html.includes("j.contract_type || 'cdi'"));
 assert.ok(!html.includes('const domainTags = extractDomainTags(j)'));
@@ -37,7 +39,7 @@ assert.ok(!/non pr(é|e)cis/i.test(html), 'aucun « Non précisé » dans le boa
 // valeurs de case, pas un <select> qui n'existe plus.
 // Le filtre est un groupe de pastilles : on lit le bloc et ses valeurs.
 const filter = html.match(/<section class="fp-groupe" data-filtre="specialty-filter"[\s\S]*?<\/section>/)[0];
-for (const name of ['actuariat','ia_data']) assert.ok(filter.includes(`data-valeur="${name}"`));
+for (const name of ['actuariat','ia_data','autre']) assert.ok(filter.includes(`data-valeur="${name}"`));
 assert.ok(!filter.includes('souscription_technique'), 'Souscription technique n\'est plus une spécialité : c\'est une expertise d\'Actuariat');
 assert.ok(!filter.includes('actuariat_iard'));
 console.log('Cards Jev regression tests passed');

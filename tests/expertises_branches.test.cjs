@@ -26,7 +26,7 @@ const groupe = (id) => {
   assert.ok(m, `groupe ${id} absent du panneau`);
   return m[0];
 };
-assert.deepEqual(valeursDe(groupe('specialty-filter')), ['actuariat', 'ia_data'],
+assert.deepEqual(valeursDe(groupe('specialty-filter')), ['actuariat', 'ia_data', 'autre'],
   '« Souscription technique » ne doit plus être une spécialité');
 const exp = groupe('expertise-filter');
 const sousActuariat = exp.match(/data-specialite="actuariat">[\s\S]*?<\/div><\/div>/)[0];
@@ -96,6 +96,14 @@ const pastillesDe = (html, classe) => [...pastilles(html).matchAll(new RegExp(`<
   // Ancienne donnée : « souscription_technique » s'affiche « Actuariat », jamais « Souscription technique ».
   const ancien = await rendre({ ...base, jev_specialty: 'souscription_technique' });
   assert.deepEqual(pastillesDe(ancien, 'pastille-specialite'), ['Actuariat']);
+
+  // Ni Actuariat ni IA / Data (CLAIM-161) : « Métiers voisins », et l'alerte reprend ce critère.
+  const voisin = await rendre({ ...base, jev_specialty: 'autre', jev_publishable: { specialty: false } });
+  assert.deepEqual(pastillesDe(voisin, 'pastille-specialite'), ['Métiers voisins']);
+  assert.match(voisin, /job-board\.html\?[^"]*specialty=autre[^"]*#alerte/);
+  // Offre pas encore classée : aucune pastille de métier.
+  const attente = await rendre({ ...base, jev_specialty: 'autre', jev_curation_status: 'pending', jev_publishable: { specialty: false }, branches: ['IARD'] });
+  assert.deepEqual(pastillesDe(attente, 'pastille-specialite'), []);
 
   // Le Worker rend la même page : la copie est alignée sur api/offre.js.
   const copie = lire('src/pages/_offre-rendu.js');

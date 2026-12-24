@@ -29,6 +29,10 @@ const {spawn}=require('node:child_process');
    assert.equal(vus[0],'specialty-filter');
    assert(vus.every(f=>['specialty-filter','expertise-filter'].includes(f)),`Métier n’ouvre que ses groupes (${vus})`);
    assert.equal(await p.locator('#fp-titre').textContent(),'Métier');
+   /* « Métiers voisins » seul : pas d'expertise à proposer (CLAIM-161). */
+   await p.locator('.fp-groupe[data-filtre="specialty-filter"] [data-valeur="autre"]').click();
+   assert.equal(await p.locator('#specialty-filter').inputValue(),'autre');
+   assert.equal(await p.locator('.fp-groupe[data-filtre="expertise-filter"]').isVisible(),false);
  } else assert.equal(await p.locator('.fp-groupe:visible').count(),1,'une catégorie n’ouvre que ses valeurs');
  assert(await p.locator('#filtres-panneau').isVisible());
  await p.waitForTimeout(150);
