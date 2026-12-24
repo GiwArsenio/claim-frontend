@@ -686,3 +686,7 @@ html[data-theme="nuit"] .sig-lien {
   /* La citation garde sa taille de téléphone (18 px). */
   .manifeste-citation { font-size: 1.125rem; }
 }
+
+/* Lien vers la page des stages en actuariat, sous « Pour débuter » (CLAIM-163). */
+.pd-suite { margin: .75rem 0 0; }
+.pd-suite a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9375rem; font-weight: 700; color: var(--teal-texte); text-decoration: underline; text-underline-offset: 3px; }

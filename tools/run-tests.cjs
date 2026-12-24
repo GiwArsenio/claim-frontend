@@ -91,6 +91,7 @@ const FAMILLES = {
     'tests/rail_fiche.test.cjs',
     'tests/familles_competences_alignees.test.cjs',
     'tests/titre_ville_offre.test.cjs',
+    'tests/stages.test.cjs',
     'tests/releve.test.cjs',
     'tests/casse_titre.test.cjs',
     'tests/images_dimensions.test.cjs',
@@ -159,6 +160,7 @@ const FAMILLES = {
     'tests/nouvelles_offres_navigateur.test.cjs',
     'tests/villes.test.cjs',
     'tests/accueil_raccourci.test.cjs',
+    'tests/stages_navigateur.test.cjs',
     // Simule iOS par l'agent utilisateur, mais tourne sous Chromium comme
     // les autres : l'import de WebKit qui trainait ici n'etait jamais lu.
     'tests/plan_premier_paint.test.cjs',

@@ -19,7 +19,7 @@ const { bloquerMesure } = require('./aide-mesure.cjs');
 
 const PAGES = [
   'index.html', 'job-board.html', 'claim-entreprises.html', 'claim-observatoire.html',
-  'a-propos.html', 'cgu.html', 'confidentialite.html', 'contact.html',
+  'a-propos.html', 'cgu.html', 'confidentialite.html', 'contact.html', 'stage-actuariat.html',
 ];
 
 async function compter(humain) {

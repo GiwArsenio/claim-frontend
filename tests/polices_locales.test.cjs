@@ -57,6 +57,7 @@ const PAGES_INTER = [
   ['cgu', '/cgu.html'],
   ['confidentialite', '/confidentialite.html'],
   ['contact', '/contact.html'],
+  ['stages', '/stage-actuariat.html'],
   ['entreprises', '/claim-entreprises.html'],
   ['observatoire', '/claim-observatoire.html'],
   ['monitoring', '/monitoring.html'],

@@ -42,6 +42,7 @@ const PAGES = [
   { nom: 'cgu', url: '/cgu.html', actif: null },
   { nom: 'confidentialite', url: '/confidentialite.html', actif: null },
   { nom: 'contact', url: '/contact.html', actif: null },
+  { nom: 'stages', url: '/stage-actuariat', actif: 'Offres d\'emploi' },
   { nom: 'mentions-legales', url: '/mentions-legales.html', actif: null },
 ];
 

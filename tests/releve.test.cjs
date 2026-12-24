@@ -39,7 +39,7 @@ assert.ok(accueil.includes('annuaire.carteDateLabel(') && !accueil.includes('ann
 assert.ok(accueil.includes(".oc .ctitle { font-size: .875rem; font-family: var(--police-titre)"), 'titres de cartes de l\'accueil en police de titrage');
 
 // Le script est chargé sur toutes les pages à en-tête
-for (const f of ['index.html', 'job-board.html', 'claim-entreprises.html', 'claim-observatoire.html', 'a-propos.html', 'contact.html', 'cgu.html', 'confidentialite.html']) {
+for (const f of ['index.html', 'job-board.html', 'claim-entreprises.html', 'claim-observatoire.html', 'a-propos.html', 'contact.html', 'cgu.html', 'confidentialite.html', 'stage-actuariat.html']) {
   assert.ok(lire(f).includes('<script src="/assets/releve.js" defer></script>'), f + ' charge releve.js');
 }
 // La page d'une offre (Worker) n'a pas d'en-tête de site : elle ne charge pas le script (pas d'appel inutile à l'API)

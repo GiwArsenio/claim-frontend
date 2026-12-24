@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr" style="--plan: var(--champ);">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Gabarit de /stage-actuariat (CLAIM-163) : src/pages/stages.js remplace les deux
+     marqueurs STAGES par les offres du moment. Ce fichier n'est jamais servi tel quel. -->
+<!-- STAGES:TETE --><title>Stage en actuariat | Claim!</title>
+<link rel="canonical" href="https://claimyourjob.com/fr/stage-actuariat"><!-- /STAGES:TETE -->
+<meta property="og:image" content="https://claimyourjob.com/fr/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<!-- La meme police que le reste du site. Sans elle, le pied de page
+     tombe sur la police de repli, qui est plus large : la signature se
+     repliait sur un nombre de lignes different, et le pied n'etait plus
+     identique a celui du board. -->
+<link rel="preload" href="/assets/polices/Inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin/>
+<link rel="stylesheet" href="/assets/polices.css"/>
+<style>
+
+  /* ══ CHARTE COMMUNE — en-tête, pied, pages de contenu ══ */
+  html, body { margin: 0; }
+  /* La feuille Material Symbols est chargee, mais sans cette regle la
+     classe .ms n'applique pas la police : les noms d'icones s'affichent en
+     clair dans le menu burger — « home », « work », « business ». */
+  /* Icônes Lucide, en SVG inline. Le trait de 1.5 et l'alignement optique
+     sont posés ici une fois ; les pages n'ont plus de police à charger. */
+  .ic {
+    display: inline-block;
+    flex: 0 0 auto;
+    vertical-align: -0.125em;
+    stroke-width: 1.5;
+  }
+  body { font-family: 'Inter', 'Inter Fallback', system-ui, -apple-system, sans-serif;
+         color: var(--encre); background: var(--champ); line-height: 1.65; }
+
+  #hd { background: var(--teal-fond); position: sticky; top: 0; z-index: 200; }
+  #hd nav { display: flex; justify-content: space-between; align-items: center; padding: .75rem 2rem; }
+  .logo { font-size: 1.5rem; font-weight: 900; color: var(--blanc); letter-spacing: -.05em; text-decoration: none; }
+  .logo:hover { color: var(--blanc-survol); }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a { color: rgba(255, 255, 255, .8); text-decoration: none; font-size: .925rem; font-weight: 600; }
+  .nav-links a:hover { color: var(--blanc); }
+  /* Zone de toucher de la navigation : 44 px de haut sans changer la mise en page. */
+  .nav-links a { position: relative; }
+  .nav-links a::before { content: ''; position: absolute; inset: -10px -8px; }
+  .nav-links a.on { color: var(--blanc); border-bottom: 2px solid #fff; padding-bottom: 2px; }
+  .nav-links a.on:hover { color: var(--blanc); border-bottom-color: var(--blanc-survol); }
+  .btn-cta { background: var(--surface); color: var(--teal); padding: .45rem 1.2rem; border-radius: var(--r-m);
+             font-weight: 700; font-size: .925rem; border: none; cursor: pointer; font-family: inherit;
+             white-space: nowrap; text-decoration: none; display: inline-block;
+             transition: background .15s, border-color .15s, color .15s; }
+  .btn-cta:hover { background: var(--teal-survol-element); border-color: var(--teal); color: var(--encre); }
+  .btn-burger { display: none; background: none; border: none; cursor: pointer; padding: .4rem;
+                flex-direction: column; gap: 5px; }
+  .btn-burger span { display: block; width: 22px; height: 2px; background: var(--blanc); border-radius: var(--r-m); }
+
+  /* Pied de page : assets/pied.css (CLAIM-148), commun à toutes les pages sauf la page des offres. */
+
+  /* ── Menu mobile ── */
+  #burger-menu { display: none; }
+  .bm-panel { background: var(--teal-fond); }
+  .bm-head { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; }
+  .bm-logo { font-size: 1.3rem; font-weight: 900; color: var(--blanc); letter-spacing: -.05em; text-decoration: none; }
+  .bm-logo:hover { color: var(--blanc-survol); }
+  .bm-close { background: none; border: none; color: var(--blanc); cursor: pointer; font-size: 1.4rem; padding: .2rem; }
+  .bm-nav { flex: 1; display: flex; flex-direction: column; padding: .75rem 0; gap: .1rem; }
+  .bm-nav a { display: flex; align-items: center; gap: .75rem; color: rgba(255, 255, 255, .85);
+              padding: .7rem 1.25rem; text-decoration: none; font-weight: 600; }
+  .bm-nav a.on { color: var(--blanc); background: var(--surbrillance); }
+  .bm-nav a .ic { width: 20px; height: 20px; color: rgba(255, 255, 255, .6); }
+  .bm-nav a.on .ic { color: rgba(255, 255, 255, .9); }
+  /* Une colonne flex : le bouton s'etire sans calcul de largeur. */
+  .bm-footer { padding: 1rem 1.25rem 1.5rem; border-top: 1px solid rgba(255, 255, 255, .12);
+               display: flex; flex-direction: column; }
+  .bm-footer .btn-cta { display: flex; justify-content: center; align-self: stretch;
+                        box-sizing: border-box; width: auto; margin: 0;
+                        padding: .65rem 1rem; font-size: .925rem; border-radius: var(--r-m); }
+  .bm-mentions { display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap; }
+  .bm-mentions a { color: rgba(255,255,255,.6); font-size: .75rem; text-decoration: none; display: inline-block; padding: .5rem 0; }
+  .bm-mentions a:hover { color: var(--blanc); text-decoration: underline; }
+
+  /* ── Contenu ── */
+  .st-large { max-width: 76rem; margin: 0 auto; padding-inline: 2rem; }
+  .st-tete { background: var(--surface); border-bottom: 1px solid var(--bord); padding: 1.75rem 0 1.5rem; }
+  .fil { font-size: .8125rem; color: var(--gris); margin-bottom: .9rem; }
+  .fil a { color: var(--gris); text-decoration: none; }
+  .fil a:hover { color: var(--teal); text-decoration: underline; }
+  h1, .st-page h2 { font-family: var(--police-titre); color: var(--encre); margin: 0; }
+  h1 { font-size: clamp(1.75rem, 3.5vw, 2.35rem); line-height: 1.15; font-weight: 700; }
+  .chapo { font-size: 1.0625rem; line-height: 1.6; color: var(--gris-texte); max-width: 44rem; margin: .5rem 0 0; }
+  .st-villes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+  .st-ville { font: inherit; font-size: .875rem; font-weight: 600; min-height: 44px; padding: 0 .9rem; cursor: pointer;
+    border: 1px solid var(--bord-fort); border-radius: var(--r-m); background: var(--surface); color: var(--encre); }
+  .st-ville span { color: var(--gris); }
+  .st-ville:hover { border-color: var(--teal); }
+  .st-ville[aria-pressed="true"] { background: var(--teal-fond); border-color: var(--teal-fond); color: var(--blanc); }
+  .st-ville[aria-pressed="true"] span { color: inherit; }
+  .st-colonnes { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.5rem; align-items: start; padding-block: 1.5rem 3.5rem; }
+  .st-liste, .st-employeurs, .st-liens { list-style: none; margin: 0; padding: 0; }
+  .st-liste { display: grid; gap: .75rem; }
+  .st-carte { position: relative; display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: .6rem .75rem; padding: 1rem;
+    background: var(--surface); border: 1px solid var(--bord-carte); border-radius: var(--r-l); box-shadow: var(--ombre-1); }
+  .st-carte:hover { border-color: var(--bord-carte-survol); }
+  .st-carte[hidden] { display: none; }
+  /* La fin de la liste est repliée par le script ; sans JavaScript, tout est visible. */
+  .st-liste.repliee .st-carte:nth-child(n+21) { display: none; }
+  .st-logo { position: relative; width: 38px; height: 38px; display: grid; place-items: center; overflow: hidden;
+    border-radius: var(--r-m); background: var(--surface-2); color: var(--encre-forte); font-size: .75rem; font-weight: 900; }
+  .st-logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 3px; }
+  .st-logo.logo-fond-sombre { background: #0b1c2c; }
+  html[data-theme="nuit"] .st-logo.logo-inversable img { filter: invert(1) hue-rotate(180deg); }
+  .st-carte h2 { font-size: 1.0625rem; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
+  .st-carte h2 a { color: inherit; text-decoration: none; }
+  /* Toute la carte mène à l'offre ; le lien reste le titre. */
+  .st-carte h2 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-l); }
+  .st-carte:hover h2 a { color: var(--teal); }
+  .st-carte h2 a:focus-visible { outline: none; }
+  .st-carte h2 a:focus-visible::after { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .st-qui p { margin: .15rem 0 0; font-size: .875rem; color: var(--gris); }
+  .st-bas { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+  .st-tag { font-size: .75rem; font-weight: 600; line-height: 1.35; padding: 2px 8px; border-radius: var(--r-s);
+    border: 1px solid var(--bord-carte); background: var(--surface-2); color: var(--encre-forte); }
+  .st-tag--spec { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
+  .st-date { margin-left: auto; font-size: .75rem; color: var(--gris-doux); white-space: nowrap; }
+  .st-cote { display: grid; gap: 1rem; }
+  .st-bloc { background: var(--surface); border: 1px solid var(--bord-carte); border-radius: var(--r-l); padding: 1.1rem 1.2rem; }
+  .st-bloc h2 { font-size: 1.125rem; line-height: 1.25; margin-bottom: .5rem; }
+  .st-bloc p { margin: 0 0 .9rem; font-size: .9rem; color: var(--gris-texte); }
+  .st-employeurs li { display: flex; justify-content: space-between; gap: 1rem; padding: .25rem 0; font-size: .9rem; color: var(--gris-texte); }
+  .st-employeurs b { color: var(--encre); }
+  .st-liens a { display: flex; align-items: center; min-height: 44px; font-size: .9rem; font-weight: 600; color: var(--teal); }
+  .st-bouton { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 1rem;
+    font: inherit; font-size: .9375rem; font-weight: 700; text-decoration: none; cursor: pointer; border-radius: var(--r-m);
+    background: var(--corail-bouton); border: 1px solid var(--corail-bouton); color: #fff; }
+  .st-bouton:hover { background: var(--corail-bouton-survol); border-color: var(--corail-bouton-survol); }
+  .st-bouton[hidden] { display: none; }
+  .st-bouton--clair { background: var(--surface); border-color: var(--teal); color: var(--teal); }
+  .st-bouton--clair:hover { background: var(--teal-clair); border-color: var(--teal); }
+  #st-tout { margin-top: .9rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 900px) { .st-colonnes { grid-template-columns: minmax(0, 1fr); } }
+
+  @media (max-width: 768px) {
+    #hd nav { padding: .6rem 1rem; }
+    .nav-links, .btn-cta { display: none; }
+    .btn-burger { display: flex; }
+    #burger-menu { display: block; position: fixed; inset: 0; z-index: 300; pointer-events: none; }
+    #burger-menu.open { pointer-events: all; }
+    .bm-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.5); opacity: 0; transition: opacity .2s; }
+    #burger-menu.open .bm-overlay { opacity: 1; }
+    .bm-panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(20rem, 86vw);
+                display: flex; flex-direction: column; transform: translateX(100%);
+                transition: transform .25s cubic-bezier(.4,0,.2,1); }
+    #burger-menu.open .bm-panel { transform: translateX(0); }
+    .st-large { padding-inline: 1rem; }
+  }
+
+  /* ══ RÉFÉRENTIEL — en-tête de l'accueil, pied du board ══
+     Ces regles sont posees en fin de feuille : plus specifiques que
+     celles du milieu de la page, elles ne peuvent pas etre annulees
+     par elles. Et elles sont IDENTIQUES sur les huit pages, ce qui
+     garantit que l'en-tete et le pied se ressemblent exactement. */
+
+  /* ── En-tête (référence : l'accueil) ── */
+  /* L'interligne est pose ICI, et non herite du corps de page. Sur
+     certaines pages le corps est a line-height: normal, sur d'autres a
+     1,65 : le logo passait alors de 40 px a 28 px de haut, et l'en-tete
+     de 64 px a 58. Un en-tete de reference ne peut pas dependre du
+     reste de la page. */
+  #hd { background: var(--teal-fond); position: sticky; top: 0; z-index: 200;
+        line-height: 1.65; }
+  #hd nav { display: flex; justify-content: space-between; align-items: center;
+            padding: .75rem 2rem; }
+  #hd .logo { font-size: 1.5rem; font-weight: 900; color: var(--blanc);
+              letter-spacing: -.05em; text-decoration: none; }
+  #hd .logo:hover { color: var(--blanc-survol); }
+  #hd .nav-links { display: flex; gap: 2rem; }
+  #hd .nav-links a { color: rgba(255, 255, 255, .8); text-decoration: none;
+                     font-size: .925rem; font-weight: 600; }
+  #hd .nav-links a:hover { color: var(--blanc); }
+  #hd .nav-links a.on { color: var(--blanc); border-bottom: 2px solid #fff; padding-bottom: 2px; }
+  #hd .nav-links a.on:hover { color: var(--blanc); border-bottom-color: var(--blanc-survol); }
+  #hd .btn-cta { background: var(--surface); color: var(--teal); padding: .45rem 1.2rem;
+                 border-radius: var(--r-m); font-weight: 700; font-size: .925rem; border: none;
+                 cursor: pointer; font-family: inherit; white-space: nowrap;
+                 text-decoration: none; display: inline-block;
+                 transition: background .15s, border-color .15s, color .15s; }
+  #hd .btn-cta:hover { background: var(--teal-survol-element); border-color: var(--teal);
+                       color: var(--encre); }
+  #hd .btn-burger { display: none; flex-direction: column; justify-content: center; gap: 5px;
+                     width: 36px; height: 36px; background: rgba(255, 255, 255, .15);
+                     border: none; border-radius: var(--r-m); cursor: pointer;
+                     padding: 7px 8px; flex-shrink: 0; }
+  #hd .btn-burger span { display: block; height: 2px; background: var(--surface);
+                         border-radius: var(--r-m); transition: transform .25s, opacity .2s; }
+  #hd .btn-burger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  #hd .btn-burger.open span:nth-child(2) { opacity: 0; }
+  #hd .btn-burger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  @media (max-width: 768px) {
+    #hd nav { padding: .6rem 1rem; }
+    #hd .nav-links, #hd .btn-cta { display: none; }
+    #hd .btn-burger { display: flex; }
+  }
+
+
+
+
+
+
+  </style>
+<script src="/assets/icones.js"></script>
+<link rel="stylesheet" href="/assets/pied.css">
+<style id="plan-critique">
+/* CSS CRITIQUE DU PLAN — injecte, ne pas modifier ici */
+/* ══ CSS CRITIQUE DU PLAN — doit precede la feuille de theme ══
+ *
+ * Le symptome : sur iPad, au chargement d'une page, le defilement
+ * semble depasser le pied de page. Le fond sous le pied, d'une couleur
+ * qui n'appartient pas au site, s'affiche pendant quelques instants,
+ * puis tout se stabilise.
+ *
+ * La cause : les regles qui posent le fond du plan vivent dans
+ * assets/theme.css — une feuille EXTERNE. Avant qu'elle n'arrive, le
+ * navigateur ne sait rien : --plan, --fond et --champ sont indefinis,
+ * `background: var(--plan)` ne s'applique pas, le fond est transparent,
+ * et `overscroll-behavior-y` reste a `auto`.
+ *
+ * CE FICHIER EST UN GABARIT. Les marqueurs #f3f4f5 et
+ * #12181b sont remplaces par scripts/injecter-plan-critique.cjs
+ * avec la couleur de la page : toutes les pages n'ont pas le meme plan.
+ *
+ *   accueil, entreprises, observatoire, offer, 404
+ *       --plan: var(--champ)   jour #f3f4f5   nuit #12181b
+ *   a-propos, cgu, confidentialite, contact
+ *       --plan: var(--fond)    jour #fff      nuit #0f1416
+ *
+ * Mettre le meme repli partout etait l'erreur de la version
+ * precedente : les quatre pages du pied affichaient du gris la ou
+ * elles doivent etre blanches — un fond qui n'appartient pas a la page.
+ *
+ * Les fallbacks de var() gardent la main des que la feuille de theme
+ * arrive : --plan est alors defini, et c'est lui qui s'applique.
+ */
+
+html {
+  background: var(--plan, #f3f4f5);
+  /* Le rebond du geste est desactive des le premier octet : sans
+     cela, le canvas deborde du body pendant que la feuille arrive. */
+  overscroll-behavior-y: none;
+  min-height: 100%;
+}
+
+body {
+  background: var(--plan, #f3f4f5);
+  overscroll-behavior-y: none;
+  /* Le body doit couvrir la fenetre MEME quand le contenu est court.
+     Sans cela, quand la page est plus courte que l'ecran — ce qui
+     arrive au premier paint — le pied flotte au milieu et le fond
+     apparait dessous. C'est le « vide sous le pied ». */
+  min-height: 100dvh;
+  margin: 0;
+}
+
+/* Le mode nuit, des le premier paint. Le script qui pose data-theme
+   est inline dans le <head> : il s'execute avant le premier rendu.
+   Sans ces deux regles, un lecteur en mode nuit voyait un flash clair. */
+html[data-theme="nuit"] {
+  background: var(--plan, #12181b);
+}
+html[data-theme="nuit"] body {
+  background: var(--plan, #12181b);
+}
+
+/* ══ LE PIED EST TENU AU BAS ══
+ *
+ * Sans cela, quand le contenu est plus court que la fenetre, le pied
+ * flotte au milieu de l'ecran et le fond du body occupe le bas : c'est
+ * la bande grise sous le pied. Elle apparait des que la page ne
+ * remplit pas l'ecran — au premier paint, et sur les pages courtes.
+ *
+ * #app porte min-height: 100% dans son propre CSS. Un pourcentage se
+ * resout contre la hauteur du parent ; le body n'en a pas, donc il vaut
+ * auto, et l'etirement ne se fait pas. On donne ici une valeur absolue
+ * au viewport, qui ne depend de rien.
+ *
+ * Les selecteurs sont volontairement nus : ils doivent gagner sur le
+ * CSS de chaque page, qui arrive apres. A specificite egale, le dernier
+ * declare l'emporte — theme.css ne redefinit ni le display du body ni
+ * la marge du pied.
+ *
+ * Le board est exclu (bloc retire a l'injection) : c'est une
+ * application a hauteur fixe, son document ne defile pas.
+ */
+/* __DEBUT_PIED_COLLE__ */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+#app {
+  min-height: 100dvh;
+}
+#ft {
+  margin-top: auto;
+}
+/* __FIN_PIED_COLLE__ */
+
+</style>
+<link rel="stylesheet" href="/assets/theme.css">
+<script>(function(){try{var t=localStorage.getItem('claim-theme-v2');if(t==='nuit'){document.documentElement.setAttribute('data-theme','nuit');}}catch(e){}})();</script>
+<script src="/assets/theme.js" defer></script>
+<script src="/assets/releve.js" defer></script>
+<!-- Google tag (gtag.js) -->
+<script>
+  /* Navigateur automatisé (navigator.webdriver === true) : la balise n'est pas
+     chargée, pour que nos tests ne comptent pas comme des visiteurs (CLAIM-74).
+     Pour un humain, rien ne change. */
+  (function () {
+    if (navigator.webdriver === true) return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=G-SKQQXZW4LH';
+    document.head.appendChild(s);
+  })();
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-SKQQXZW4LH');
+</script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header id="hd">
+    <nav>
+      <div style="display:flex;align-items:center;gap:2.5rem;">
+        <a class="logo" href="/">Claim!</a>
+        <div class="nav-links">
+        <a href="/job-board.html" class="on">Offres d'emploi</a>
+        <a href="/claim-entreprises.html">Entreprises</a>
+        <a href="/claim-observatoire.html">Observatoire de l'assurance</a>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:.75rem;">
+        <a class="btn-cta" href="/contact.html">Contactez-nous</a>
+        <button class="btn-burger" id="btn-burger" onclick="toggleBurger()" aria-label="Menu" aria-expanded="false" aria-controls="burger-menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+<main id="contenu" class="st-page" tabindex="-1">
+<!-- STAGES:CONTENU -->
+</main>
+  <footer id="ft">
+    <div class="ft-top">
+      <div>
+        <a class="ft-logo" href="/">Claim!</a>
+        <div class="ft-copy">
+          <span>© 2026 Claim your job</span>
+          <span>·</span>
+          <span>Fait avec <span class="heart">♥</span> par un actuaire, pour celles et ceux du métier</span>
+          <span>·</span>
+          <span>Logos : <a href="https://hunter.io" rel="noopener" target="_blank">Hunter.io</a></span>
+        </div>
+      </div>
+      <div class="ft-links">
+        <a href="/a-propos.html">À propos</a>
+        <a href="/cgu.html">CGU</a>
+        <a href="/confidentialite.html">Confidentialité</a>
+        <a href="/mentions-legales.html">Mentions légales</a>
+        <a href="/contact.html">Contact</a>
+        <!-- LinkedIn (CLAIM-131) : la page n'existe pas encore ; le jour où elle existe,
+             remplacer ce bouton par un lien (nouvel onglet). -->
+        <span class="ft-li-zone">
+          <button class="ft-li" id="ft-li" type="button" aria-label="Claim! sur LinkedIn" aria-controls="ft-li-msg" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.6 4.77 6V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg>
+          </button>
+          <span class="ft-li-msg" id="ft-li-msg" role="status" hidden>Bientôt&nbsp;! La page LinkedIn de Claim! arrive très vite.</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+  <div id="burger-menu">
+    <div class="bm-overlay" onclick="closeBurger()"></div>
+    <div class="bm-panel">
+      <div class="bm-head">
+        <a class="bm-logo" href="/" onclick="closeBurger()">Claim!</a>
+        <button class="bm-close" onclick="closeBurger()" aria-label="Fermer le menu">
+          <svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <nav class="bm-nav" aria-label="Navigation principale">
+        <a href="/" onclick="closeBurger()"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Accueil</a>
+        <a href="/job-board.html" onclick="closeBurger()"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="14" x="2" y="6" rx="2"/><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Offres d'emploi</a>
+        <a href="/claim-entreprises.html" onclick="closeBurger()"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>Entreprises</a>
+        <a href="/claim-observatoire.html" onclick="closeBurger()"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>Observatoire de l'assurance</a>
+      </nav>
+      <div class="bm-footer">
+        <a class="btn-cta" href="/contact.html" onclick="closeBurger()">Contactez-nous</a>
+        <div class="bm-mentions">
+          <a href="/a-propos.html" onclick="closeBurger()">À propos</a>
+          <a href="/cgu.html" onclick="closeBurger()">CGU</a>
+          <a href="/confidentialite.html" onclick="closeBurger()">Confidentialité</a>
+          <a href="/mentions-legales.html" onclick="closeBurger()">Mentions légales</a>
+        </div>
+      </div>
+    </div>
+  </div>
+<script>
+
+function toggleBurger() {
+  var m = document.getElementById('burger-menu');
+  var b = document.getElementById('btn-burger');
+  if (!m) return;
+  var ouvert = m.classList.toggle('open');
+  if (b) b.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+  document.body.style.overflow = ouvert ? 'hidden' : '';
+}
+function closeBurger() {
+  var m = document.getElementById('burger-menu');
+  var b = document.getElementById('btn-burger');
+  if (m) m.classList.remove('open');
+  if (b) b.setAttribute('aria-expanded', 'false');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closeBurger();
+});
+</script>
+<script>
+/* Choix par ville et repli de la liste. Les offres sont déjà dans la page. */
+(function () {
+  var liste = document.getElementById('st-liste');
+  if (!liste) return;
+  var tout = document.getElementById('st-tout'), annonce = document.getElementById('st-annonce');
+  var cartes = [].slice.call(liste.children), villes = [].slice.call(document.querySelectorAll('.st-ville'));
+  var deplie = cartes.length <= 20, ville = '';
+  function poser() {
+    var n = 0;
+    cartes.forEach(function (c) { var ok = !ville || c.dataset.lieu === ville; c.hidden = !ok; if (ok) n++; });
+    liste.classList.toggle('repliee', !ville && !deplie);
+    tout.hidden = !!ville || deplie;
+    villes.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lieu === ville)); });
+    return n;
+  }
+  villes.forEach(function (b) {
+    b.addEventListener('click', function () {
+      ville = b.dataset.lieu;
+      var n = poser();
+      annonce.textContent = n + (n > 1 ? ' stages affichés' : ' stage affiché');
+    });
+  });
+  tout.addEventListener('click', function () {
+    deplie = true; poser();
+    var suite = cartes[20].querySelector('a'); if (suite) suite.focus({ preventScroll: true });
+  });
+  poser();
+})();
+</script>
+<script src="/assets/pied.js" defer></script>
+</body>
+</html>

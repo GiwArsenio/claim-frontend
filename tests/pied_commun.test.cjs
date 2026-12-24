@@ -24,7 +24,7 @@ const RACINE = path.join(__dirname, '..');
 const lire = (f) => fs.readFileSync(path.join(RACINE, f), 'utf8');
 
 const PAGES = [
-  'index.html', 'a-propos.html', 'cgu.html', 'confidentialite.html', 'contact.html',
+  'index.html', 'a-propos.html', 'cgu.html', 'confidentialite.html', 'contact.html', 'stage-actuariat.html',
   'mentions-legales.html', 'claim-entreprises.html', 'claim-observatoire.html',
   'api/offre.js', 'src/pages/_offre-rendu.js',
 ];
