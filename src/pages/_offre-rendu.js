@@ -114,6 +114,21 @@ function libelleTeletravail(job) {
 
 const LABELS_EXPERIENCE = { junior: 'Junior', confirmed: 'Confirmé', senior: 'Senior', lead: 'Lead' };
 
+// Adresse du balisage JobPosting (CLAIM-71) : « FR, Nanterre » donnait
+// addressLocality « FR, Nanterre ». Le code pays va dans addressCountry
+// (UK s'écrit GB en ISO 3166-1), la ville seule dans addressLocality. Une
+// valeur qui n'est pas un lieu (formaterLieu la rend vide) n'est pas reprise.
+function adresseStructuree(ville) {
+  const brut = String(ville || '').trim();
+  const m = brut.match(/^([A-Z]{2}),\s*(.+)$/);
+  const pays = m ? (m[1] === 'UK' ? 'GB' : m[1]) : 'FR';
+  const localite = m ? m[2].trim() : brut;
+  return {
+    addressCountry: pays,
+    ...(localite && formaterLieu(brut) ? { addressLocality: localite } : {}),
+  };
+}
+
 // La source ne publie pas de date d'expiration : ne pas en fabriquer.
 //
 // La source ne publie pas de date d'expiration. Ne pas fabriquer de
@@ -214,8 +229,11 @@ export async function construire(job, urlCanonique) {
   const titreAffiche = casseTitre(job.title || '');
 
   const resume = (premierParagraphe || titreAffiche || '').slice(0, 155).trim();
-  const titrePage = ville
-    ? `${titreAffiche} — ${nomSociete} (${ville}) | Claim!`
+  // « Poste — Employeur, Ville | Claim! », sans code pays brut (CLAIM-71,
+  // décision du propriétaire du 21/12/2026).
+  const lieuTitre = formaterLieu(ville);
+  const titrePage = lieuTitre
+    ? `${titreAffiche} — ${nomSociete}, ${lieuTitre} | Claim!`
     : `${titreAffiche} — ${nomSociete} | Claim!`;
 
   // Haut de la fiche : mêmes règles que la carte (décision du propriétaire,
@@ -296,8 +314,9 @@ export async function construire(job, urlCanonique) {
     jobLocation: {
       '@type': 'Place',
       address: {
-        '@type': 'PostalAddress', addressCountry: 'FR',
-        ...(ville ? { addressLocality: ville } : {}),
+        // Pays et ville séparés (CLAIM-71). Ni région ni code postal : l'API
+        // ne les publie pas, rien n'est inventé.
+        '@type': 'PostalAddress', ...adresseStructuree(ville),
       },
     },
     identifier: { '@type': 'PropertyValue', name: 'Claim!', value: job.id },

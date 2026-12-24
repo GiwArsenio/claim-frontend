@@ -41,7 +41,8 @@ function verifierFiche(nom, html, c) {
   assert.equal(ld['@type'], 'JobPosting');
   assert.ok(!JSON.stringify(ld).includes('précisé'), nom + ' : JSON-LD');
   assert.equal(ld.employmentType, c.contract_type === 'cdi' ? 'FULL_TIME' : undefined, nom + ' : employmentType');
-  assert.equal(ld.jobLocation.address.addressLocality, c.ville || undefined, nom + ' : addressLocality');
+  // CLAIM-71 (21/12/2026) : la ville seule, sans le code pays (« FR, Paris » → « Paris »).
+  assert.equal(ld.jobLocation.address.addressLocality, c.ville ? c.ville.replace(/^[A-Z]{2},\s*/, '') : undefined, nom + ' : addressLocality');
   // Pas de séparateur orphelin dans les pastilles ni dans les balises meta.
   assert.ok(!/·|\|/.test(p.replace(/<[^>]+>/g, '')), nom + ' : séparateur dans les pastilles');
   const metas = (html.match(/<meta [^>]+>/g) || []).join('\n');
