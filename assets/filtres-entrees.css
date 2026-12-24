@@ -33,7 +33,7 @@
 
 /* Un bouton de catégorie ouvre un panneau court : seulement ses valeurs. */
 @media(min-width:769px) {
-  #filtres-panneau.ouvert[data-mode="categorie"] { height:auto; max-height:min(560px,84dvh); }
+  #filtres-panneau.ouvert[data-mode="categorie"] { height:fit-content; max-height:min(560px,84dvh); }
 }
 
 /* Panneau de catégorie : hauteur du contenu, pas plein écran, quand c'est
@@ -44,9 +44,12 @@
 }
 
 /* « Métier » ouvre plusieurs groupes (spécialité, expertise, business) :
-   panneau à la hauteur du contenu, borné plus haut qu'une seule catégorie. */
+   panneau à la hauteur du contenu, borné plus haut qu'une seule catégorie.
+   `fit-content`, pas `auto` : avec `inset:0`, `auto` l'étirerait sur l'écran.
+   Il est accroché en haut : quand la liste des expertises disparaît (« Métiers
+   voisins »), il raccourcit sans que les pastilles bougent sous la souris. */
 @media(min-width:769px) {
-  #filtres-panneau.ouvert[data-mode="categorie-multi"] { height:auto; max-height:84dvh; }
+  #filtres-panneau.ouvert[data-mode="categorie-multi"] { margin:8dvh auto auto; height:fit-content; max-height:84dvh; }
 }
 @media(max-width:768px) {
   #filtres-panneau.ouvert[data-mode="categorie-multi"] { inset:auto 0 0 0; width:100%; height:auto; max-height:88dvh; border-radius:var(--r-m) var(--r-m) 0 0; }
