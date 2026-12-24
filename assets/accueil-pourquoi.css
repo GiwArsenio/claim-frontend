@@ -687,5 +687,5 @@ html[data-theme="nuit"] .sig-lien {
 }
 
 /* Lien vers la page des stages en actuariat, sous « Pour débuter » (CLAIM-163). */
-.pd-suite { margin: .75rem 0 0; }
+.pd-suite { display: flex; flex-wrap: wrap; gap: .4rem 1.75rem; margin: .75rem 0 0; }
 .pd-suite a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9375rem; font-weight: 700; color: var(--teal-texte); text-decoration: underline; text-underline-offset: 3px; }

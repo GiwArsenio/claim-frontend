@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { STAGES } = require('./fixtures/stages.cjs');
+const { STAGES, EMPLOIS } = require('./fixtures/stages.cjs');
 
 const RACINE = path.join(__dirname, '..');
 const ENV = {
@@ -98,9 +98,72 @@ test('une seule adresse : les variantes redirigent, HEAD sans corps, sitemap et 
 });
 
 test('ancienneté : mêmes libellés que la page des offres', async () => {
-  const { anciennete } = await import('../src/pages/stages.js');
+  const { anciennete } = await import('../src/pages/listes.js');
   const m = Date.parse('2026-12-24T12:00:00Z');
   const il = (j) => anciennete(new Date(m - j * 86400000).toISOString(), m);
   assert.deepEqual([0, 1, 3, 8, 15, 35, 65].map(il), ["Aujourd'hui", 'Il y a 1 jour', 'Il y a 3 jours', 'Il y a 1 semaine', 'Il y a 2 semaines', 'Il y a 1 mois', 'Il y a 2 mois']);
   assert.deepEqual([anciennete(null), anciennete('x'), il(-2)], ['', '', '']);
+});
+
+test('CLAIM-165 — la page « Emploi actuaire » liste les CDI et CDD du filtre Actuariat', async () => {
+  const adresse = 'https://claimyourjob.com/fr/emploi-actuaire';
+  const { r, html, appels } = await visiter(adresse, page(EMPLOIS));
+  assert.equal(r.status, 200);
+  assert.match(appels[0], /contract=cdi,cdd&specialty=actuariat/);
+  assert.match(html, /<title>Emploi actuaire : 25 offres en France \| Claim!<\/title>/, 'un lieu vide ou sans code ne retire pas « en France »');
+  assert.match(html, /<h1>Emploi actuaire<\/h1>/);
+  assert.match(html, /25 offres ouvertes en CDI et CDD chez 3 employeurs, relevées directement/);
+  assert.ok(html.includes(`<link rel="canonical" href="${adresse}">`));
+  assert.equal(html.split('<span class="st-tag">CDD</span>').length - 1, 5);
+  assert.ok(html.includes('href="/fr/job-board.html?contract=cdi,cdd&amp;specialty=actuariat#alerte"'));
+  assert.doesNotMatch(html, /class="st-ville" data-lieu="(ile-de-france|france)?" aria-pressed="false"/, 'une région n\'est pas une ville');
+  assert.ok(html.includes('href="/fr/stage-actuariat"'), 'lien vers les stages');
+  assert.doesNotMatch(html, /stagiaires|nouveaux stages/, 'aucun texte de la page des stages');
+  assert.equal((await visiter('https://claimyourjob.fr/emploi-actuaire.html', page([]))).r.headers.get('location'), adresse);
+  const { html: xml } = await visiter('https://claimyourjob.com/fr/sitemap.xml', page([]));
+  assert.ok(xml.includes(`<loc>${adresse}</loc>`));
+  const stages = await visiter(URL_PAGE, page(STAGES));
+  assert.ok(stages.html.includes('href="/fr/emploi-actuaire"'), 'lien depuis les stages');
+  for (const f of ['index.html', 'job-board.html']) assert.ok(fs.readFileSync(path.join(RACINE, f), 'utf8').includes('href="/emploi-actuaire"'), f);
+});
+
+test('CLAIM-165 — une offre à l\'étranger retire « en France » du titre', async () => {
+  const { html } = await visiter('https://claimyourjob.com/fr/emploi-actuaire', page([...EMPLOIS, { ...EMPLOIS[0], slug: 'x', ville: 'MA, Casablanca' }]));
+  assert.match(html, /<title>Emploi actuaire : 26 offres \| Claim!<\/title>/);
+});
+
+test('CLAIM-165 — la page prête est gardée : fraîche, vieillie, et jamais une panne', async () => {
+  const { default: worker } = await import('../src/index.js');
+  const boite = new Map(); const originalFetch = global.fetch; const originalDate = Date.now;
+  let appels = 0; let enPanne = true; let decalage = 0;
+  global.caches = { default: {
+    match: async (q) => (boite.has(q.url) ? boite.get(q.url).clone() : undefined),
+    put: async (q, r) => { boite.set(q.url, r); },
+  } };
+  global.fetch = async () => { appels += 1; return enPanne ? new Response('', { status: 500 }) : Response.json({ data: EMPLOIS, pagination: { pages: 1 } }); };
+  Date.now = () => originalDate() + decalage;
+  const taches = [];
+  const aller = async (chemin) => {
+    const r = await worker.fetch(new Request(`https://claimyourjob.com/fr${chemin}`), ENV, { waitUntil: (p) => taches.push(p) });
+    return { r, html: await r.text() };
+  };
+  try {
+    assert.equal((await aller('/emploi-actuaire')).r.status, 503);
+    assert.equal(boite.size, 0, 'une panne ne se garde pas');
+    enPanne = false;
+    assert.equal((await aller('/emploi-actuaire')).r.status, 200);
+    assert.equal(appels, 2);
+    const seconde = await aller('/emploi-actuaire');
+    assert.equal(appels, 2, 'fraîche : aucun appel à l\'API');
+    assert.match(seconde.html, /25 offres ouvertes/);
+    assert.equal(seconde.r.headers.get('x-frame-options'), 'SAMEORIGIN');
+    assert.match(seconde.r.headers.get('cache-control'), /s-maxage=600/);
+    decalage = 11 * 60 * 1000; enPanne = true;
+    assert.equal((await aller('/emploi-actuaire')).r.status, 200, 'vieillie : servie même si l\'API tombe');
+    await Promise.all(taches);
+    assert.equal(appels, 3, 'et refaite en arrière-plan');
+    assert.match(await [...boite.values()][0].clone().text(), /25 offres ouvertes/, 'la panne n\'écrase pas la bonne page');
+    enPanne = false;
+    assert.match((await aller('/stage-actuariat')).html, /<h1>Stages en actuariat/, 'chaque page a sa place');
+  } finally { global.fetch = originalFetch; Date.now = originalDate; delete global.caches; }
 });

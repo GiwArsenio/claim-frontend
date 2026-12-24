@@ -713,8 +713,9 @@ html[data-theme="nuit"] .clogo.fond-logo.logo-inversable img { filter: invert(1)
 #ft .ft-logo { order: 1; }
 #ft .ft-links { order: 2; }
 #ft .ft-copy { order: 3; flex-basis: 100%; margin-top: 0; }
-/* Lien vers la page des stages (CLAIM-163), sur sa propre ligne. */
-#ft .ft-stages { order: 4; flex-basis: 100%; display: flex; align-items: center; min-height: 44px; font-size: .8125rem; font-weight: 600; color: var(--blanc); }
+/* Liens vers les listes fixes (CLAIM-163, CLAIM-165), sur leur propre ligne. */
+#ft .ft-listes { order: 4; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; }
+#ft .ft-listes a { display: inline-flex; align-items: center; min-height: 44px; font-size: .8125rem; font-weight: 600; color: var(--blanc); }
 
 /* ── PIED SUR TELEPHONE ───────────────────────────────────────────────
    Le logo et les liens partagent une ligne ; la copie passe dessous.
@@ -1822,7 +1823,7 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
         <a href="/mentions-legales.html">Mentions légales</a>
         <a href="/contact.html">Contact</a>
       </div>
-      <a class="ft-stages" href="/stage-actuariat">Tous les stages en actuariat</a>
+      <div class="ft-listes"><a href="/stage-actuariat">Tous les stages en actuariat</a><a href="/emploi-actuaire">Tous les emplois d'actuaire</a></div>
     </div>
   </footer>
     </div>

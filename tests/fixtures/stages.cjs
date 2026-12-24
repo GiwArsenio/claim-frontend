@@ -14,4 +14,9 @@ const STAGES = Array.from({ length: 30 }, (_, i) => ({
   source: EMPLOYEURS[i % 3][1],
   companies: { name: EMPLOYEURS[i % 3][0], slug: EMPLOYEURS[i % 3][1], logo_url: null },
 }));
-module.exports = { STAGES };
+/* Page « Emploi actuaire » (CLAIM-165) : CDI et CDD, un lieu vide, une région, une ville sans code. */
+const EMPLOIS = STAGES.slice(0, 25).map((o, i) => ({
+  ...o, id: `emploi-${i}`, slug: `actuaire-${i}`, title: `Actuaire ${i} F/H`, contract_type: i % 5 ? 'cdi' : 'cdd',
+  ville: i === 1 ? '' : i === 2 ? 'Défense' : i > 20 ? 'FR, Île-de-France' : o.ville,
+}));
+module.exports = { STAGES, EMPLOIS };

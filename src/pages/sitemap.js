@@ -51,7 +51,8 @@ export async function rendreSitemap(env) {
       // changent tous les matins, la date du jour y est exacte.
       { url: '/',                          lastmod: today, priority: '1.0', changefreq: 'daily' },
       { url: '/job-board.html',            lastmod: today, priority: '0.9', changefreq: 'daily' },
-      // Stages en actuariat (CLAIM-163) : la liste suit la collecte du matin.
+      // Listes fixes (CLAIM-163, CLAIM-165) : leur contenu suit la collecte du matin.
+      { url: '/emploi-actuaire',           lastmod: today, priority: '0.8', changefreq: 'daily' },
       { url: '/stage-actuariat',           lastmod: today, priority: '0.8', changefreq: 'daily' },
       // Ces deux pages changent rarement. Mieux vaut ne rien déclarer qu'une
       // date du jour systématiquement fausse : Google apprend à ignorer un
