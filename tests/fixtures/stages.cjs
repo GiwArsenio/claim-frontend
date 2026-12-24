@@ -28,4 +28,17 @@ const CHARGES = [
 ].map(offre);
 const VOISINS = ["Chargé d'études techniques et statistiques H/F", "Responsable d'Etudes Statistiques et Actuarielles F/H", 'Chargé de Pricing F/H', "Chargé d'études ALM"]
   .map((t, i) => offre(t, i + 10));
-module.exports = { STAGES, EMPLOIS, CHARGES, VOISINS };
+/* Page « Actuaire junior » : niveau du site puis corrections par le titre. */
+const niveau = (title, i, experience, sur, contract_type = 'cdi') => ({ ...offre(title, i), id: `junior-${i}`, slug: `junior-${i}`,
+  contract_type, jev_experience: experience, jev_publishable: { experience: sur } });
+const JUNIORS = [
+  niveau('Actuaire Solvabilité 2 H/F', 0, 'junior', true), niveau('Actuaire Produit Junior', 1, 'junior', true, 'autre'),
+  niveau('Insurance Graduate Program', 2, 'not_specified', false), niveau('Consultant(e) junior ou senior en actuariat', 3, 'not_specified', false),
+  niveau('Auditeur interne actuaire F/H', 4, 'junior', true),
+];
+const PAS_JUNIORS = [
+  niveau('Consultant Senior Actuariat', 10, 'junior', true), niveau('STAGIARE ACTUARIAT VIE (F/H)', 11, 'junior', true),
+  niveau('Chargé de Pricing F/H', 12, 'junior', false), niveau('Actuaire confirmé', 13, 'confirmed', true),
+  niveau('Junior Analyst Intern', 14, 'junior', true, 'stage'), niveau('Actuaire junior en alternance', 15, 'junior', true, 'alternance'),
+];
+module.exports = { STAGES, EMPLOIS, CHARGES, VOISINS, JUNIORS, PAS_JUNIORS };

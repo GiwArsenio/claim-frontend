@@ -3,6 +3,7 @@
 //   /fr/stage-actuariat   Stages en actuariat (CLAIM-163)
 //   /fr/emploi-actuaire   Emploi actuaire : CDI et CDD (CLAIM-165)
 //   /fr/charge-etudes-actuarielles   Chargé d'études actuarielles : CDI et CDD (CLAIM-169)
+//   /fr/actuaire-junior   Actuaire junior : premiers postes, hors stages (CLAIM-170)
 //
 // Une page = une entrée de LISTES (adresse, filtre, textes). Le gabarit commun
 // est stage-actuariat.html, à la racine du dépôt comme les autres pages : même
@@ -27,7 +28,19 @@ const GABARIT = '/stage-actuariat.html';
 const titreSimple = (o) => String(o.title || '').replace(/&(?:apos|#39);/g, "'")
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-// `genre` accorde « relevés / relevées » ; `contrat` ajoute le contrat sur les cartes.
+// Premier poste : le niveau « junior » que le site affiche (jev_publishable),
+// corrigé par le titre. Le classement automatique met parfois un « Senior » ou un
+// stage en junior, et manque des « Junior » ou « Graduate » écrits en toutes lettres.
+function estPremierPoste(o) {
+  const t = titreSimple(o);
+  if (['stage', 'alternance', 'vie'].includes(o.contract_type) || /\bstag|\bintern(ship)?\b|\balternan/.test(t)) return false;
+  if (/\bjunior\b|\bgraduate\b|debutant|jeunes? diplome/.test(t)) return true;
+  return o.jev_experience === 'junior' && !!(o.jev_publishable && o.jev_publishable.experience) && !/\bsenior\b/.test(t);
+}
+
+// `genre` accorde « relevés / relevées » ; `contrat` ajoute le contrat sur les cartes ;
+// `annonce` le dit dans l'introduction ; `board` : filtre de la page des offres et de
+// l'alerte s'il diffère de `filtre`.
 export const LISTES = {
   '/stage-actuariat': {
     filtre: 'contract=stage&specialty=actuariat',
@@ -42,6 +55,7 @@ export const LISTES = {
     voirAussi: [
       ['/emploi-actuaire', "Emplois d'actuaire en CDI et CDD"],
       ['/charge-etudes-actuarielles', "Chargé d'études actuarielles"],
+      ['/actuaire-junior', 'Actuaire junior'],
       ['/job-board.html?contract=stage&specialty=ia_data', 'Stages en data et IA'],
       ['/job-board.html?contract=alternance', 'Alternances'],
       ['/job-board.html', 'Toutes les offres'],
@@ -50,7 +64,7 @@ export const LISTES = {
   '/emploi-actuaire': {
     filtre: 'contract=cdi,cdd&specialty=actuariat',
     nom: 'Emploi actuaire', titre: 'Emploi actuaire',
-    mot: 'offre', genre: 'f', sujet: "d'emploi en actuariat, en CDI et CDD,", contrat: true,
+    mot: 'offre', genre: 'f', sujet: "d'emploi en actuariat, en CDI et CDD,", contrat: true, annonce: ' en CDI et CDD',
     precision: 'Études actuarielles, tarification, provisionnement, réassurance et souscription technique.',
     vide: "Aucune offre d'emploi en actuariat n'est ouverte aujourd'hui.",
     panne: 'La liste des offres est momentanément indisponible.',
@@ -60,7 +74,7 @@ export const LISTES = {
     recruteurs: 'Qui recrute en actuariat',
     voirAussi: [
       ['/charge-etudes-actuarielles', "Chargé d'études actuarielles"],
-      ['/job-board.html?experience=junior&specialty=actuariat', 'Premiers postes en actuariat'],
+      ['/actuaire-junior', 'Actuaire junior'],
       ['/stage-actuariat', 'Stages en actuariat'],
       ['/job-board.html?contract=cdi&specialty=ia_data', 'CDI en data et IA'],
       ['/job-board.html', 'Toutes les offres'],
@@ -71,7 +85,7 @@ export const LISTES = {
     // « Chargé(e) d'études techniques et actuarielles », « CHARGE D'ETUDES D'ACTUARIAT »…
     garder: (o) => /charge.{0,8}etudes?\b.*actua/.test(titreSimple(o)),
     nom: "Chargé d'études actuarielles", titre: "Chargé d'études actuarielles",
-    mot: 'offre', genre: 'f', sujet: "de chargé d'études actuarielles, en CDI et CDD,", contrat: true,
+    mot: 'offre', genre: 'f', sujet: "de chargé d'études actuarielles, en CDI et CDD,", contrat: true, annonce: ' en CDI et CDD',
     precision: 'Tarification, inventaire, Solvabilité II, santé et prévoyance.',
     vide: "Aucune offre de chargé d'études actuarielles n'est ouverte aujourd'hui.",
     panne: 'La liste des offres est momentanément indisponible.',
@@ -83,6 +97,27 @@ export const LISTES = {
     voirAussi: [
       ['/emploi-actuaire', "Emplois d'actuaire en CDI et CDD"],
       ['/stage-actuariat', 'Stages en actuariat'],
+      ['/job-board.html', 'Toutes les offres'],
+    ],
+  },
+  '/actuaire-junior': {
+    filtre: 'specialty=actuariat',
+    board: 'contract=cdi,cdd&experience=junior&specialty=actuariat',
+    garder: estPremierPoste,
+    nom: 'Actuaire junior', titre: 'Actuaire junior',
+    mot: 'offre', genre: 'f', sujet: "de premier poste en actuariat, hors stages et alternances,", contrat: true,
+    precision: "Premiers postes en actuariat, jusqu'à 3 ans d'expérience, hors stages et alternances.",
+    vide: "Aucun premier poste en actuariat n'est ouvert aujourd'hui.",
+    panne: 'La liste des offres est momentanément indisponible.',
+    resumeVide: "Les premiers postes en actuariat relevés sur les sites carrières des employeurs de l'assurance.",
+    comparer: 'Comparer les postes juniors',
+    alerte: ['Recevez les nouvelles offres', 'Un e-mail avec les nouvelles offres juniors en actuariat, chaque matin ou une fois par semaine.'],
+    recruteurs: 'Qui recrute des juniors',
+    voirAussi: [
+      ['/stage-actuariat', 'Stages en actuariat'],
+      ['/charge-etudes-actuarielles', "Chargé d'études actuarielles"],
+      ['/emploi-actuaire', "Emplois d'actuaire en CDI et CDD"],
+      ['/job-board.html?contract=cdi,cdd&experience=junior&specialty=ia_data', 'Premiers postes en data et IA'],
       ['/job-board.html', 'Toutes les offres'],
     ],
   },
@@ -158,7 +193,7 @@ function carte(o, liste) {
 </li>`;
 }
 
-const adresseBoard = (liste) => `/job-board.html?${echapper(liste.filtre)}`;
+const adresseBoard = (liste) => `/job-board.html?${echapper(liste.board || liste.filtre)}`;
 
 const cote = (liste, employeurs) => `<aside class="st-cote" aria-label="Alerte et autres recherches">
   <section class="st-bloc"><h2>${liste.alerte[0]}</h2>
@@ -220,7 +255,7 @@ ${donnees ? `<script type="application/ld+json">${JSON.stringify(donnees).replac
   return {
     tete: tete(titre, resume, donnees),
     contenu: `<header class="st-tete"><div class="st-large">${fil}
-<p class="chapo">${pluriel(n, liste.mot)} ${accord('ouvert')}${liste.contrat ? ' en CDI et CDD' : ''} ${chez}, ${accord('relevé')} directement sur ${employeurs.length > 1 ? 'leurs sites carrières' : 'son site carrières'}. ${liste.precision ? `${liste.precision} ` : ''}Vous postulez directement chez l'employeur.</p>
+<p class="chapo">${pluriel(n, liste.mot)} ${accord('ouvert')}${liste.annonce || ''} ${chez}, ${accord('relevé')} directement sur ${employeurs.length > 1 ? 'leurs sites carrières' : 'son site carrières'}. ${liste.precision ? `${liste.precision} ` : ''}Vous postulez directement chez l'employeur.</p>
 ${villes.length > 1 && grandes.length ? `<div class="st-villes" role="group" aria-label="Choisir une ville">${chip('', 'Toutes', n, true)}${grandes.map((v) => chip(v.id, v.nom, v.n, false)).join('')}</div>` : ''}
 <a class="st-comparer" href="${adresseBoard(liste)}">${liste.comparer}</a>
 <p class="sr-only" id="st-annonce" role="status"></p></div></header>
