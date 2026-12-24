@@ -11,7 +11,7 @@ const aide = require('./aide-parcours.cjs');
 
 const PAGES = {
   'a-propos': '/a-propos.html', cgu: '/cgu.html', confidentialite: '/confidentialite.html',
-  contact: '/contact.html', stages: '/stage-actuariat', emploi: '/emploi-actuaire', charge: '/charge-etudes-actuarielles', junior: '/actuaire-junior', actuaireParis: '/actuaire-paris', mentions: '/mentions-legales.html', entreprises: '/claim-entreprises.html',
+  contact: '/contact.html', stages: '/stage-actuariat', emploi: '/emploi-actuaire', charge: '/charge-etudes-actuarielles', junior: '/actuaire-junior', actuaireParis: '/actuaire-paris', article: '/observatoire/qui-recrute-des-actuaires', mentions: '/mentions-legales.html', entreprises: '/claim-entreprises.html',
   observatoire: '/claim-observatoire.html', offre: '/offre/actuaire-confirme-risques-non-vie',
 };
 

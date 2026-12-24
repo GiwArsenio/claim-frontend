@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const aide = require('./aide-parcours.cjs');
 
 const FICHE = '/offre/actuaire-confirme-risques-non-vie';
-const PAGES = [FICHE, '/index.html', '/job-board.html', '/claim-entreprises.html', '/claim-observatoire.html', '/a-propos.html', '/contact.html', '/stage-actuariat', '/emploi-actuaire', '/charge-etudes-actuarielles', '/actuaire-junior', '/actuaire-paris'];
+const PAGES = [FICHE, '/index.html', '/job-board.html', '/claim-entreprises.html', '/claim-observatoire.html', '/a-propos.html', '/contact.html', '/stage-actuariat', '/emploi-actuaire', '/charge-etudes-actuarielles', '/actuaire-junior', '/actuaire-paris', '/observatoire/qui-recrute-des-actuaires'];
 const lireTheme = (page) => page.evaluate(() => document.documentElement.getAttribute('data-theme') || 'jour');
 
 /* Appareil réglé en sombre, avec une ancienne préférence « nuit » en mémoire. */
