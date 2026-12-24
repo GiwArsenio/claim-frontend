@@ -227,6 +227,8 @@
   border-radius: var(--r-s);
 }
 .fr-part .fr-p1 { opacity: .6; }
+html[data-theme="nuit"] .fr-part .fr-p0,
+html[data-theme="nuit"] .fr-part .fr-p1 { background: var(--teal-aplat-survol); }
 .fr-part .fr-p2 { background: var(--corail); }
 .fr-trois {
   display: grid;
@@ -246,6 +248,8 @@
   max-height: 640px;
   border-radius: var(--r-m);
   overflow: hidden;
+  /* Fond sombre : le texte blanc reste lisible avant que la photo n'arrive. */
+  background: #14313a;
   color: #fff;
   text-decoration: none;
 }
