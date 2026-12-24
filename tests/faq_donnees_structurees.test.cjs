@@ -41,7 +41,7 @@ function faqStructuree() {
 
 test('FAQ — le JSON-LD reprend les questions et réponses visibles, dans l\'ordre', () => {
   const visible = faqVisible();
-  assert.equal(visible.length, 10, '10 questions visibles attendues');
+  assert.equal(visible.length, 9, '9 questions visibles attendues');
   assert.deepEqual(faqStructuree(), visible);
 });
 

@@ -348,51 +348,6 @@ html[data-theme="nuit"] select.chip {
   .vide-reessayer:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
   #liste:focus { outline: none; }
 
-  /* ── EMPLOYEURS ── */
-  /* Les logos défilent d'un seul tenant, sur une seule ligne. Le bandeau
-     s'efface à ses deux bords pour qu'aucune marque ne soit coupée net, et
-     la piste est mise en pause dès qu'on la survole ou qu'on y place le
-     focus : le défilement ne doit jamais empêcher de lire ou d'atteindre
-     un logo. */
-  .employeurs { overflow: hidden; padding: .25rem 0;
-                mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
-                -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
-  .employeurs-piste { display: flex; gap: .55rem; width: max-content;
-                      animation: defile var(--duree, 60s) linear infinite; }
-  .employeurs:hover .employeurs-piste,
-  .employeurs:focus-within .employeurs-piste { animation-play-state: paused; }
-  @keyframes defile { to { transform: translateX(calc(-50% - .275rem)); } }
-
-  /* Le logo seul : plus de cadre, de fond ni de marge autour de la marque.
-     C'est un mur d'employeurs, pas une grille de vignettes. Le nom reste
-     accessible au survol et aux lecteurs d'écran. */
-  .firme { display: inline-flex; align-items: center; border-radius: var(--r-l);
-           font-size: .8125rem; font-weight: 600; text-decoration: none; color: inherit;
-           flex: 0 0 auto; position: relative; }
-  .firme .sigle { width: 64px; height: 64px; border-radius: var(--r-l); font-size: 17px; }
-  /* La liste garde son rôle de liste (une puce par employeur pour un lecteur
-     d'écran), sans puce ni retrait à l'écran. */
-  .employeurs-liste { list-style: none; margin: 0; padding: 0; }
-  /* Le monogramme — quand l'employeur n'a pas de logo, ou en attendant qu'il
-     arrive — est neutre par défaut. Depuis le 08/12/2026, un employeur dont la
-     teinte est déclarée (assets/companies-data.js) prend sa couleur : la
-     tuile du bandeau rejoint celles des cartes. Les vrais logos ne changent pas. */
-  .firme .sigle--mono,
-  .firme .sigle-repli { background: var(--surface-2); color: var(--encre);
-                        border: 1px solid var(--bord-carte); }
-  .firme .sigle--teinte { background: var(--teinte); color: var(--teinte-texte);
-                          border-color: var(--teinte); }
-  /* Le nom de l'employeur, pour les lecteurs d'écran seulement. */
-  .firme .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-                    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-
-  /* Sans animation, le bandeau reste utilisable : il se fait défiler à la main. */
-  @media (prefers-reduced-motion: reduce) {
-    .employeurs { overflow-x: auto; }
-    .employeurs-piste { animation: none; }
-  }
-
-  
   /* ── PIED ── */
   /* ── PIED ──
      Il ferme la page : un filet net le sépare du contenu, le logo reprend son
@@ -556,8 +511,6 @@ html[data-theme="nuit"] select.chip {
      arrondies surmontées des logos des deux premiers employeurs (« D3 »,
      choisi le 16/12/2026) ; sous 640 px, des barres horizontales. */
   .qr-graphe[hidden] { display: none; }
-  .qr-employeurs { margin-top: 1.8rem; }
-  .qr-employeurs-titre { margin: 0 0 .7rem; font-weight: 700; color: var(--encre); }
   .qr-graphe { list-style: none; margin: 0; padding: 0; display: grid;
                grid-template-columns: repeat(var(--qr-nb, 10), minmax(0, 1fr)); gap: .9rem;
                border-bottom: 2px solid var(--encre-forte); }
@@ -1064,7 +1017,7 @@ html[data-theme="nuit"] body {
       "name": "Quels employeurs et recruteurs sont suivis ?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Les acteurs du secteur : assureurs, mutuelles, institutions de prévoyance, réassureurs, courtiers, cabinets de conseil actuariel, et cabinets de recrutement spécialisés (chasse de têtes). Les employeurs qui recrutent en ce moment sont listés plus haut sur cette page."
+        "text": "Les acteurs du secteur : assureurs, mutuelles, institutions de prévoyance, réassureurs, courtiers, cabinets de conseil actuariel, et cabinets de recrutement spécialisés (chasse de têtes). La section « Qui recrute ? », plus haut sur cette page, montre combien recrutent en ce moment, par type."
       }
     },
     {
@@ -1105,14 +1058,6 @@ html[data-theme="nuit"] body {
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "Claim! est gratuit, sans compte et sans abonnement : les offres se consultent librement."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Une offre que j'ai vue ailleurs n'apparaît pas : pourquoi ?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Soit elle sort de l'actuariat et de l'IA / Data, soit nous ne suivons pas encore le site de cet employeur ou de ce cabinet. Dans ce cas, dites-le nous : nous l'ajoutons au relevé."
       }
     }
   ]
@@ -1354,12 +1299,7 @@ html[data-theme="nuit"] body {
       <aside class="marge-rail">
         <p class="marge-surtitre">Trois partis pris</p>
         <h2 class="marge-titre" id="titre-pourquoi"><span class="titre-trait">Pourquoi Claim!</span></h2>
-        <p class="marge-intro">Trois partis pris, en trois chiffres — posés à même le papier, sans encadré superflu.</p>
-        <ul class="marge-sommaire">
-          <li><span>Sources suivies</span> <strong>01 · Direct</strong></li>
-          <li><span>Cadence</span> <strong>02 · 7 j/7</strong></li>
-          <li><span>Périmètre</span> <strong>03 · Métier</strong></li>
-        </ul>
+        <p class="marge-intro">Ce que Claim! fait pour vous, en trois chiffres.</p>
       </aside>
 
       <div class="pourquoi-corps">
@@ -1438,7 +1378,7 @@ html[data-theme="nuit"] body {
 <!-- ═══════════════════════════════════════════════════════════════════════
      PANNEAU BLANC CONSERVÉ #3 : QUI RECRUTE ? (CLAIM-131, maquette D3)
      ═══════════════════════════════════════════════════════════════════════ -->
-<section class="surface" id="qui-recrute" aria-labelledby="titre-qui-recrute">
+<section class="surface" id="qui-recrute" aria-labelledby="titre-qui-recrute" hidden>
   <div class="env">
     <div class="panneau">
       <div class="tete">
@@ -1448,10 +1388,6 @@ html[data-theme="nuit"] body {
         </div>
       </div>
       <ul class="qr-graphe" id="qr-graphe" aria-label="Offres par type d'employeur" hidden></ul>
-      <div class="qr-employeurs">
-        <p class="qr-employeurs-titre">Quelques employeurs relevés chaque matin</p>
-        <div class="employeurs" id="employeurs"></div>
-      </div>
     </div>
   </div>
 </section>
@@ -1587,7 +1523,7 @@ html[data-theme="nuit"] body {
 </section>
 
 <!-- ═══════════════════════════════════════════════════════════════════════
-     RUPTURE 3B — RÉPERTOIRE FAQ 10 QUESTIONS EN 2 COLONNES + COLOPHON CORAIL
+     RUPTURE 3B — RÉPERTOIRE FAQ 9 QUESTIONS EN 2 COLONNES + COLOPHON CORAIL
      ═══════════════════════════════════════════════════════════════════════ -->
 <section class="prop-repertoire-faq" id="faq" aria-labelledby="titre-faq">
   <div class="env">
@@ -1596,7 +1532,6 @@ html[data-theme="nuit"] body {
         <h2 class="titre-trait" id="titre-faq">Questions fréquentes</h2>
         <p>Ce qu'on nous demande le plus souvent.</p>
       </div>
-      <p class="faq-aide" style="margin:0">Une autre question&nbsp;? <a href="#contact">Écrivez-nous</a>&nbsp;: c'est un actuaire qui vous répond.</p>
     </div>
 
     <div class="faq faq-colonnes">
@@ -1615,7 +1550,7 @@ html[data-theme="nuit"] body {
         </details>
         <details class="faq-question">
           <summary>Quels employeurs et recruteurs sont suivis&nbsp;?</summary>
-          <p>Les acteurs du secteur : assureurs, mutuelles, institutions de prévoyance, réassureurs, courtiers, cabinets de conseil actuariel, et cabinets de recrutement spécialisés (chasse de têtes). Les employeurs qui recrutent en ce moment sont listés plus haut sur cette page.</p>
+          <p>Les acteurs du secteur : assureurs, mutuelles, institutions de prévoyance, réassureurs, courtiers, cabinets de conseil actuariel, et cabinets de recrutement spécialisés (chasse de têtes). La section « Qui recrute ? », plus haut sur cette page, montre combien recrutent en ce moment, par type.</p>
         </details>
         <details class="faq-question">
           <summary>Comment trouver les offres qui me correspondent&nbsp;?</summary>
@@ -1639,10 +1574,6 @@ html[data-theme="nuit"] body {
         <details class="faq-question">
           <summary>Est-ce gratuit&nbsp;? Faut-il créer un compte&nbsp;?</summary>
           <p>Claim! est gratuit, sans compte et sans abonnement : les offres se consultent librement.</p>
-        </details>
-        <details class="faq-question">
-          <summary>Une offre que j'ai vue ailleurs n'apparaît pas : pourquoi&nbsp;?</summary>
-          <p>Soit elle sort de l'actuariat et de l'IA / Data, soit nous ne suivons pas encore le site de cet employeur ou de ce cabinet. Dans ce cas, <a href="#contact">dites-le nous</a> : nous l'ajoutons au relevé.</p>
         </details>
       </div>
     </div>
@@ -2174,77 +2105,6 @@ async function chargerOffres(apresReessai) {
   }
 }
 
-// ── Les employeurs suivis ─────────────────────────────────────────────────
-// La liste vient de l'annuaire partagé — celui qui porte les couleurs des
-// employeurs. Rien n'est recopié ici.
-function tuileEmployeur(p) {
-    const nom = echapper(p.nom);
-    const inits = echapper(annuaire.monogramme ? annuaire.monogramme(p.nom) : initiales(p.nom));
-    const logo = annuaire.logoEntreprise ? annuaire.logoEntreprise(p.slug) : null;
-    // Sans logo, la tuile affiche ses initiales : c'est le repli de toutes les
-    // surfaces. Avec un logo, les initiales ne servent que d'attente et
-    // disparaissent dès que l'image est là — et réapparaissent si elle casse.
-    // Le monogramme est neutre, sauf pour un employeur dont la teinte est
-    // déclarée dans l'annuaire : il prend alors sa couleur (08/12/2026).
-    const teinte = (!logo && annuaire.teinteEntreprise) ? annuaire.teinteEntreprise(p.slug) : null;
-    const styleTeinte = teinte
-      ? ' style="--teinte:' + echapper(teinte) + ';--teinte-texte:' + echapper(annuaire.couleurTexteSurTeinte(teinte)) + '"'
-      : '';
-    const dedans = logo
-      ? '<span class="sigle-repli">' + inits + '</span>'
-        + '<img src="' + echapper(logo) + '" alt="" aria-hidden="true" '
-        + 'width="64" height="64" onerror="this.remove()" onload="this.previousElementSibling.remove()"/>'
-      : inits;
-    // Le nom est dit une fois, en texte réservé aux lecteurs d'écran : la
-    // bande ne montre que les logos, et les initiales sont décoratives. La
-    // tuile n'est pas un lien : elle ne renvoie plus vers une page en chantier.
-    return '<li class="firme" title="' + nom + '">'
-      + '<span class="sigle' + (logo ? '' : ' sigle--mono') + (teinte ? ' sigle--teinte' : '') + '"' + styleTeinte
-      + ' aria-hidden="true">' + dedans + '</span>'
-      + '<span class="sr-only">' + nom + '</span>'
-      + '</li>';
-}
-
-function dessinerEmployeurs() {
-  const cible = document.getElementById('employeurs');
-  if (!cible || !annuaire || !Array.isArray(annuaire.PROFILS)) return;
-
-  const base = annuaire.PROFILS.map(tuileEmployeur).join('');
-  // Une vraie liste, nommée : un lecteur d'écran annonce « liste, N éléments ».
-  // `role="list"` rend ce rôle explicite là où `list-style: none` le ferait
-  // perdre à Safari.
-  const piste = document.createElement('ul');
-  piste.className = 'employeurs-piste employeurs-liste';
-  piste.setAttribute('role', 'list');
-  piste.setAttribute('aria-label', 'Employeurs qui recrutent');
-  piste.innerHTML = base;
-  cible.replaceChildren(piste);
-  // Les employeurs, une seule fois : la liste lue est la première série.
-  const nombre = piste.children.length;
-
-  // Le bandeau doit tenir sans trou sur les grands écrans : on répète la
-  // liste jusqu'à couvrir la largeur visible, puis on la double. C'est ce
-  // doublement qui permet de boucler sur -50 % sans coupure.
-  const largeurVisible = cible.clientWidth || window.innerWidth;
-  let essais = 0;
-  while (piste.scrollWidth < largeurVisible && essais < 10) {
-    piste.insertAdjacentHTML('beforeend', base);
-    essais += 1;
-  }
-  const moitie = piste.innerHTML;
-  piste.insertAdjacentHTML('beforeend', moitie);
-  // Tout ce qui suit la première série n'est que du remplissage visuel (on
-  // répète pour couvrir les grands écrans, puis on double pour boucler) : ni
-  // annoncé aux lecteurs d'écran, ni atteignable. Sans cela, sur un écran
-  // large, chaque employeur serait lu plusieurs fois.
-  [...piste.children].slice(nombre)
-    .forEach((el) => el.setAttribute('aria-hidden', 'true'));
-
-  // Vitesse constante (~42 px/s), quelle que soit la largeur de la piste.
-  const largeurMoitie = piste.scrollWidth / 2;
-  piste.style.setProperty('--duree', Math.max(18, Math.round(largeurMoitie / 42)) + 's');
-}
-
 // ── Pour débuter (CLAIM-131) ─────────────────────────────────────────────
 // Un appel /jobs?limit=1 par étape (et deux de plus pour la répartition par
 // métier), lancés quand la section approche de l'écran. « — » si l'API tombe.
@@ -2342,6 +2202,7 @@ function dessinerQuiRecrute(stats) {
   document.getElementById('qr-sous').textContent =
     `${pl(offres, 'offre')} en ligne aujourd'hui chez ${pl(employeurs, 'employeur')}, par type.`;
   graphe.hidden = false;
+  section.hidden = false;
 }
 
 // ── Alerte de la recherche guidée (CLAIM-131) ───────────────────────────
@@ -2591,7 +2452,6 @@ function brancherRecherche() {
   mettreAJour();
 }
 
-dessinerEmployeurs();
 chargerOffres();
 chargerChiffres();
 brancherRecherche();
