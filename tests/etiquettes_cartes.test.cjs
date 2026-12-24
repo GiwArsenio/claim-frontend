@@ -185,6 +185,9 @@ async function ouvrir(surface, format, theme, options = {}) {
   const { ctx, page } = await aide.ouvrirPage(format, { theme });
   await installerOffresCompletes(page, options);
   await page.goto(aide.BASE + surface.url, { waitUntil: 'domcontentloaded' });
+  // Au téléphone, l'accueil n'affiche que trois cartes (CLAIM-159, tests/accueil_raccourci.test.cjs) :
+  // on les montre toutes ici, pour mesurer la mise en page de chacune.
+  await page.addStyleTag({ content: '#liste .oc:nth-child(n) { display: flex !important; }' });
   await aide.attendre(page, 1800);
   await page.evaluate(() => { const b = document.querySelector('#claim-consentement'); if (b) b.remove(); });
   return { ctx, page };

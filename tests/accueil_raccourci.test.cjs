@@ -94,6 +94,20 @@ test('Accueil raccourci au téléphone', async (t) => {
       });
     }
 
+    await t.test('du téléphone au bureau : les cartes cachées s\'affichent, ajustées, et le compte suit', async () => {
+      const { ctx, page } = await ouvrir(PHONE, 'jour');
+      try {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.waitForTimeout(600);
+        const m = await page.evaluate(lire);
+        assert.equal(m.offres, m.total);
+        assert.match(m.compte, new RegExp(`^${m.total} offres récentes`));
+        const lignes = await page.$$eval('#liste .oc .ctags', (l) => l.map((c) =>
+          new Set([...c.children].filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().top))).size));
+        assert.ok(Math.max(...lignes) <= 2, `pastilles sur ${lignes} lignes`);
+      } finally { await ctx.close(); }
+    });
+
     await t.test('bureau : tout est affiché, sans bouton', async () => {
       const { ctx, page } = await ouvrir(BUREAU, 'jour');
       try {
