@@ -19,4 +19,13 @@ const EMPLOIS = STAGES.slice(0, 25).map((o, i) => ({
   ...o, id: `emploi-${i}`, slug: `actuaire-${i}`, title: `Actuaire ${i} F/H`, contract_type: i % 5 ? 'cdi' : 'cdd',
   ville: i === 1 ? '' : i === 2 ? 'Défense' : i > 20 ? 'FR, Île-de-France' : o.ville,
 }));
-module.exports = { STAGES, EMPLOIS };
+/* Page « Chargé d'études actuarielles » : écritures réelles du métier (relevées le
+   24/12/2026), puis des titres voisins qui ne doivent pas y figurer. */
+const offre = (title, i) => ({ ...STAGES[i], id: `charge-${i}`, slug: `charge-${i}`, title, contract_type: 'cdi' });
+const CHARGES = [
+  "Chargé d'études actuarielles H/F", "Chargé d&apos;études actuarielles Santé H/F", 'Chargé·e d’études Actuarielles H/F',
+  "CHARGE D'ETUDES D'ACTUARIAT - H/F", "Chargé(e) d'études techniques et actuarielles F/H", 'Chargé études actuarielles IARD F/H',
+].map(offre);
+const VOISINS = ["Chargé d'études techniques et statistiques H/F", "Responsable d'Etudes Statistiques et Actuarielles F/H", 'Chargé de Pricing F/H', "Chargé d'études ALM"]
+  .map((t, i) => offre(t, i + 10));
+module.exports = { STAGES, EMPLOIS, CHARGES, VOISINS };

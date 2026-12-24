@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { STAGES, EMPLOIS } = require('./fixtures/stages.cjs');
+const { STAGES, EMPLOIS, CHARGES, VOISINS } = require('./fixtures/stages.cjs');
 
 const RACINE = path.join(__dirname, '..');
 const ENV = {
@@ -166,4 +166,29 @@ test('CLAIM-165 — la page prête est gardée : fraîche, vieillie, et jamais u
     enPanne = false;
     assert.match((await aller('/stage-actuariat')).html, /<h1>Stages en actuariat/, 'chaque page a sa place');
   } finally { global.fetch = originalFetch; Date.now = originalDate; delete global.caches; }
+});
+
+test('CLAIM-169 — chargé d\'études actuarielles : toutes les écritures du métier, et rien d\'autre', async () => {
+  const adresse = 'https://claimyourjob.com/fr/charge-etudes-actuarielles';
+  const { r, html, appels } = await visiter(adresse, page([...VOISINS, ...EMPLOIS, ...CHARGES]));
+  assert.equal(r.status, 200);
+  assert.match(appels[0], /contract=cdi,cdd&specialty=actuariat/, 'ni stage ni alternance');
+  const slugs = [...html.matchAll(/<h2><a href="\/fr\/offre\/([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(slugs, CHARGES.map((o) => o.slug));
+  assert.match(html, /<title>Chargé d&#39;études actuarielles : 6 offres en France \| Claim!<\/title>/);
+  assert.match(html, /<h1>Chargé d'études actuarielles<\/h1>/);
+  assert.ok(html.includes(`<link rel="canonical" href="${adresse}">`));
+  assert.match(html, /toutes les nouvelles offres d'emploi en actuariat/, 'la portée de l\'alerte est dite');
+  assert.match(html, /data-lieu="paris"/);
+  assert.doesNotMatch(html, /class="st-ville" data-lieu="nantes"/, 'pas de bouton pour une seule offre');
+  assert.equal((await visiter('https://claimyourjob.fr/charge-etudes-actuarielles/', page([]))).r.headers.get('location'), adresse);
+  const rien = await visiter(adresse, page(VOISINS));
+  assert.equal(rien.r.status, 200);
+  assert.match(rien.html, /Aucune offre de chargé d'études/);
+  const { html: xml } = await visiter('https://claimyourjob.com/fr/sitemap.xml', page([]));
+  assert.ok(xml.includes(`<loc>${adresse}</loc>`));
+  for (const autre of ['stage-actuariat', 'emploi-actuaire']) {
+    assert.ok((await visiter(`https://claimyourjob.com/fr/${autre}`, page(EMPLOIS))).html.includes('href="/fr/charge-etudes-actuarielles"'), autre);
+  }
+  for (const f of ['index.html', 'job-board.html']) assert.ok(fs.readFileSync(path.join(RACINE, f), 'utf8').includes('href="/charge-etudes-actuarielles"'), f);
 });

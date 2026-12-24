@@ -25,7 +25,7 @@ const path = require('node:path');
 const RACINE = path.join(__dirname, '..');
 const { TOUTES, OFFRE_COMPLETE } = require('./fixtures/offres.cjs');
 
-const { STAGES, EMPLOIS } = require('./fixtures/stages.cjs');
+const { STAGES, EMPLOIS, CHARGES } = require('./fixtures/stages.cjs');
 
 /* Port par defaut. Le module n'ecoute pas tout seul : c'est l'aide qui
    appelle listen(), sur un port libre obtenu par le systeme. Un port fixe
@@ -417,11 +417,11 @@ function servirPoliceInter(res, nom = 'InterVariable.woff2') {
      offres (/api-stages) pour ne pas changer les comptes des autres tests. */
   if (url.pathname === '/api-stages/jobs') {
     if (etat.pannes.has('/stages')) { repondreJSON(res, 500, { detail: 'Panne simulée' }); return; }
-    const data = etat.sansStage ? [] : (url.searchParams.get('contract') === 'stage' ? STAGES : EMPLOIS);
+    const data = etat.sansStage ? [] : (url.searchParams.get('contract') === 'stage' ? STAGES : [...EMPLOIS, ...CHARGES]);
     repondreJSON(res, 200, { data, pagination: { page: 1, total: data.length, pages: 1 } });
     return;
   }
-  if (url.pathname === '/stage-actuariat' || url.pathname === '/emploi-actuaire') {
+  if (url.pathname === '/stage-actuariat' || url.pathname === '/emploi-actuaire' || url.pathname === '/charge-etudes-actuarielles') {
     const { rendreListe } = await import('../src/pages/listes.js');
     const r = await rendreListe(url.pathname, new Request(`http://${req.headers.host}${url.pathname}`), {
       API_URL: `http://${req.headers.host}/api-stages`,

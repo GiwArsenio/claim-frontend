@@ -65,7 +65,7 @@ test('CLAIM-163 — page des stages', async (t) => {
           assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'débordement');
           assert.equal(await visibles(page), 20);
           await page.click('#st-tout');
-          assert.equal(await visibles(page), 25);
+          assert.equal(await visibles(page), 31);
           if (width > 900) {
             await page.click('.st-comparer');
             await page.waitForURL(/\/job-board\.html\?contract=cdi,cdd&specialty=actuariat$/);
@@ -75,6 +75,19 @@ test('CLAIM-163 — page des stages', async (t) => {
           }
           await page.click('.st-cote .st-bouton');
           await page.waitForSelector('#voile-alerte:not([hidden])', { timeout: 10000 });
+        } finally { await ctx.close(); }
+      }
+    });
+    await t.test('CLAIM-169 — chargé d\'études actuarielles : liste courte, sans bouton « Voir les… »', async () => {
+      for (const width of [320, 390, 1440]) {
+        const { ctx, page } = await aide.ouvrirPage({ viewport: { width, height: 844 } });
+        try {
+          await page.goto(`${aide.BASE}/charge-etudes-actuarielles`, { waitUntil: 'domcontentloaded' });
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'débordement');
+          assert.equal(await visibles(page), 6);
+          assert.equal(await page.isVisible('#st-tout'), false);
+          await page.click('.st-ville[data-lieu="paris"]');
+          assert.equal(await visibles(page), 3);
         } finally { await ctx.close(); }
       }
     });
