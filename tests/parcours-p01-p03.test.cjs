@@ -169,7 +169,9 @@ test('P01 — l\'accueil se replie proprement quand les statistiques tombent', a
          serait un vrai defaut. */
       const inattendues = page.erreurs.filter(
         (e) => !/500 \(Internal Server Error\)/.test(e) &&
-               !/chiffres indisponibles/.test(e)
+               !/chiffres indisponibles/.test(e) &&
+               // « Partout en France » (CLAIM-158) lit /stats/lieux, coupé par la même panne.
+               !/^\[accueil\] offres par lieu : HTTP 500$/.test(e)
       );
       assert.deepEqual(
         inattendues, [],
