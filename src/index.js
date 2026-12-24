@@ -2,6 +2,7 @@
 // run_worker_first garantit que les fichiers existants passent aussi par ce routeur.
 import { rendreOffre, reponseOffreAbsente } from './pages/offre.js';
 import { rendreSitemap } from './pages/sitemap.js';
+import { rendreStages, CHEMIN_STAGES } from './pages/stages.js';
 import { rendreRobots } from './pages/robots.js';
 import { relayerMonitoringApi, rendreMonitoring } from './pages/monitoring.js';
 import { estExempt, reecrireLiens } from './maillage.js';
@@ -115,7 +116,10 @@ async function router(request, env) {
       if (url.hostname !== 'claimyourjob.com' || chemin !== nu || url.protocol !== 'https:') return redirect(nu, url.search);
       return servirStatique(request, env, nu);
     }
+    // Page « Stages en actuariat » : une seule adresse, sans extension ni barre finale.
+    const estStages = [CHEMIN_STAGES, `${CHEMIN_STAGES}/`, `${CHEMIN_STAGES}.html`].includes(nu);
     const destination = nu === '/claim-job-board.html' ? '/fr/job-board.html'
+      : estStages ? `/fr${CHEMIN_STAGES}`
       : nu === '/' || nu === '/index.html' ? '/fr/' : `/fr${nu}`;
     const canonique = url.hostname === 'claimyourjob.com'
       && chemin === destination && url.protocol === 'https:';
@@ -123,7 +127,7 @@ async function router(request, env) {
       // Une page qui n'existe pas ne doit pas être redirigée vers /fr : cela
       // fabriquait une chaîne 301 → 404 que Google garde en mémoire (les URL
       // héritées de l'ancien site, notamment). On répond 410 tout de suite.
-      const toujoursRedirige = nu.startsWith('/offre/') || nu === '/sitemap.xml';
+      const toujoursRedirige = nu.startsWith('/offre/') || nu === '/sitemap.xml' || estStages;
       // On teste l'existence de la page de DESTINATION, pas celle du chemin
       // demandé : `/claim-job-board.html` est un alias de `/fr/job-board.html`,
       // et le fichier source n'existe pas sous ce nom.
@@ -136,6 +140,7 @@ async function router(request, env) {
         'L\'adresse demandée ne correspond à aucune page de Claim!.', ORIGINE_MARCHE + '/fr');
     }
     if (nu === '/sitemap.xml') return rendreSitemap(env);
+    if (estStages) return rendreStages(request, env);
     if (nu.startsWith('/offre/')) {
       let slug = nu.slice('/offre/'.length);
       try { slug = decodeURIComponent(slug); } catch { /* l'API traite le slug invalide */ }

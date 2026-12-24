@@ -9,6 +9,7 @@ les trois adresses qui ne peuvent pas être des fichiers.
 | Adresse | Rendu | Pourquoi ce n'est pas un fichier |
 | :--- | :--- | :--- |
 | `/offre/{slug}` | `src/pages/offre.js` | La page porte le balisage `JobPosting` que Google indexe, construit à partir de l'API. |
+| `/stage-actuariat` | `src/pages/stages.js` + gabarit `stage-actuariat.html` | Les stages en actuariat du moment, écrits dans le HTML pour Google. |
 | `/sitemap.xml` | `src/pages/sitemap.js` | La liste des offres change chaque matin : le sitemap est lu au moment de la demande. |
 | `/robots.txt` | `src/pages/robots.js` | Mentionne le sitemap, dont l'adresse est variable. |
 | `/claim-job-board.html` | `src/index.js` | Redirection 301 vers `/job-board.html` (ancienne adresse indexée). |

@@ -55,6 +55,7 @@ const PAGES = [
   { fichier: 'cgu.html', nom: 'cgu' },
   { fichier: 'confidentialite.html', nom: 'confidentialite' },
   { fichier: 'contact.html', nom: 'contact' },
+  { fichier: 'stage-actuariat.html', nom: 'stages' },
 ];
 
 const MARQUEUR = 'CSS CRITIQUE DU PLAN';

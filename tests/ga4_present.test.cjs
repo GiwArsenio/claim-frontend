@@ -24,6 +24,7 @@ const PAGES = [
   'cgu.html',
   'confidentialite.html',
   'contact.html',
+  'stage-actuariat.html',
 ];
 
 // Une page explicite reste possible : c'est ainsi qu'on verifie une page

@@ -31,6 +31,7 @@ const PAGES = [
   { nom: 'cgu', url: '/cgu.html', cible: 'contenu' },
   { nom: 'confidentialite', url: '/confidentialite.html', cible: 'contenu' },
   { nom: 'contact', url: '/contact.html', cible: 'contenu' },
+  { nom: 'stages', url: '/stage-actuariat', cible: 'contenu' },
   { nom: 'entreprises', url: '/claim-entreprises.html', cible: 'contenu' },
   { nom: 'observatoire', url: '/claim-observatoire.html', cible: 'contenu' },
   { nom: 'fiche /offre/{slug}', url: '/offre/actuaire-confirme-risques-non-vie', cible: 'contenu' },

@@ -1,0 +1,73 @@
+/* CLAIM-163 — page « Stages en actuariat » dans un navigateur : villes, repli, panne, débordement. */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const aide = require('./aide-parcours.cjs');
+
+const visibles = (page) => page.evaluate(() => [...document.querySelectorAll('.st-carte')].filter((c) => c.getClientRects().length).length);
+
+test('CLAIM-163 — page des stages', async (t) => {
+  await aide.demarrerServeur();
+  await aide.demarrerNavigateur();
+  const ouvrir = async (width, nuit) => {
+    const tel = width < 700;
+    const o = await aide.ouvrirPage({ viewport: { width, height: 844 }, isMobile: tel, hasTouch: tel });
+    if (nuit) await o.ctx.addInitScript(() => localStorage.setItem('claim-theme-v2', 'nuit'));
+    const rep = await o.page.goto(`${aide.BASE}/stage-actuariat`, { waitUntil: 'domcontentloaded' });
+    return { ...o, rep };
+  };
+  try {
+    for (const width of [320, 390, 900, 1440]) {
+      await t.test(`${width} px : pas de débordement, repli puis choix d'une ville`, async () => {
+        const { ctx, page } = await ouvrir(width, width === 390);
+        try {
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'débordement');
+          assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.st-bloc, .st-carte')].filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent.trim().slice(0, 40))), [], 'contenu qui dépasse de son cadre');
+          assert.equal(await visibles(page), 20);
+          await page.click('.st-ville[data-lieu="saint-denis"]');
+          assert.equal(await visibles(page), 6);
+          assert.equal(await page.getAttribute('.st-ville[data-lieu="saint-denis"]', 'aria-pressed'), 'true');
+          assert.equal(await page.isVisible('#st-tout'), false);
+          assert.match(await page.textContent('#st-annonce'), /6 stages/);
+          await page.click('.st-ville[data-lieu=""]');
+          assert.equal(await visibles(page), 20);
+          await page.click('#st-tout');
+          assert.equal(await visibles(page), 30);
+          assert.equal(await page.isVisible('#st-tout'), false);
+          assert.equal(await page.isVisible('.st-comparer'), width > 900, 'lien « Comparer » sur ordinateur seulement');
+          const petites = await page.evaluate(() => [...document.querySelectorAll('.st-ville, .st-bouton, .st-liens a')]
+            .filter((e) => e.getClientRects().length && e.getBoundingClientRect().height < 43.5).length);
+          assert.equal(petites, 0, 'zones à toucher de 44 px');
+        } finally { await ctx.close(); }
+      });
+    }
+    await t.test('un clic sur la carte ouvre l\'offre, l\'alerte mène à la modale du board', async () => {
+      const { ctx, page } = await ouvrir(1440);
+      try {
+        assert.equal(await page.getAttribute('.st-cote .st-bouton', 'href'), '/job-board.html?contract=stage&specialty=actuariat#alerte');
+        /* Au bas de la carte, hors du titre : le lien couvre toute la carte. */
+        const b = await page.locator('.st-carte:nth-child(2) .st-bas').boundingBox();
+        await page.mouse.click(b.x + 4, b.y + 4);
+        await page.waitForURL(/\/offre\//);
+        await page.goto(`${aide.BASE}/stage-actuariat`, { waitUntil: 'domcontentloaded' });
+        await page.click('.st-comparer');
+        await page.waitForURL(/\/job-board\.html\?contract=stage&specialty=actuariat$/);
+        await page.goto(`${aide.BASE}/stage-actuariat`, { waitUntil: 'domcontentloaded' });
+        await page.click('.st-cote .st-bouton');
+        await page.waitForSelector('#voile-alerte:not([hidden])', { timeout: 10000 });
+      } finally { await ctx.close(); }
+    });
+    await t.test('API en panne ou liste vide : la page reste entière', async () => {
+      for (const [ordre, code, texte] of [[{ pannes: ['/stages'] }, 503, /indisponible/], [{ sansStage: true }, 200, /Aucun stage/]]) {
+        await aide.controler({ reset: true, ...ordre });
+        const { ctx, page, rep } = await ouvrir(390);
+        try {
+          assert.equal(rep.status(), code);
+          assert.match(await page.textContent('.chapo'), texte);
+          assert.ok(await page.isVisible('#ft') && await page.isVisible('.st-vide a'));
+        } finally { await ctx.close(); }
+      }
+      await aide.reinitialiserControle();
+    });
+  } finally { await aide.arreterNavigateur(); await aide.arreterServeur(); }
+});

@@ -25,6 +25,8 @@ const path = require('node:path');
 const RACINE = path.join(__dirname, '..');
 const { TOUTES, OFFRE_COMPLETE } = require('./fixtures/offres.cjs');
 
+const { STAGES } = require('./fixtures/stages.cjs');
+
 /* Port par defaut. Le module n'ecoute pas tout seul : c'est l'aide qui
    appelle listen(), sur un port libre obtenu par le systeme. Un port fixe
    ferait cohabiter deux suites et la seconde parlerait a la premiere. */
@@ -50,6 +52,8 @@ const etat = {
   /* Champs `expertises` et `branches` et filtres `expertise=` / `branche=` :
      absents par défaut, comme avant l'API de CLAIM-59 (PR claim-api n°303). */
   expertises: false,
+  /* Page des stages sans aucune offre. */
+  sansStage: false,
 };
 
 const EXPERTISES_FIXTURE = [
@@ -72,6 +76,7 @@ function reinitialiser() {
   etat.statsKO = false;
   etat.nouvelles7j = null;
   etat.expertises = false;
+  etat.sansStage = false;
 }
 
 /* Type d'employeur (CLAIM-131) : les fixtures portent companies.type ; on le
@@ -368,6 +373,7 @@ const serveur = http.createServer(async (req, res) => {
       if (ordre.ordreDetail) etat.ordreDetail = ordre.ordreDetail;
       if (ordre.statsKO !== undefined) etat.statsKO = !!ordre.statsKO;
       if (ordre.nouvelles7j !== undefined) etat.nouvelles7j = ordre.nouvelles7j;
+      if (ordre.sansStage !== undefined) etat.sansStage = !!ordre.sansStage;
       if (ordre.expertises !== undefined) etat.expertises = !!ordre.expertises;
       repondreJSON(res, 200, { ok: true });
       return;
@@ -404,6 +410,26 @@ function servirPoliceInter(res, nom = 'InterVariable.woff2') {
   /* API simulee. */
   if (url.pathname.startsWith('/api/v1')) {
     await traiterAPI(req, res, url);
+    return;
+  }
+
+  /* Stages en actuariat (CLAIM-163) : le vrai module du Worker, avec ses propres
+     offres (/api-stages) pour ne pas changer les comptes des autres tests. */
+  if (url.pathname === '/api-stages/jobs') {
+    if (etat.pannes.has('/stages')) { repondreJSON(res, 500, { detail: 'Panne simulée' }); return; }
+    const data = etat.sansStage ? [] : STAGES;
+    repondreJSON(res, 200, { data, pagination: { page: 1, total: data.length, pages: 1 } });
+    return;
+  }
+  if (url.pathname === '/stage-actuariat') {
+    const { rendreStages } = await import('../src/pages/stages.js');
+    const r = await rendreStages(new Request(`http://${req.headers.host}/stage-actuariat`), {
+      API_URL: `http://${req.headers.host}/api-stages`,
+      ASSETS: { fetch: async (q) => new Response(fs.readFileSync(path.join(RACINE, new URL(q.url).pathname))) },
+    });
+    res.writeHead(r.status, { 'Content-Type': 'text/html; charset=utf-8' });
+    /* Ce serveur n'a pas l'espace de noms /fr. */
+    res.end((await r.text()).replace(/href="\/fr\//g, 'href="/'));
     return;
   }
 

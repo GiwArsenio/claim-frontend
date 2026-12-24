@@ -39,6 +39,7 @@ const PAGES = [
   'confidentialite.html',
   'mentions-legales.html',
   'contact.html',
+  'stage-actuariat.html',
   // La page d'erreur du Worker : elle est publiee telle quelle, elle a
   // donc besoin du meme plan que les autres.
   path.join('public', '404.html'),
