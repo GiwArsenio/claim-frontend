@@ -10,8 +10,8 @@
        D5 « H1 sans accent » est annulée par le propriétaire) ;
      • les valeurs viennent de /stats/published, au format français ;
      • la somme des spécialités n'est JAMAIS présentée comme le total : les
-       fixtures donnent TOTAL offres pour 38 classées, et une pastille « Pas
-       classées » porte les restantes ; la jauge est mesurée sur le total ;
+       fixtures donnent TOTAL offres pour 38 classées, et une pastille « Métiers
+       voisins » porte les restantes ; la jauge est mesurée sur le total ;
      • chaque pastille a un rond de la couleur de sa part dans la jauge, et
        les pastilles tiennent sur deux lignes à toutes les largeurs ;
      • les chiffres s'alignent (`tabular-nums`) ;
@@ -169,7 +169,7 @@ test('T12 — le panneau montre les valeurs de /stats/published, sans prendre la
       const somme = CLASSEES;
       assert.ok(somme < TOTAL, 'la fixture doit avoir un écart à montrer');
       assert.notEqual(p.offres, String(somme), 'la somme des spécialités est présentée comme le total');
-      assert.equal(Number(p.nombres.autres), TOTAL - somme, 'la ligne « Pas encore classées » doit porter l\'écart');
+      assert.equal(Number(p.nombres.autres), TOTAL - somme, 'la ligne « Métiers voisins » doit porter l\'écart');
 
       /* La jauge se mesure sur le total, pas sur la somme des spécialités : les
          deux premières parts, puis « autres » jusqu'à 180°. */
@@ -181,7 +181,7 @@ test('T12 — le panneau montre les valeurs de /stats/published, sans prendre la
       assert.ok(a2 < 180, 'la jauge se ferme sur la somme des spécialités au lieu du total');
 
       /* Le texte alternatif redit ce que la jauge montre : rien ne tient à la couleur seule. */
-      assert.match(p.texteJauge, new RegExp(`actuariat 27, IA / Data 11, pas encore classées ${AUTRES}`));
+      assert.match(p.texteJauge, new RegExp(`actuariat 27, IA / Data 11, métiers voisins ${AUTRES}`));
 
       /* Les identifiants du bandeau d'origine existent toujours. */
       const ids = await page.evaluate(() => ['f-offres', 'f-employeurs', 'f-sources', 'f-releve',

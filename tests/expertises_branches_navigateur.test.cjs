@@ -60,7 +60,7 @@ for (const [nom, format] of [['bureau', BUREAU], ['téléphone', TELEPHONE]]) {
         assert.equal(await visibles(page, '.fp-groupe[data-filtre="branche-filter"]'), 0, 'groupe Branche visible sans API');
         // Les autres groupes restent utilisables, et Souscription technique n'est plus une spécialité.
         assert.deepEqual(await page.locator('[data-filtre="specialty-filter"] .fp-puce').allInnerTexts().then((t) => t.map((x) => x.replace(/\s*\d[\d\s ]*$/, '').trim())),
-          ['Actuariat', 'IA / Data']);
+          ['Actuariat', 'IA / Data', 'Métiers voisins']);
         await choisir(page, 'contract-filter', 'cdi');
         assert.equal(await page.inputValue('#contract-filter'), 'cdi');
         assert.equal(await page.locator('.etq--expertise, .etq--branche').count(), 0);

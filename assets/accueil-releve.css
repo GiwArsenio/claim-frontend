@@ -156,6 +156,11 @@
   background: var(--surface-2); border: 1px solid var(--bord);
   font-size: .8125rem; font-weight: 600; color: var(--gris);
 }
+/* « Métiers voisins » est seule sur sa ligne : elle garde la largeur d'une
+   colonne et s'élargit si son texte ne tient pas (écran étroit). */
+.releve-pastilles li:nth-child(3) {
+  grid-column: 1 / -1; justify-self: start; box-sizing: border-box; min-width: calc(50% - .2rem);
+}
 .releve-pastilles .n {
   margin-left: auto; font-weight: 800; color: var(--encre); font-variant-numeric: tabular-nums;
 }
