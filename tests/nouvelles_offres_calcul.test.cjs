@@ -6,7 +6,7 @@
      B. jours et dates calculés depuis « AAAA-MM-JJ », quel que soit le fuseau du processus ;
      C. week-end repéré d'après le nom du jour ;
      D. moyenne arrondie dans l'encadré, ligne pointillée à la vraie moyenne ;
-     E. pastille de variation absente si previous_total vaut 0 ;
+     E. phrase « Semaine d'avant » absente si previous_total vaut 0 ;
      F. total 0 : pas de « meilleur jour » inventé ;
      G. index.html : le bloc est caché au départ, pas de 2e requête, aucun chiffre en dur.
    Les chiffres ci-dessous sont des données de test, pas du code de production.
@@ -139,14 +139,15 @@ test('D2 — meilleur jour, point du jour, texte pour lecteur d\'écran', () => 
   assert.equal(m3.meilleur.date, '2026-12-02');
 });
 
-test('E — variation masquée si previous_total vaut 0', () => {
+test('E — « Semaine d\'avant » : un nombre, jamais un pourcentage ; masquée si previous_total vaut 0', () => {
   const avec = NO.rendre(NO.preparer(champ([2, 2, 2, 2, 2, 2, 2], { previous_total: 10 })), false); // 14 vs 10
-  assert.match(avec, /class="nv-delta">\+40 % sur la semaine d'avant</);
-  const baisse = NO.rendre(NO.preparer(champ([1, 1, 1, 1, 1, 1, 1], { previous_total: 10 })), false);
-  assert.match(baisse, />-30 % sur la semaine d'avant</);
+  assert.match(avec, /class="nv-avant">Semaine d'avant : 10 offres\.</);
+  assert.doesNotMatch(avec, / % sur/);
+  const baisse = NO.rendre(NO.preparer(champ([1, 1, 1, 1, 1, 1, 1], { previous_total: 1 })), false);
+  assert.match(baisse, />Semaine d'avant : 1 offre\.</);
   for (const prev of [0, undefined, null, 'x', -3]) {
     const html = NO.rendre(NO.preparer(champ([2, 2, 2, 2, 2, 2, 2], { previous_total: prev })), false);
-    assert.doesNotMatch(html, /nv-delta|semaine d'avant|NaN|Infinity/, 'previous_total = ' + prev);
+    assert.doesNotMatch(html, /nv-avant|emaine d'avant|NaN|Infinity/, 'previous_total = ' + prev);
   }
 });
 

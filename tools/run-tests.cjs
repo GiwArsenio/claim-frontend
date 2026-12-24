@@ -157,6 +157,7 @@ const FAMILLES = {
     'tests/theme_jour_defaut.test.cjs',
     'tests/nouvelles_offres_navigateur.test.cjs',
     'tests/villes.test.cjs',
+    'tests/accueil_raccourci.test.cjs',
     // Simule iOS par l'agent utilisateur, mais tourne sous Chromium comme
     // les autres : l'import de WebKit qui trainait ici n'etait jamais lu.
     'tests/plan_premier_paint.test.cjs',

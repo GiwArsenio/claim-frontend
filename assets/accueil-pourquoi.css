@@ -210,6 +210,14 @@
   color: var(--gris-texte);
 }
 
+.ticket-etape .pd-nb.pd-vide {
+  font-family: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--gris-texte);
+}
+
 /* ── 2. « PARTOUT EN FRANCE » (CLAIM-158) : Paris, Île-de-France, autres régions ── */
 .prop-registre {
   background: var(--surface-liste);
@@ -319,6 +327,8 @@ html[data-theme="nuit"] .fr-part .fr-p1 { background: var(--teal-aplat-survol); 
   grid-template-columns: minmax(0, 1fr) auto;
   gap: .9rem;
   align-items: start;
+  align-content: center;
+  min-height: 46px;
   padding: .55rem 0;
   border-bottom: 1px solid var(--bord-fort);
   color: var(--encre);
@@ -608,18 +618,29 @@ html[data-theme="nuit"] .sig-lien {
     grid-template-columns: 1fr;
     gap: 1.6rem;
   }
+  /* Téléphone (CLAIM-159) : le chiffre à gauche, son texte à droite. */
+  .marge-chapitres { gap: 1rem; }
   .pourquoi-chiffre.chapitre-item {
-    padding-bottom: 1.25rem;
+    display: grid;
+    grid-template-columns: 6.4rem minmax(0, 1fr);
+    column-gap: .9rem;
+    align-items: start;
+    padding-bottom: 1rem;
     border-bottom: 1px solid var(--bord-fort);
   }
-  .pourquoi-chiffre.chapitre-item h3 { margin-top: .35rem; }
+  .pourquoi-n { font-size: 2rem; }
+  .pourquoi-chiffre.chapitre-item h3 { margin-top: .2rem; }
   .fr-photo { flex: none; height: 170px; min-height: 0; }
-  .fr-pliee li:nth-child(n+5) { display: none; }
+  .fr-pliee li:nth-child(n+4) { display: none; }
   .fr-plus { display: block; }
   .prop-registre .tete { flex-direction: column; align-items: flex-start; gap: .4rem; }
   .pd-parcours.tickets-grille {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .ticket-etape.pd-etape { padding: .7rem .75rem; }
+  .ticket-etape .pd-detail,
+  .ticket-haut .pd-pas { display: none; }
+  .ticket-etape .pd-nb:not(.pd-vide) { font-size: 1.25rem; }
   .manifeste-grille {
     grid-template-columns: 1fr;
     gap: 1.2rem;
@@ -642,9 +663,6 @@ html[data-theme="nuit"] .sig-lien {
 }
 
 @media (max-width: 640px) {
-  .pd-parcours.tickets-grille {
-    grid-template-columns: 1fr;
-  }
   .colophon-contact {
     flex-direction: column;
     align-items: stretch;

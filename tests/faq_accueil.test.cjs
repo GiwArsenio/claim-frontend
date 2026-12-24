@@ -93,10 +93,12 @@ for (const [nom, format] of [['bureau 1440 px', BUREAU], ['téléphone 390 px', 
           assert.equal(m.titre, 'Questions fréquentes');
           assert.deepEqual(m.questions, QUESTIONS);
           assert.ok(m.reponses.every((n) => n > 20));
-          assert.deepEqual(m.ouvertes, QUESTIONS.map((_, i) => i === 0));
+          // Au téléphone, toutes les questions sont fermées à l'arrivée (CLAIM-159).
+          const premiere = format === BUREAU;
+          assert.deepEqual(m.ouvertes, QUESTIONS.map((_, i) => premiere && i === 0));
           assert.equal(m.fondQuestion, 'rgba(0, 0, 0, 0)');
           assert.equal(m.filet, 'solid');
-          assert.notEqual(m.trait, 'rgba(0, 0, 0, 0)');
+          assert.equal(m.trait !== 'rgba(0, 0, 0, 0)', premiere);
           assert.equal(m.traitFerme, 'rgba(0, 0, 0, 0)');
           assert.deepEqual(m.liensContact, [], 'l\'encadré du dessous suffit pour écrire (CLAIM-156)');
           assert.ok(m.contactExiste);
@@ -112,7 +114,7 @@ for (const [nom, format] of [['bureau 1440 px', BUREAU], ['téléphone 390 px', 
 
           await page.locator('#faq details.faq-question').nth(1).locator('summary').click();
           const ouvertes = await page.$$eval('#faq details.faq-question', (ds) => ds.map((d) => d.open));
-          assert.deepEqual(ouvertes, QUESTIONS.map((_, i) => i <= 1));
+          assert.deepEqual(ouvertes, QUESTIONS.map((_, i) => i === 1 || (premiere && i === 0)));
         } finally { await ctx.close(); }
       } finally { await aide.arreterNavigateur(); await aide.arreterServeur(); }
     });

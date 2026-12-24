@@ -16,7 +16,7 @@
        compte ses jours en heure de Paris ;
      • l'encadré affiche la moyenne ARRONDIE à l'entier ; la ligne pointillée
        du graphique est tracée à la VRAIE moyenne (non arrondie) ;
-     • la pastille de variation est absente quand previous_total vaut 0 ;
+     • la phrase « Semaine d'avant » est absente quand previous_total vaut 0 ;
      • le week-end se repère au nom du jour (sam, dim) ;
      • aucun chiffre n'est écrit ici : tout vient de la réponse de l'API.
 
@@ -79,7 +79,6 @@
       moyenneArrondie: Math.round(moyenne),
       iMeilleur,
       meilleur: iMeilleur >= 0 ? jours[iMeilleur] : null,
-      variation: precedent > 0 ? Math.round(((total - precedent) / precedent) * 100) : null,
     };
   }
 
@@ -169,9 +168,9 @@
       + kpi('sec', fr(m.moyenneArrondie), 'offres par jour en moyenne, environ')
       + (m.meilleur ? kpi('sec', fr(m.meilleur.count), 'meilleur jour : ' + m.meilleur.nom + ' ' + m.meilleur.court) : '')
       + '</div>';
-    if (m.variation !== null) {
-      h += '<p class="nv-variation"><span class="nv-delta">' + (m.variation >= 0 ? '+' : '-') + Math.abs(m.variation)
-        + ' % sur la semaine d\'avant</span></p>';
+    /* Le nombre plutôt qu'un pourcentage en rouge (décision du propriétaire, 24/12/2026, CLAIM-159). */
+    if (m.precedent) {
+      h += '<p class="nv-avant">Semaine d\'avant : ' + fr(m.precedent) + (m.precedent > 1 ? ' offres.' : ' offre.') + '</p>';
     }
     h += graphique(m, mobile);
     h += '<p class="nv-alt sr-only">' + texteAlternatif(m) + '.</p>';

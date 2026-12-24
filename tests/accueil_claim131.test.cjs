@@ -83,7 +83,7 @@ test('Pour débuter — 4 étapes, nombres de l\'API et liens', async () => {
     ]);
     for (const e of etapes) {
       const n = await totalAPI(e.api);
-      assert.equal(e.nb, `${enNombre(n)} ${n > 1 ? 'offres' : 'offre'}`, `nombre de l'étape « ${e.nom} »`);
+      assert.equal(e.nb, n ? `${enNombre(n)} ${n > 1 ? 'offres' : 'offre'}` : 'Pas d\'offre en ce moment', `nombre de l'étape « ${e.nom} »`);
       // Le détail par métier atteint le total : « Autres » compte le reste (19/12/2026).
       if (e.repartition && n >= 10) {
         const a = await totalAPI(`${e.api}&specialty=actuariat`);
@@ -400,7 +400,8 @@ function mesurer() {
     const l = [...document.querySelectorAll(sel)].filter((e) => e.offsetParent || e.getClientRects().length);
     return l.length ? Math.min(...l.map(ratio)) : null;
   };
-  const barres = [...document.querySelectorAll('#qui-recrute .qr-barre')].map((b) => b.getBoundingClientRect());
+  // Au téléphone, les types au-delà du cinquième sont repliés (CLAIM-159).
+  const barres = [...document.querySelectorAll('#qui-recrute .qr-barre')].filter((b) => b.getClientRects().length).map((b) => b.getBoundingClientRect());
   return {
     contrastes: {
       pdTitre: min('#pour-debuter h2'), pdQuand: min('.pd-quand'), pdNom: min('.pd-nom'), pdNb: min('.pd-nb'),
@@ -429,6 +430,8 @@ for (const [nom, format] of [['bureau 1440 px', BUREAU], ['téléphone 390 px', 
           .every((e) => e.textContent.trim() !== '—'), null, { timeout: 15000 });
         const m = await page.evaluate(mesurer);
         for (const [cle, v] of Object.entries(m.contrastes)) {
+          // Le détail et le numéro d'étape n'existent pas au téléphone (CLAIM-159).
+          if (format === PHONE && ['pdDetail', 'pdPas'].includes(cle)) { assert.equal(v, null, cle); continue; }
           assert.ok(v !== null, `élément « ${cle} » introuvable`);
           assert.ok(v >= 4.5, `contraste « ${cle} » ${v}:1 sous 4,5:1 (${theme})`);
         }

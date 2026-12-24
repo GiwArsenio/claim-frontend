@@ -46,7 +46,7 @@ const etat = () => {
     ordre: ['dernieres-offres', 'nouvelles-offres', 'carte-france'].map((id) => document.getElementById(id).getBoundingClientRect().top),
     dansReleve: !!document.querySelector('.releve #nouvelles-offres'),
     tuiles: [...document.querySelectorAll('.nv-kpi')].map((k) => k.innerText.replace(/\s+/g, ' ').trim()),
-    pastille: (document.querySelector('.nv-delta') || {}).textContent || null,
+    avant: (document.querySelector('.nv-avant') || {}).textContent || null,
     points: document.querySelectorAll('.nv-pt').length,
     viewBox: document.querySelector('.nv-svg') && document.querySelector('.nv-svg').getAttribute('viewBox'),
     role: document.querySelector('.nv-svg') && document.querySelector('.nv-svg').getAttribute('role'),
@@ -96,7 +96,7 @@ test('bloc affiché : place, contenu, une seule requête, pas de débordement, t
           assert.equal(e.dansReleve, false);
           assert.equal(e.sousTitre, 'Voici ce qui est arrivé pour vous cette semaine.', ou + ' : sous-titre exact');
           assert.deepEqual(e.tuiles, ['45 nouvelles offres', '6 offres par jour en moyenne, environ', '12 meilleur jour : dim 06/12'], ou);
-          assert.equal(e.pastille, '+13 % sur la semaine d\'avant', ou);
+          assert.equal(e.avant, 'Semaine d\'avant : 40 offres.', ou);
           assert.equal(e.points, 7);
           assert.equal(e.role, 'img');
           assert.equal(e.viewBox, nom.startsWith('bureau') ? '0 0 1100 290' : '0 0 380 310', ou + ' : forme du graphique');
@@ -177,7 +177,7 @@ test('couleurs : week-end nettement distinct de « en dessous de la moyenne », 
   }
 });
 
-test('previous_total = 0 : pas de pastille ; total 0 : pas d\'encadré « meilleur jour »', async () => {
+test('previous_total = 0 : pas de phrase « Semaine d\'avant » ; total 0 : pas d\'encadré « meilleur jour »', async () => {
   await aide.demarrerServeur();
   await aide.demarrerNavigateur();
   try {
@@ -186,7 +186,7 @@ test('previous_total = 0 : pas de pastille ; total 0 : pas d\'encadré « meille
     try {
       const e = await page.evaluate(etat);
       assert.equal(e.cache, false);
-      assert.equal(e.pastille, null);
+      assert.equal(e.avant, null);
     } finally { await ctx.close(); }
 
     await aide.controler({ reset: true, nouvelles7j: {

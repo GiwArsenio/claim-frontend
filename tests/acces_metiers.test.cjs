@@ -192,6 +192,7 @@ for (const [nom, format] of [['bureau 1440 px', BUREAU], ['téléphone 390 px', 
           await page.waitForFunction(() => !document.querySelector('#acces-metiers .rg-n.attente'), null, { timeout: 15000 });
           await page.evaluate(() => { const b = document.querySelector('#claim-consentement'); if (b) b.remove(); });
           /* Un choix appuyé de chaque sorte, pour mesurer aussi leur contraste. */
+          if (format === PHONE) await page.click('#rg-deplier');  // repliées au téléphone (CLAIM-159)
           await page.click('#acces-metiers [data-choix="e"][data-valeur="ALM"]');
           const m = await page.evaluate(mesurer);
           if (format === BUREAU) assert.ok(m.resultatADroite, 'au bureau, le résultat est à droite de la phrase');
