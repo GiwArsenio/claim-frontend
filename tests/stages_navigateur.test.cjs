@@ -28,7 +28,7 @@ test('CLAIM-163 — page des stages', async (t) => {
           assert.equal(await visibles(page), 6);
           assert.equal(await page.getAttribute('.st-ville[data-lieu="saint-denis"]', 'aria-pressed'), 'true');
           assert.equal(await page.isVisible('#st-tout'), false);
-          assert.match(await page.textContent('#st-annonce'), /6 stages/);
+          assert.match(await page.textContent('#st-annonce'), /6 offres/);
           await page.click('.st-ville[data-lieu=""]');
           assert.equal(await visibles(page), 20);
           await page.click('#st-tout');
@@ -56,6 +56,27 @@ test('CLAIM-163 — page des stages', async (t) => {
         await page.click('.st-cote .st-bouton');
         await page.waitForSelector('#voile-alerte:not([hidden])', { timeout: 10000 });
       } finally { await ctx.close(); }
+    });
+    await t.test('CLAIM-165 — emploi actuaire : liste, alerte et comparaison', async () => {
+      for (const width of [320, 1440]) {
+        const { ctx, page } = await aide.ouvrirPage({ viewport: { width, height: 844 } });
+        try {
+          await page.goto(`${aide.BASE}/emploi-actuaire`, { waitUntil: 'domcontentloaded' });
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'débordement');
+          assert.equal(await visibles(page), 20);
+          await page.click('#st-tout');
+          assert.equal(await visibles(page), 25);
+          if (width > 900) {
+            await page.click('.st-comparer');
+            await page.waitForURL(/\/job-board\.html\?contract=cdi,cdd&specialty=actuariat$/);
+            /* Les champs de filtre sont remplis depuis l'adresse au chargement. */
+            await page.waitForFunction(() => document.getElementById('contract-filter').value === 'cdi,cdd');
+            await page.goto(`${aide.BASE}/emploi-actuaire`, { waitUntil: 'domcontentloaded' });
+          }
+          await page.click('.st-cote .st-bouton');
+          await page.waitForSelector('#voile-alerte:not([hidden])', { timeout: 10000 });
+        } finally { await ctx.close(); }
+      }
     });
     await t.test('API en panne ou liste vide : la page reste entière', async () => {
       for (const [ordre, code, texte] of [[{ pannes: ['/stages'] }, 503, /indisponible/], [{ sansStage: true }, 200, /Aucun stage/]]) {

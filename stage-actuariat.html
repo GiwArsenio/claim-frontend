@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Gabarit de /stage-actuariat (CLAIM-163) : src/pages/stages.js remplace les deux
+<!-- Gabarit de /stage-actuariat et /emploi-actuaire (CLAIM-163, CLAIM-165) : src/pages/listes.js remplace les deux
      marqueurs STAGES par les offres du moment. Ce fichier n'est jamais servi tel quel. -->
 <!-- STAGES:TETE --><title>Stage en actuariat | Claim!</title>
 <link rel="canonical" href="https://claimyourjob.com/fr/stage-actuariat"><!-- /STAGES:TETE -->
@@ -455,7 +455,7 @@ document.addEventListener('keydown', function (e) {
     b.addEventListener('click', function () {
       ville = b.dataset.lieu;
       var n = poser();
-      annonce.textContent = n + (n > 1 ? ' stages affichés' : ' stage affiché');
+      annonce.textContent = n + (n > 1 ? ' offres affichées' : ' offre affichée');
     });
   });
   tout.addEventListener('click', function () {

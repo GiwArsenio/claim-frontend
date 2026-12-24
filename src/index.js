@@ -2,7 +2,7 @@
 // run_worker_first garantit que les fichiers existants passent aussi par ce routeur.
 import { rendreOffre, reponseOffreAbsente } from './pages/offre.js';
 import { rendreSitemap } from './pages/sitemap.js';
-import { rendreStages, CHEMIN_STAGES } from './pages/stages.js';
+import { rendreListe, cheminListe } from './pages/listes.js';
 import { rendreRobots } from './pages/robots.js';
 import { relayerMonitoringApi, rendreMonitoring } from './pages/monitoring.js';
 import { estExempt, reecrireLiens } from './maillage.js';
@@ -64,13 +64,13 @@ export function avecEntetesSecurite(reponse) {
 }
 
 export default {
-  async fetch(request, env) {
-    return avecEntetesSecurite(await router(request, env));
+  async fetch(request, env, ctx) {
+    return avecEntetesSecurite(await router(request, env, ctx));
   }
 };
 
 // Routeur : renvoie la réponse, les en-têtes de sécurité sont ajoutés par fetch().
-async function router(request, env) {
+async function router(request, env, ctx) {
     const url = new URL(request.url);
     const chemin = url.pathname;
     const nu = sansMarche(chemin);
@@ -116,10 +116,10 @@ async function router(request, env) {
       if (url.hostname !== 'claimyourjob.com' || chemin !== nu || url.protocol !== 'https:') return redirect(nu, url.search);
       return servirStatique(request, env, nu);
     }
-    // Page « Stages en actuariat » : une seule adresse, sans extension ni barre finale.
-    const estStages = [CHEMIN_STAGES, `${CHEMIN_STAGES}/`, `${CHEMIN_STAGES}.html`].includes(nu);
+    // Listes fixes (stages, emploi actuaire) : une seule adresse, sans extension ni barre finale.
+    const liste = cheminListe(nu);
     const destination = nu === '/claim-job-board.html' ? '/fr/job-board.html'
-      : estStages ? `/fr${CHEMIN_STAGES}`
+      : liste ? `/fr${liste}`
       : nu === '/' || nu === '/index.html' ? '/fr/' : `/fr${nu}`;
     const canonique = url.hostname === 'claimyourjob.com'
       && chemin === destination && url.protocol === 'https:';
@@ -127,7 +127,7 @@ async function router(request, env) {
       // Une page qui n'existe pas ne doit pas être redirigée vers /fr : cela
       // fabriquait une chaîne 301 → 404 que Google garde en mémoire (les URL
       // héritées de l'ancien site, notamment). On répond 410 tout de suite.
-      const toujoursRedirige = nu.startsWith('/offre/') || nu === '/sitemap.xml' || estStages;
+      const toujoursRedirige = nu.startsWith('/offre/') || nu === '/sitemap.xml' || !!liste;
       // On teste l'existence de la page de DESTINATION, pas celle du chemin
       // demandé : `/claim-job-board.html` est un alias de `/fr/job-board.html`,
       // et le fichier source n'existe pas sous ce nom.
@@ -140,7 +140,7 @@ async function router(request, env) {
         'L\'adresse demandée ne correspond à aucune page de Claim!.', ORIGINE_MARCHE + '/fr');
     }
     if (nu === '/sitemap.xml') return rendreSitemap(env);
-    if (estStages) return rendreStages(request, env);
+    if (liste) return rendreListe(liste, request, env, ctx);
     if (nu.startsWith('/offre/')) {
       let slug = nu.slice('/offre/'.length);
       try { slug = decodeURIComponent(slug); } catch { /* l'API traite le slug invalide */ }
