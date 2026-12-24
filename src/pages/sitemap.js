@@ -12,6 +12,8 @@
 // se distinguent que par leur etat cote client. La balise canonique de la page
 // les consolide vers le board — les declarer ici enverrait le signal inverse.
 
+import { ARTICLES } from './articles.js';
+
 const SITE_URL_PAR_DEFAUT = 'https://claimyourjob.com/fr';
 
 // Dernier recours public : une fiche de test ne doit jamais être déclarée,
@@ -57,6 +59,8 @@ export async function rendreSitemap(env) {
       { url: '/charge-etudes-actuarielles', lastmod: today, priority: '0.8', changefreq: 'daily' },
       { url: '/emploi-actuaire',           lastmod: today, priority: '0.8', changefreq: 'daily' },
       { url: '/stage-actuariat',           lastmod: today, priority: '0.8', changefreq: 'daily' },
+      ...Object.entries(ARTICLES).filter(([, a]) => a.ouvert)
+        .map(([url, a]) => ({ url, lastmod: a.modifie, priority: '0.7', changefreq: 'monthly' })),
       // Entreprises et Observatoire sont « en construction » : absentes d'ici et
       // en noindex jusqu'à leur ouverture (CLAIM-61, CLAIM-62). À les remettre
       // sans lastmod : une date du jour toujours fausse apprend à Google à

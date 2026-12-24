@@ -92,6 +92,7 @@ const FAMILLES = {
     'tests/familles_competences_alignees.test.cjs',
     'tests/titre_ville_offre.test.cjs',
     'tests/stages.test.cjs',
+    'tests/articles.test.cjs',
     'tests/releve.test.cjs',
     'tests/casse_titre.test.cjs',
     'tests/images_dimensions.test.cjs',

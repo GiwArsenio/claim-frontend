@@ -36,6 +36,7 @@ const PAGES = [
   { nom: 'charge-etudes', url: '/charge-etudes-actuarielles', cible: 'contenu' },
   { nom: 'junior', url: '/actuaire-junior', cible: 'contenu' },
   { nom: 'actuaire-paris', url: '/actuaire-paris', cible: 'contenu' },
+  { nom: 'article', url: '/observatoire/qui-recrute-des-actuaires', cible: 'contenu' },
   { nom: 'entreprises', url: '/claim-entreprises.html', cible: 'contenu' },
   { nom: 'observatoire', url: '/claim-observatoire.html', cible: 'contenu' },
   { nom: 'fiche /offre/{slug}', url: '/offre/actuaire-confirme-risques-non-vie', cible: 'contenu' },

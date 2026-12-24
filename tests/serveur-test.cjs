@@ -434,6 +434,20 @@ function servirPoliceInter(res, nom = 'InterVariable.woff2') {
     return;
   }
 
+  /* Articles de l'Observatoire (CLAIM-61). */
+  if (url.pathname.startsWith('/observatoire/')) {
+    const { rendreArticle, cheminArticle } = await import('../src/pages/articles.js');
+    const article = cheminArticle(url.pathname);
+    if (article) {
+      const r = await rendreArticle(article, new Request(`http://${req.headers.host}${url.pathname}`), {
+        ASSETS: { fetch: async (q) => new Response(fs.readFileSync(path.join(RACINE, new URL(q.url).pathname))) },
+      });
+      res.writeHead(r.status, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end((await r.text()).replace(/href="\/fr\//g, 'href="/'));
+      return;
+    }
+  }
+
   /* Fiche autonome. */
   if (url.pathname.startsWith('/offre/') && handlerOffre) {
     const slug = decodeURIComponent(url.pathname.split('/').pop());
