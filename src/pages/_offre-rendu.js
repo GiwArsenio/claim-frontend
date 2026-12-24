@@ -451,7 +451,10 @@ ${resume ? `<meta name="description" content="${echapper(resume)}">` : ''}
 ${resume ? `<meta property="og:description" content="${echapper(resume)}">` : ''}
 ${societe.logo_url
   ? `<meta property="og:image" content="${echapper(societe.logo_url)}">`
-  : `<meta property="og:image" content="${SITE_URL}/assets/og-image.png">`}
+  : `<meta property="og:image" content="${new URL(SITE_URL).origin}/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Claim! — offres d'emploi Actuariat, Data et IA en assurance">`}
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(offre)}</script>
 <style>

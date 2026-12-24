@@ -213,6 +213,30 @@ test('CLAIM-170 — actuaire junior : niveau du site corrigé par le titre, sans
   for (const f of ['index.html', 'job-board.html']) assert.ok(fs.readFileSync(path.join(RACINE, f), 'utf8').includes('href="/actuaire-junior"'), f);
 });
 
+test('CLAIM-42 — pages en construction : un seul H1, hors de Google, sans ancien contenu', async () => {
+  const { html: xml } = await visiter('https://claimyourjob.com/fr/sitemap.xml', page([]));
+  for (const f of ['claim-entreprises.html', 'claim-observatoire.html']) {
+    const html = fs.readFileSync(path.join(RACINE, f), 'utf8');
+    assert.equal((html.match(/<h1[ >]/g) || []).length, 1, f);
+    assert.ok(html.includes('en construction') && html.includes('<meta name="robots" content="noindex, follow">'), f);
+    assert.doesNotMatch(html, /contenu-archive|4 200\+|380 professionnels/, f);
+    assert.ok(!xml.includes(f), `${f} ne doit pas être dans le sitemap`);
+  }
+});
+
+test('CLAIM-42 — image de partage : adresse directe, dimensions et texte déclarés', () => {
+  const pages = fs.readdirSync(RACINE).filter((f) => f.endsWith('.html')).concat('api/offre.js', 'src/pages/_offre-rendu.js');
+  let vues = 0;
+  for (const f of pages) {
+    const s = fs.readFileSync(path.join(RACINE, f), 'utf8');
+    if (!s.includes('og-image.png')) continue;
+    vues += 1;
+    assert.doesNotMatch(s, /\/fr\/assets\/og-image|\$\{SITE_URL\}\/assets\/og-image/, `${f} : adresse redirigée`);
+    for (const p of ['width" content="1200"', 'height" content="630"', 'alt" content="']) assert.ok(s.includes(`og:image:${p}`), `${f} : ${p}`);
+  }
+  assert.ok(vues >= 10, `${vues} pages vues`);
+});
+
 test('CLAIM-171 — actuaire à Paris : filtre de lieu, employeurs cités, alerte sur Paris', async () => {
   const adresse = 'https://claimyourjob.com/fr/actuaire-paris';
   const paris = EMPLOIS.filter((o) => o.ville === 'FR, Paris');

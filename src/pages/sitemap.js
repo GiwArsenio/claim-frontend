@@ -57,11 +57,10 @@ export async function rendreSitemap(env) {
       { url: '/charge-etudes-actuarielles', lastmod: today, priority: '0.8', changefreq: 'daily' },
       { url: '/emploi-actuaire',           lastmod: today, priority: '0.8', changefreq: 'daily' },
       { url: '/stage-actuariat',           lastmod: today, priority: '0.8', changefreq: 'daily' },
-      // Ces deux pages changent rarement. Mieux vaut ne rien déclarer qu'une
-      // date du jour systématiquement fausse : Google apprend à ignorer un
-      // lastmod qui ne bouge jamais vraiment.
-      { url: '/claim-entreprises.html',    priority: '0.7', changefreq: 'weekly'  },
-      { url: '/claim-observatoire.html',   priority: '0.6', changefreq: 'monthly' },
+      // Entreprises et Observatoire sont « en construction » : absentes d'ici et
+      // en noindex jusqu'à leur ouverture (CLAIM-61, CLAIM-62). À les remettre
+      // sans lastmod : une date du jour toujours fausse apprend à Google à
+      // l'ignorer.
     ];
 
     // 4. Pages offres individuelles

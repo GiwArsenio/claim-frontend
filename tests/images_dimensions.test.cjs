@@ -88,7 +88,7 @@ test('A — le scanner voit bien les images (vignettes de villes et gabarits JS)
   const dansJs = TOUTES.filter((b) => b.fichier.endsWith('.js'));
   assert.ok(dansHtml.length >= 2, `${dansHtml.length} <img> trouvés dans les .html`);
   assert.ok(dansJs.length >= 2, `${dansJs.length} <img> trouvés dans les gabarits JS : le scanner est aveugle`);
-  for (const f of ['index.html', 'job-board.html', 'claim-entreprises.html', 'api/offre.js']) {
+  for (const f of ['index.html', 'job-board.html', 'api/offre.js']) {
     assert.ok(TOUTES.some((b) => b.fichier === f), `aucune image vue dans ${f}`);
   }
 });
