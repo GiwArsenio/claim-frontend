@@ -113,8 +113,51 @@ function filtrer(q) {
   if (experience) offres = offres.filter((o) => experience.split(',').includes(o.experience_level));
   const typeVoulu = q.get('company_type');
   if (typeVoulu) offres = offres.filter((o) => typeVoulu.split(',').includes(typeEmployeur(o)));
+  const lieu = q.get('lieu');
+  if (lieu) offres = offres.filter((o) => { const l = lieuOffre(o); return l && (l.zone === lieu || l.slug === lieu); });
 
   return offres;
+}
+
+/* Comme api/lieux.py (CLAIM-157), réduit aux villes des fixtures : Paris, et le
+   reste en région. Aucune offre des fixtures n'est en Île-de-France hors Paris. */
+function lieuOffre(o) {
+  if (!o.city) return null;
+  const slug = sansAccents(o.city).replace(/[^a-z0-9]+/g, '-');
+  return slug === 'paris' ? { zone: 'paris', slug, nom: 'Paris' } : { zone: 'autres-regions', slug, nom: o.city };
+}
+function parLieu() {
+  const employeurs = (offres, max) => {
+    const e = new Map();
+    for (const o of offres) {
+      const slug = o.companies?.slug || o.source;
+      if (!e.has(slug)) e.set(slug, { name: o.companies?.name || o.source, slug, jobs: 0 });
+      e.get(slug).jobs += 1;
+    }
+    return [...e.values()].sort((a, b) => b.jobs - a.jobs).slice(0, max);
+  };
+  const avec = TOUTES.map((o) => [lieuOffre(o), o]).filter(([l]) => l);
+  const paris = avec.filter(([l]) => l.zone === 'paris').map(([, o]) => o);
+  const groupes = new Map();
+  for (const [l, o] of avec) {
+    if (l.zone === 'paris') continue;
+    if (!groupes.has(l.slug)) groupes.set(l.slug, { slug: l.slug, name: l.nom, offres: [] });
+    groupes.get(l.slug).offres.push(o);
+  }
+  const villes = [...groupes.values()].sort((a, b) => b.offres.length - a.offres.length || a.name.localeCompare(b.name));
+  const grandes = villes.filter((v) => v.offres.length >= 4); const petites = villes.filter((v) => v.offres.length < 4);
+  return {
+    jobs: TOUTES.length, min_jobs: 4,
+    paris: { slug: 'paris', jobs: paris.length, tag: 'Sièges & Réassurance', companies: employeurs(paris, 6) },
+    ile_de_france: { slug: 'ile-de-france-hors-paris', jobs: 0, places: [], others: { jobs: 0, names: [] },
+      unspecified: { slug: 'ile-de-france-non-precise', jobs: 0 } },
+    regions: { slug: 'autres-regions', jobs: avec.length - paris.length,
+      places: grandes.map((v) => ({ slug: v.slug, name: v.name, tag: v.slug === 'lyon' ? 'Santé & Courtage' : null,
+        jobs: v.offres.length, companies: employeurs(v.offres, 3) })),
+      others: { jobs: petites.reduce((s, v) => s + v.offres.length, 0), names: petites.slice(0, 4).map((v) => v.name) },
+      unspecified: null },
+    unlocated: TOUTES.length - avec.length,
+  };
 }
 
 /* Comme /stats/published.by_company_type de l'API : par type, les employeurs
@@ -205,6 +248,12 @@ async function traiterAPI(req, res, url) {
       ...(etat.nouvelles7j ? { new_jobs_7d: etat.nouvelles7j } : {}),
       by_company_type: parTypeEmployeur(),
     });
+    return;
+  }
+
+  if (chemin === '/stats/lieux') {
+    if (etat.statsKO) { repondreJSON(res, 500, { detail: 'Stats indisponibles' }); return; }
+    repondreJSON(res, 200, parLieu());
     return;
   }
 

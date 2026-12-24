@@ -599,7 +599,7 @@ html[data-theme="nuit"] select.chip {
   /* Compteurs d'expertise de la recherche guidée (CLAIM-131) : lus sur
      /jobs/facettes ; une expertise sans offre reste cliquable, en retrait. */
   /* Compteur d'offres par expertise (CLAIM-131) : pas d'opacité, le contraste reste celui de la pastille. */
-  .rg-tc { margin-left: .3rem; font-size: .82em; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .rg-tc { margin-left: .3rem; font-size: .75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
   .rg-tag.vide { border-style: dashed; }
 
   /* ── Recherche guidée « Par métier et par business » (CLAIM-130) ─────────
@@ -1289,7 +1289,7 @@ html[data-theme="nuit"] body {
 </section>
 
 <!-- ═══════════════════════════════════════════════════════════════════════
-     RUPTURE 1 — LA MARGE INDEXÉE + RUBAN DE TICKETS (ZÉRO PANNEAU BLANC)
+     RUPTURE 1 — TITRE, TROIS CHIFFRES CÔTE À CÔTE + RUBAN DE TICKETS (ZÉRO PANNEAU BLANC)
      Regroupe « Pourquoi Claim! » (#pq-sources) et « Pour débuter » (#pour-debuter)
      directement sur le papier --champ.
      ═══════════════════════════════════════════════════════════════════════ -->
@@ -1297,7 +1297,6 @@ html[data-theme="nuit"] body {
   <div class="env">
     <div class="marge-grille">
       <aside class="marge-rail">
-        <p class="marge-surtitre">Trois partis pris</p>
         <h2 class="marge-titre" id="titre-pourquoi"><span class="titre-trait">Pourquoi Claim!</span></h2>
         <p class="marge-intro">Ce que Claim! fait pour vous, en trois chiffres.</p>
       </aside>
@@ -1393,110 +1392,34 @@ html[data-theme="nuit"] body {
 </section>
 
 <!-- ═══════════════════════════════════════════════════════════════════════
-     RUPTURE 2 — LE GRAND REGISTRE TABULAIRE (« Partout en France »)
-     Bandeau pleine largeur sur --surface-liste + compteurs en direct de l'API
-     par ville et par branche, sans photos décoratives.
+     RUPTURE 2 — « PARTOUT EN FRANCE » : PARIS, ÎLE-DE-FRANCE, AUTRES RÉGIONS
+     (CLAIM-158, décision du propriétaire du 24/12/2026 sur illustrations)
+     Tout vient de /stats/lieux : nombres, villes d'au moins 4 offres, pastilles
+     et employeurs qui ont des offres. Sans réponse, la section reste cachée.
      ═══════════════════════════════════════════════════════════════════════ -->
-<section class="prop-registre" id="carte-france" aria-labelledby="titre-france">
+<section class="prop-registre" id="carte-france" aria-labelledby="titre-france" hidden>
   <div class="env">
-    <div class="registre-entete">
-      <div class="tete">
-        <div>
-          <h2 class="titre-trait" id="titre-france">Partout en France</h2>
-          <p>Le relevé des offres en assurance, actuariat et data, partout en France.</p>
-        </div>
+    <div class="tete">
+      <div>
+        <h2 class="titre-trait" id="titre-france">Partout en France</h2>
+        <p>Paris, le reste de l'Île-de-France et les autres régions.</p>
       </div>
-      <div class="registre-filtres" role="group" aria-label="Filtrer les bassins par branche">
-        <button type="button" class="reg-pilule" data-reg-branche="" aria-pressed="true">Toutes branches</button>
-        <button type="button" class="reg-pilule" data-reg-branche="IARD" aria-pressed="false">IARD</button>
-        <button type="button" class="reg-pilule" data-reg-branche="Santé-Prévoyance" aria-pressed="false">Santé-Prévoyance</button>
-        <button type="button" class="reg-pilule" data-reg-branche="Épargne-Retraite-Vie" aria-pressed="false">Épargne-Retraite-Vie</button>
+      <a class="lien" href="/job-board.html">Voir toutes les offres →</a>
+    </div>
+    <div class="fr-part" id="fr-part" aria-hidden="true"></div>
+    <div class="fr-trois">
+      <div class="fr-paris">
+        <a class="fr-photo" id="fr-photo" href="/job-board.html?lieu=paris">
+          <!-- Photo : Jacob Diehl, Unsplash (assets/villes/PROVENANCE.json). -->
+          <img src="/assets/villes/paris.jpg" alt="" width="1000" height="667" loading="lazy" decoding="async">
+          <span class="fr-photo-texte"><b class="fr-n" id="fr-paris-n"></b> <span id="fr-paris-mot"></span></span>
+        </a>
+        <p class="fr-eco" id="fr-paris-eco"></p>
       </div>
+      <div class="fr-zone" id="fr-idf"></div>
+      <div class="fr-zone fr-regions" id="fr-regions"></div>
     </div>
-
-    <table class="registre-table" aria-label="Répartition des offres par bassin d'emploi">
-      <thead>
-        <tr>
-          <th scope="col">#</th>
-          <th scope="col">Ville</th>
-          <th scope="col" class="col-bassin">Écosystème local</th>
-          <th scope="col" class="jauge-cell">Poids relatif</th>
-          <th scope="col" class="col-num col-part">Part</th>
-          <th scope="col" class="col-num">Offres actives</th>
-        </tr>
-      </thead>
-      <tbody id="registre-villes-corps">
-        <tr class="ville-ligne" data-ville="Paris" data-tag="Sièges &amp; Réassurance" data-acteurs="AXA, SCOR, Cardif, Generali, Cabinets">
-          <td class="ville-rang">01</td>
-          <td><a class="ville-lien" href="/job-board.html?city=Paris">Paris</a></td>
-          <td class="col-bassin"><span class="etq-bassin">Sièges &amp; Réassurance</span><span class="ville-acteurs">AXA, SCOR, Cardif, Generali, Cabinets</span></td>
-          <td class="jauge-cell"><div class="jauge-rail"><i class="jauge-rempli" style="width:0%"></i></div></td>
-          <td class="col-num col-part ville-part">—</td>
-          <td class="col-num"><span class="ville-total-chiffre ville-n">—</span> <span class="ville-total-unite">offres</span></td>
-        </tr>
-        <tr class="ville-ligne" data-ville="Niort" data-tag="Mutuelles IARD" data-acteurs="Covéa (MAAF), MAIF, MACIF, IMA">
-          <td class="ville-rang">02</td>
-          <td><a class="ville-lien" href="/job-board.html?city=Niort">Niort</a></td>
-          <td class="col-bassin"><span class="etq-bassin">Mutuelles IARD</span><span class="ville-acteurs">Covéa (MAAF), MAIF, MACIF, IMA</span></td>
-          <td class="jauge-cell"><div class="jauge-rail"><i class="jauge-rempli" style="width:0%"></i></div></td>
-          <td class="col-num col-part ville-part">—</td>
-          <td class="col-num"><span class="ville-total-chiffre ville-n">—</span> <span class="ville-total-unite">offres</span></td>
-        </tr>
-        <tr class="ville-ligne" data-ville="Lyon" data-tag="Santé &amp; Courtage" data-acteurs="APRIL, Groupe APICIL, Alptis, Groupama">
-          <td class="ville-rang">03</td>
-          <td><a class="ville-lien" href="/job-board.html?city=Lyon">Lyon</a></td>
-          <td class="col-bassin"><span class="etq-bassin">Santé &amp; Courtage</span><span class="ville-acteurs">APRIL, Groupe APICIL, Alptis, Groupama</span></td>
-          <td class="jauge-cell"><div class="jauge-rail"><i class="jauge-rempli" style="width:0%"></i></div></td>
-          <td class="col-num col-part ville-part">—</td>
-          <td class="col-num"><span class="ville-total-chiffre ville-n">—</span> <span class="ville-total-unite">offres</span></td>
-        </tr>
-        <tr class="ville-ligne" data-ville="Nantes" data-tag="Santé &amp; Bancassurance" data-acteurs="Harmonie Mutuelle, Suravenir, Courtiers">
-          <td class="ville-rang">04</td>
-          <td><a class="ville-lien" href="/job-board.html?city=Nantes">Nantes</a></td>
-          <td class="col-bassin"><span class="etq-bassin">Santé &amp; Bancassurance</span><span class="ville-acteurs">Harmonie Mutuelle, Suravenir, Courtiers</span></td>
-          <td class="jauge-cell"><div class="jauge-rail"><i class="jauge-rempli" style="width:0%"></i></div></td>
-          <td class="col-num col-part ville-part">—</td>
-          <td class="col-num"><span class="ville-total-chiffre ville-n">—</span> <span class="ville-total-unite">offres</span></td>
-        </tr>
-        <tr class="ville-ligne" data-ville="Le Mans" data-tag="Pôle IARD &amp; Vie" data-acteurs="MMA (Covéa), Groupe VYV">
-          <td class="ville-rang">05</td>
-          <td><a class="ville-lien" href="/job-board.html?city=Le%20Mans">Le Mans</a></td>
-          <td class="col-bassin"><span class="etq-bassin">Pôle IARD &amp; Vie</span><span class="ville-acteurs">MMA (Covéa), Groupe VYV</span></td>
-          <td class="jauge-cell"><div class="jauge-rail"><i class="jauge-rempli" style="width:0%"></i></div></td>
-          <td class="col-num col-part ville-part">—</td>
-          <td class="col-num"><span class="ville-total-chiffre ville-n">—</span> <span class="ville-total-unite">offres</span></td>
-        </tr>
-        <tr class="ville-ligne" data-ville="Strasbourg" data-tag="Assurance mutuelle" data-acteurs="Assurances du Crédit Mutuel, Roederer">
-          <td class="ville-rang">06</td>
-          <td><a class="ville-lien" href="/job-board.html?city=Strasbourg">Strasbourg</a></td>
-          <td class="col-bassin"><span class="etq-bassin">Assurance mutuelle</span><span class="ville-acteurs">Assurances du Crédit Mutuel, Roederer</span></td>
-          <td class="jauge-cell"><div class="jauge-rail"><i class="jauge-rempli" style="width:0%"></i></div></td>
-          <td class="col-num col-part ville-part">—</td>
-          <td class="col-num"><span class="ville-total-chiffre ville-n">—</span> <span class="ville-total-unite">offres</span></td>
-        </tr>
-        <tr class="ville-ligne" data-ville="Bordeaux" data-tag="Courtage &amp; Mutuelles" data-acteurs="Bessé, Filhet-Allard, Mutuelles régionales">
-          <td class="ville-rang">07</td>
-          <td><a class="ville-lien" href="/job-board.html?city=Bordeaux">Bordeaux</a></td>
-          <td class="col-bassin"><span class="etq-bassin">Courtage &amp; Mutuelles</span><span class="ville-acteurs">Bessé, Filhet-Allard, Mutuelles régionales</span></td>
-          <td class="jauge-cell"><div class="jauge-rail"><i class="jauge-rempli" style="width:0%"></i></div></td>
-          <td class="col-num col-part ville-part">—</td>
-          <td class="col-num"><span class="ville-total-chiffre ville-n">—</span> <span class="ville-total-unite">offres</span></td>
-        </tr>
-        <tr class="ville-ligne" data-ville="Lille" data-tag="Prévoyance &amp; Épargne" data-acteurs="AG2R La Mondiale, Verspieren, Sogécap">
-          <td class="ville-rang">08</td>
-          <td><a class="ville-lien" href="/job-board.html?city=Lille">Lille</a></td>
-          <td class="col-bassin"><span class="etq-bassin">Prévoyance &amp; Épargne</span><span class="ville-acteurs">AG2R La Mondiale, Verspieren, Sogécap</span></td>
-          <td class="jauge-cell"><div class="jauge-rail"><i class="jauge-rempli" style="width:0%"></i></div></td>
-          <td class="col-num col-part ville-part">—</td>
-          <td class="col-num"><span class="ville-total-chiffre ville-n">—</span> <span class="ville-total-unite">offres</span></td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div class="registre-pied">
-      <span>Chaque ligne ouvre directement la liste des offres filtrée sur le bassin choisi.</span>
-      <a class="btn-corail" id="reg-lien-board" href="/job-board.html">Explorer toutes les offres →</a>
-    </div>
+    <p class="fr-note" id="fr-note"></p>
   </div>
 </section>
 
@@ -2221,91 +2144,76 @@ function criteresRecherche() {
   return { filtres, libelles };
 }
 
-// ── Grand Registre « Partout en France » ────────────────────────────────────
-// Hydrate les 8 bassins depuis l'API (/jobs?limit=1&city=... [&branche=...]).
-// En cas d'erreur réseau, « — » reste affiché : aucun faux chiffre.
+// ── « Partout en France » (CLAIM-158) ───────────────────────────────────────
+// Une seule lecture, /stats/lieux. Le nombre écrit sur une ligne est celui de
+// la page qu'elle ouvre (`lieu=<slug>`). Une erreur laisse la section cachée.
+const LIGNES_VISIBLES_TELEPHONE = 4;
 function brancherVilles() {
   const section = document.getElementById('carte-france');
   if (!section) return;
-  const lignes = [...section.querySelectorAll('.ville-ligne[data-ville]')];
-  const pilules = [...section.querySelectorAll('.reg-pilule[data-reg-branche]')];
-  const lienBoard = document.getElementById('reg-lien-board');
-  let demande = 0;
-  let totalGlobal = null;
-  let actif = false;
-
   const fr = (n) => Number(n).toLocaleString('fr-FR');
-  const compter = (params) => fetch(`${API_BASE}/jobs?limit=1&per_page=1&page=1&${params.toString()}`)
-    .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-    .then((d) => (d && d.pagination && Number.isFinite(d.pagination.total) ? d.pagination.total : null))
-    .catch((e) => { console.error('[accueil] registre villes :', e.message); return null; });
+  const offres = (n) => (n > 1 ? 'offres' : 'offre');
+  const lien = (slug) => `${prefMarche()}/job-board.html?lieu=${encodeURIComponent(slug)}`;
+  // « Covéa (MMA / MAAF / GMF) » → « Covéa », « AXA France » → « AXA » ; « Banque de France » reste.
+  const nomCourt = (nom) => String(nom || '').replace(/ \(.*$/, '').replace(/ \/ /g, ' ').replace(/(?<! de)( en)? France$/, '');
+  const eco = (tag, employeurs, max) => (tag ? `<span class="etq-bassin">${echapper(tag)}</span>` : '')
+    + `<span class="ville-acteurs">${echapper((employeurs || []).slice(0, max).map((e) => nomCourt(e.name)).join(', '))}</span>`;
+  const ligne = (nom, n, detail, slug) => {
+    const dedans = `<span><span class="fr-nom">${echapper(nom)}</span><span class="fr-eco">${detail}</span></span><b>${fr(n)}</b>`;
+    return slug ? `<li><a href="${lien(slug)}">${dedans}</a></li>` : `<li><span class="fr-ligne">${dedans}</span></li>`;
+  };
 
-  async function charger(branche) {
-    const ici = ++demande;
-    if (lienBoard) {
-      lienBoard.href = branche
-        ? `${prefMarche()}/job-board.html?branche=${encodeURIComponent(branche)}`
-        : `${prefMarche()}/job-board.html`;
+  function dessinerZone(cible, zone, texte, nomAutres) {
+    cible.hidden = !zone || !zone.jobs;
+    if (cible.hidden) return;
+    const lignes = zone.places.map((p) => ligne(p.name, p.jobs, eco(p.tag, p.companies, 2), p.slug));
+    if (zone.others.jobs) {
+      const noms = zone.others.names.slice(0, 3);
+      lignes.push(ligne(nomAutres, zone.others.jobs,
+        `<span class="ville-acteurs">${echapper(noms.join(', '))}${zone.others.names.length > 3 ? '…' : ''}</span>`));
     }
-    const baseParams = new URLSearchParams();
-    if (branche) baseParams.set('branche', branche);
-
-    const [totalBranche, ...comptes] = await Promise.all([
-      compter(baseParams),
-      ...lignes.map((tr) => {
-        const p = new URLSearchParams(baseParams);
-        p.set('city', tr.dataset.ville);
-        return compter(p);
-      }),
-    ]);
-    if (ici !== demande) return;
-
-    const valides = comptes.filter((n) => n !== null);
-    if (!valides.length) return;
-    if (!branche && totalBranche !== null) totalGlobal = totalBranche;
-    const denom = (totalBranche && totalBranche > 0) ? totalBranche : (totalGlobal || Math.max(...valides, 1));
-    const maxSqrt = Math.max(...valides.map((n) => Math.sqrt(n)), 1);
-
-    lignes.forEach((tr, i) => {
-      const n = comptes[i];
-      const lien = tr.querySelector('.ville-lien');
-      if (lien) {
-        const u = new URLSearchParams({ city: tr.dataset.ville });
-        if (branche) u.set('branche', branche);
-        lien.href = `${prefMarche()}/job-board.html?${u.toString()}`;
-      }
-      if (n === null) return;
-      const elN = tr.querySelector('.ville-n');
-      const elUnite = tr.querySelector('.ville-total-unite');
-      const elPart = tr.querySelector('.ville-part');
-      const jauge = tr.querySelector('.jauge-rempli');
-      if (elN) elN.textContent = fr(n);
-      if (elUnite) elUnite.textContent = n > 1 ? 'offres' : 'offre';
-      if (elPart) elPart.textContent = n === 0 ? '0 %' : `${Math.max(1, Math.round((n / denom) * 100))} %`;
-      if (jauge) {
-        const w = n === 0 ? 0 : Math.max(8, Math.round((Math.sqrt(n) / maxSqrt) * 100));
-        jauge.style.width = `${w}%`;
-      }
-    });
+    if (zone.unspecified && zone.unspecified.jobs) {
+      lignes.push(ligne('Sans commune indiquée', zone.unspecified.jobs,
+        '<span class="ville-acteurs">L\'annonce dit seulement «&nbsp;Île-de-France&nbsp;».</span>', zone.unspecified.slug));
+    }
+    const pliees = lignes.length - LIGNES_VISIBLES_TELEPHONE;
+    const plier = pliees > 1;
+    cible.innerHTML = `<h3 class="fr-titre"><a href="${lien(zone.slug)}"><b class="fr-n">${fr(zone.jobs)}</b> <span>${offres(zone.jobs)} ${texte}</span></a></h3>`
+      + `<ul class="fr-liste${plier ? ' fr-pliee' : ''}">${lignes.join('')}</ul>`
+      + (plier ? `<button type="button" class="fr-plus" aria-expanded="false">Afficher les ${pliees} autres lignes</button>` : '');
+    const bouton = cible.querySelector('.fr-plus');
+    if (bouton) {
+      bouton.addEventListener('click', () => {
+        const liste = cible.querySelector('.fr-liste');
+        const ouvrir = liste.classList.contains('fr-pliee');
+        liste.classList.toggle('fr-pliee', !ouvrir);
+        bouton.setAttribute('aria-expanded', String(ouvrir));
+        bouton.textContent = ouvrir ? 'Réduire la liste' : `Afficher les ${pliees} autres lignes`;
+      });
+    }
   }
 
-  pilules.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      pilules.forEach((b) => b.setAttribute('aria-pressed', 'false'));
-      btn.setAttribute('aria-pressed', 'true');
-      actif = true;
-      charger(btn.dataset.regBranche || '');
-    });
-  });
-
-  if (!('IntersectionObserver' in window)) { charger(''); return; }
-  const obs = new IntersectionObserver((entrees) => {
-    if (!entrees.some((e) => e.isIntersecting) || actif) return;
-    obs.disconnect();
-    actif = true;
-    charger('');
-  }, { rootMargin: '400px 0px' });
-  obs.observe(section);
+  fetch(`${API_BASE}/stats/lieux`)
+    .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    .then((d) => {
+      const zones = [d.paris, d.ile_de_france, d.regions];
+      if (!zones.some((z) => z && z.jobs)) return;
+      document.getElementById('fr-part').innerHTML = zones
+        .map((z, i) => (z && z.jobs ? `<i class="fr-p${i}" style="flex:${Number(z.jobs)}"></i>` : '')).join('');
+      const paris = section.querySelector('.fr-paris');
+      paris.hidden = !d.paris.jobs;
+      document.getElementById('fr-photo').href = lien(d.paris.slug);
+      document.getElementById('fr-paris-n').textContent = fr(d.paris.jobs);
+      document.getElementById('fr-paris-mot').textContent = `${offres(d.paris.jobs)} à Paris`;
+      document.getElementById('fr-paris-eco').innerHTML = eco(d.paris.tag, d.paris.companies, 6);
+      dessinerZone(document.getElementById('fr-idf'), d.ile_de_france, 'en Île-de-France, hors Paris', 'Autres communes');
+      dessinerZone(document.getElementById('fr-regions'), d.regions, 'dans les autres régions', 'Autres villes');
+      const n = Number(d.unlocated) || 0;
+      document.getElementById('fr-note').textContent = 'Les villes comptent aussi leurs communes voisines.'
+        + (n ? ` ${fr(n)} ${n > 1 ? "offres n'indiquent" : "offre n'indique"} pas de lieu précis.` : '');
+      section.hidden = false;
+    })
+    .catch((e) => console.error('[accueil] offres par lieu :', e.message));
 }
 
 function brancherAlerteRecherche() {
