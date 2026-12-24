@@ -4,6 +4,7 @@
 //   /fr/emploi-actuaire   Emploi actuaire : CDI et CDD (CLAIM-165)
 //   /fr/charge-etudes-actuarielles   Chargé d'études actuarielles : CDI et CDD (CLAIM-169)
 //   /fr/actuaire-junior   Actuaire junior : premiers postes, hors stages (CLAIM-170)
+//   /fr/actuaire-paris   Actuaire à Paris : CDI et CDD (CLAIM-171)
 //
 // Une page = une entrée de LISTES (adresse, filtre, textes). Le gabarit commun
 // est stage-actuariat.html, à la racine du dépôt comme les autres pages : même
@@ -40,7 +41,8 @@ function estPremierPoste(o) {
 
 // `genre` accorde « relevés / relevées » ; `contrat` ajoute le contrat sur les cartes ;
 // `annonce` le dit dans l'introduction ; `board` : filtre de la page des offres et de
-// l'alerte s'il diffère de `filtre`.
+// l'alerte s'il diffère de `filtre` ; `uneVille` : la page est déjà celle d'une ville,
+// le titre ne dit pas « en France » et le résumé cite les employeurs.
 export const LISTES = {
   '/stage-actuariat': {
     filtre: 'contract=stage&specialty=actuariat',
@@ -75,6 +77,7 @@ export const LISTES = {
     voirAussi: [
       ['/charge-etudes-actuarielles', "Chargé d'études actuarielles"],
       ['/actuaire-junior', 'Actuaire junior'],
+      ['/actuaire-paris', 'Actuaire à Paris'],
       ['/stage-actuariat', 'Stages en actuariat'],
       ['/job-board.html?contract=cdi&specialty=ia_data', 'CDI en data et IA'],
       ['/job-board.html', 'Toutes les offres'],
@@ -96,6 +99,7 @@ export const LISTES = {
     recruteurs: "Qui recrute des chargés d'études",
     voirAussi: [
       ['/emploi-actuaire', "Emplois d'actuaire en CDI et CDD"],
+      ['/actuaire-junior', 'Actuaire junior'],
       ['/stage-actuariat', 'Stages en actuariat'],
       ['/job-board.html', 'Toutes les offres'],
     ],
@@ -118,6 +122,24 @@ export const LISTES = {
       ['/charge-etudes-actuarielles', "Chargé d'études actuarielles"],
       ['/emploi-actuaire', "Emplois d'actuaire en CDI et CDD"],
       ['/job-board.html?contract=cdi,cdd&experience=junior&specialty=ia_data', 'Premiers postes en data et IA'],
+      ['/job-board.html', 'Toutes les offres'],
+    ],
+  },
+  '/actuaire-paris': {
+    filtre: 'contract=cdi,cdd&lieu=paris&specialty=actuariat',
+    nom: 'Actuaire à Paris', titre: 'Actuaire à Paris',
+    mot: 'offre', genre: 'f', sujet: "d'emploi en actuariat à Paris, en CDI et CDD,", contrat: true, annonce: ' à Paris, en CDI et CDD,', uneVille: true,
+    precision: 'Études actuarielles, tarification, provisionnement, réassurance et souscription technique.',
+    vide: "Aucune offre d'emploi en actuariat n'est ouverte à Paris aujourd'hui.",
+    panne: 'La liste des offres est momentanément indisponible.',
+    resumeVide: "Les offres d'emploi en actuariat à Paris relevées sur les sites carrières des employeurs de l'assurance.",
+    comparer: 'Comparer ces offres',
+    alerte: ['Recevez les nouvelles offres', "Un e-mail avec les nouvelles offres d'emploi en actuariat à Paris, chaque matin ou une fois par semaine."],
+    recruteurs: 'Qui recrute à Paris',
+    voirAussi: [
+      ['/job-board.html?contract=cdi,cdd&lieu=ile-de-france-hors-paris&specialty=actuariat', 'Actuariat en Île-de-France, hors Paris'],
+      ['/emploi-actuaire', "Emplois d'actuaire dans toute la France"],
+      ['/actuaire-junior', 'Actuaire junior'],
       ['/job-board.html', 'Toutes les offres'],
     ],
   },
@@ -238,8 +260,9 @@ ${donnees ? `<script type="application/ld+json">${JSON.stringify(donnees).replac
   const enFrance = !offres.some((o) => /^(?!FR)[A-Z]{2}\s*,/.test(o.ville || ''));
   const accord = (m) => m + (liste.genre === 'f' ? 'e' : '') + (n > 1 ? 's' : '');
   const chez = `chez ${pluriel(employeurs.length, 'employeur')}`;
-  const titre = `${liste.titre} : ${pluriel(n, 'offre')}${enFrance ? ' en France' : ''} | Claim!`;
-  const resume = `${pluriel(n, liste.mot)} ${liste.sujet} ${chez} : ${villes.slice(0, 4).map((v) => v.nom).join(', ')}${villes.length > 4 ? '…' : '.'} Offres relevées chaque matin sur les sites carrières des employeurs.`;
+  const titre = `${liste.titre} : ${pluriel(n, 'offre')}${enFrance && !liste.uneVille ? ' en France' : ''} | Claim!`;
+  const cites = liste.uneVille ? employeurs : villes;
+  const resume = `${pluriel(n, liste.mot)} ${liste.sujet} ${chez} : ${cites.slice(0, 4).map((v) => v.nom).join(', ')}${cites.length > 4 ? '…' : '.'} Offres relevées chaque matin sur les sites carrières des employeurs.`;
   const element = (position, name, item) => ({ '@type': 'ListItem', position, name, item });
   const donnees = [{
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
