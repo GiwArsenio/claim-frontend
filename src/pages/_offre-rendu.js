@@ -83,8 +83,16 @@ function blocCompetences(job) {
 // renvoyait avec cette valeur : elles s'affichent « Actuariat ».
 const LABELS_SPECIALITE = {
   actuariat: 'Actuariat', ia_data: 'IA / Data',
-  souscription_technique: 'Actuariat', autre: 'Autre',
+  souscription_technique: 'Actuariat', autre: 'Métiers voisins',
 };
+
+// « autre » n'est pas « publiable » pour l'API, mais se dit : « Métiers voisins »
+// (CLAIM-161). Il faut que l'offre ait été classée.
+function specialitePubliee(job) {
+  if (!job.jev_specialty) return false;
+  if (job.jev_specialty === 'autre') return job.jev_curation_status === 'done';
+  return Boolean(job.jev_publishable && job.jev_publishable.specialty);
+}
 
 // Expertises et branches : des listes de libellés déjà prêts à afficher. Une
 // API plus ancienne ne les envoie pas : on n'affiche alors rien.
@@ -186,7 +194,7 @@ export async function construire(job, urlCanonique) {
     if (villeSeule) p.set('city', villeSeule);
     if (contrat && contrat !== 'autre') p.set('contract', contrat);
     const publie = job.jev_publishable || {};
-    if (publie.specialty && job.jev_specialty && job.jev_specialty !== 'autre') p.set('specialty', job.jev_specialty);
+    if (specialitePubliee(job)) p.set('specialty', job.jev_specialty);
     if (publie.experience && job.jev_experience && job.jev_experience !== 'not_specified') p.set('experience', job.jev_experience);
     const q = p.toString();
     return `/job-board.html${q ? `?${q}` : ''}#alerte`;
@@ -241,7 +249,7 @@ export async function construire(job, urlCanonique) {
   if (teletravail) faits.push(fait('teletravail', 'Télétravail', teletravail));
   // Avantages (CLAIM-140, 18/12/2026) : sur la ligne d'infos, un élément par avantage.
   listeLibelles(job.avantages).forEach((x) => faits.push(fait('gift', 'Avantage', x)));
-  if (job.jev_publishable && job.jev_publishable.specialty && job.jev_specialty) {
+  if (specialitePubliee(job)) {
     pastilles.push(`<span class="pastille pastille-specialite">${echapper(LABELS_SPECIALITE[job.jev_specialty] || job.jev_specialty)}</span>`);
   }
   // Pastilles (CLAIM-140) : métier, puis business, puis expertises.

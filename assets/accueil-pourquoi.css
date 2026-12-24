@@ -306,7 +306,6 @@ html[data-theme="nuit"] .fr-part .fr-p1 { background: var(--teal-aplat-survol); 
   text-decoration: none;
 }
 .fr-titre .fr-n { color: var(--teal-texte); }
-.fr-regions .fr-titre .fr-n { color: var(--corail-vif); }
 .fr-titre a:hover span,
 .fr-liste a:hover .fr-nom { text-decoration: underline; }
 .fr-photo:focus-visible,
@@ -347,17 +346,21 @@ html[data-theme="nuit"] .fr-part .fr-p1 { background: var(--teal-aplat-survol); 
   display: none;
   appearance: none;
   width: 100%;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--teal-texte);
+  min-height: 46px;
+  margin-top: .8rem;
+  padding: .3rem .8rem;
+  /* Bouton corail, comme les autres « Voir », « Afficher », « Préciser » (CLAIM-161). */
+  border: 1px solid var(--corail-vif);
+  border-radius: var(--r-m);
+  background: var(--surface);
+  color: var(--corail-vif);
   font: inherit;
   font-size: .9375rem;
   font-weight: 700;
-  text-align: left;
+  text-align: center;
   cursor: pointer;
 }
+.fr-plus:hover { background: var(--corail-pale); }
 .fr-note {
   margin: 1.1rem 0 0;
   font-size: .8125rem;

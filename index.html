@@ -246,6 +246,10 @@ html[data-theme="nuit"] select.chip {
   .lien { font-size: .875rem; font-weight: 700; text-decoration: none; display: inline-block; padding: .4rem 0;
              max-width: 100%; overflow-wrap: anywhere; }
   .lien:hover { text-decoration: underline; }
+  /* « Voir toutes les offres » : texte et cadre corail (CLAIM-161, 24/12/2026). */
+  .lien--bouton { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 46px;
+                  padding: .55rem 1rem; border: 1px solid var(--corail-vif); border-radius: var(--r-m);
+                  background: var(--surface); color: var(--corail-vif); }
 
   /* ── OFFRES ──
      Les cartes reprennent celles du board, trait pour trait : tuile de logo,
@@ -624,9 +628,9 @@ html[data-theme="nuit"] select.chip {
                      letter-spacing: .06em; text-transform: uppercase; color: var(--gris-texte);
                      margin-top: .2rem; }
   .rg-bouton { display: inline-flex; align-items: center; justify-content: center; gap: .7rem;
-               padding: .85rem 1.3rem; border-radius: var(--r-m); background: var(--teal-fond);
-               color: var(--blanc); font-weight: 800; text-decoration: none; white-space: nowrap; }
-  .rg-bouton:hover { background: var(--teal); }
+               padding: .85rem 1.3rem; border: 1px solid var(--corail-vif); border-radius: var(--r-m);
+               background: var(--surface); color: var(--corail-vif); font-weight: 800; text-decoration: none; white-space: nowrap; }
+  .rg-bouton:hover, .deplier:hover, .lien--bouton:hover { background: var(--corail-pale); text-decoration: none; }
   .rg-bouton:focus-visible, .rg-choix:focus-visible, .rg-tag:focus-visible {
     outline: 2px solid var(--teal); outline-offset: 2px; }
   .rg-fleche { width: .5rem; height: .5rem; border-top: 2px solid currentColor;
@@ -648,8 +652,8 @@ html[data-theme="nuit"] select.chip {
      page des offres. Au bureau, tout est affiché et il reste caché. */
   .deplier { display: none; appearance: none; align-items: center; justify-content: center; width: 100%;
              box-sizing: border-box; min-height: 46px; margin-top: .8rem; padding: .3rem .8rem;
-             border: 1px solid var(--teal-bord); border-radius: var(--r-m); background: var(--surface);
-             color: var(--teal-texte); font: inherit; font-size: .9375rem; font-weight: 700;
+             border: 1px solid var(--corail-vif); border-radius: var(--r-m); background: var(--surface);
+             color: var(--corail-vif); font: inherit; font-size: .9375rem; font-weight: 700;
              text-decoration: none; cursor: pointer; }
   .deplier:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
   @media (max-width: 768px) {
@@ -1173,7 +1177,7 @@ html[data-theme="nuit"] body {
       <ul class="releve-pastilles" aria-label="Répartition des offres par spécialité">
         <li><span class="releve-pt" aria-hidden="true"></span><span class="releve-nom">Actuariat</span><b class="n attente" data-nombre="actuariat">—</b></li>
         <li><span class="releve-pt" aria-hidden="true"></span><span class="releve-nom">IA / Data</span><b class="n attente" data-nombre="ia_data">—</b></li>
-        <li><span class="releve-pt" aria-hidden="true"></span><span class="releve-nom">Autres offres</span><b class="n attente" data-nombre="autres">—</b></li>
+        <li><span class="releve-pt" aria-hidden="true"></span><span class="releve-nom">Métiers voisins</span><b class="n attente" data-nombre="autres">—</b></li>
       </ul>
     </div>
    </aside>
@@ -1199,7 +1203,7 @@ html[data-theme="nuit"] body {
         <h2 class="titre-trait">Parmi les dernières offres</h2>
         <p id="compte-offres">Chargement…</p>
       </div>
-      <a class="lien" href="/job-board.html" id="lien-board">Voir toutes les offres →</a>
+      <a class="lien lien--bouton" href="/job-board.html" id="lien-board">Voir toutes les offres →</a>
     </div>
     <div class="grille" id="liste" aria-busy="true" tabindex="-1">
       <div class="vide">Chargement des offres…</div>
@@ -1320,7 +1324,7 @@ html[data-theme="nuit"] body {
     <div class="marge-grille">
       <aside class="marge-rail">
         <h2 class="marge-titre" id="titre-pourquoi"><span class="titre-trait">Pourquoi Claim!</span></h2>
-        <p class="marge-intro">Ce que Claim! fait pour vous, en trois chiffres.</p>
+        <p class="marge-intro">Tout le métier relevé à la source chaque matin, posé sans détour ni annonces parasites.</p>
       </aside>
 
       <div class="pourquoi-corps">
@@ -1328,24 +1332,24 @@ html[data-theme="nuit"] body {
              il n'est jamais écrit en dur. Sans réponse, le tiret d'attente reste. -->
         <div class="marge-chapitres pourquoi-chiffres">
           <div class="pourquoi-chiffre chapitre-item">
-            <p class="pourquoi-n"><span id="pq-sources" class="attente" data-surligne>—</span></p>
+            <p class="pourquoi-n"><span id="pq-sources" class="attente">—</span></p>
             <div>
               <h3>sources relevées une par une</h3>
               <p>Y compris les sites carrières que les agrégateurs laissent de côté. L'offre d'un assureur régional y figure comme celle d'un grand groupe.</p>
             </div>
           </div>
           <div class="pourquoi-chiffre chapitre-item">
-            <p class="pourquoi-n"><span class="surligne">7 j/7</span></p>
+            <p class="pourquoi-n">7 j/7</p>
             <div>
               <h3>un relevé chaque matin</h3>
               <p>La collecte tourne avant l'ouverture. Une offre retirée par l'employeur quitte Claim! le lendemain, pas dans trois semaines.</p>
             </div>
           </div>
           <div class="pourquoi-chiffre chapitre-item">
-            <p class="pourquoi-n"><span class="surligne">2</span></p>
+            <p class="pourquoi-n">2</p>
             <div>
-              <h3>spécialités, et rien d'autre</h3>
-              <p>Actuariat et IA / Data. Le tri est fait à la collecte : vous n'avez pas à le refaire à la main.</p>
+              <h3>spécialités, et leurs métiers voisins</h3>
+              <p>Actuariat et IA / Data, plus quelques offres en risque, finance et quantitatif. Le tri est fait à la collecte : vous n'avez pas à le refaire à la main.</p>
             </div>
           </div>
         </div>
@@ -1425,9 +1429,9 @@ html[data-theme="nuit"] body {
     <div class="tete">
       <div>
         <h2 class="titre-trait" id="titre-france">Partout en France</h2>
-        <p>Paris, le reste de l'Île-de-France et les autres régions.</p>
+        <p>Les offres des sièges franciliens jusqu'aux mutuelles niortaises, et aux pôles régionaux.</p>
       </div>
-      <a class="lien" href="/job-board.html">Voir toutes les offres →</a>
+      <a class="lien lien--bouton" href="/job-board.html">Voir toutes les offres →</a>
     </div>
     <div class="fr-part" id="fr-part" aria-hidden="true"></div>
     <div class="fr-trois">
@@ -1622,14 +1626,15 @@ const couleur = (slug) => (annuaire ? annuaire.couleurEntreprise(slug) : 'var(--
 // pas publiable n'est jamais présentée comme un attribut de l'offre.
 // « souscription_technique » : ancienne valeur, devenue une expertise d'Actuariat (13/12/2026).
 const SPECIALITES_CARTE = { actuariat: 'Actuariat', ia_data: 'IA / Data',
-                            souscription_technique: 'Actuariat', autre: 'Autre' };
+                            souscription_technique: 'Actuariat', autre: 'Métiers voisins' };
 const EXPERIENCES_CARTE = { junior: 'Junior', confirmed: 'Confirmé', senior: 'Senior', lead: 'Lead' };
 
 
 function labelSpecialite(j) {
-  if (j.jev_curation_status !== 'done' || !(j.jev_publishable || {}).specialty) return '';
   const code = j.jev_specialty;
-  return code && code !== 'autre' ? (SPECIALITES_CARTE[code] || code) : '';
+  // « autre » : ni Actuariat ni IA / Data, mais un métier voisin (CLAIM-161).
+  if (j.jev_curation_status !== 'done' || !(code === 'autre' || (j.jev_publishable || {}).specialty)) return '';
+  return code ? (SPECIALITES_CARTE[code] || code) : '';
 }
 
 function labelExperience(j) {
@@ -1860,7 +1865,7 @@ async function chargerChiffres() {
   // Répartition par spécialité. La jauge se mesure sur le TOTAL des offres en
   // ligne : la somme des deux spécialités peut lui être inférieure (offres pas
   // encore classées), et ne doit jamais passer pour le total. La dernière part,
-  // « Pas encore classées », rend cet écart lisible. Chaque part est un angle
+  // « Métiers voisins », rend cet écart lisible. Chaque part est un angle
   // de la demi-jauge (180°) que la feuille accueil-releve.css transforme en
   // bande ; le script ne pose que des nombres.
   const total = Number(stats.jobs_online);
@@ -1896,7 +1901,7 @@ async function chargerChiffres() {
       // Le texte dit ce que la jauge montre : l'information ne dépend pas de la couleur.
       arc.setAttribute('aria-label', 'Répartition des offres par spécialité : '
         + `actuariat ${nombre(valeurs.actuariat || 0)}, IA / Data ${nombre(valeurs.ia_data || 0)}, `
-        + `pas encore classées ${nombre(valeurs.autres)}`);
+        + `métiers voisins ${nombre(valeurs.autres)}`);
     }
   }
 
@@ -2092,11 +2097,11 @@ function brancherDebuter() {
                                         total(`${lien.dataset.api}&specialty=ia_data`)]);
       if (a === null || i === null || a + i === 0) return;
       // Le détail atteint le total (19/12/2026) : les offres ni Actuariat ni IA / Data sont
-      // comptées en « Autres ». Espaces insécables : un libellé ne se coupe pas en fin de ligne.
+      // comptées en « Métiers voisins ». Espaces insécables : un libellé ne se coupe pas en fin de ligne.
       const autres = n - a - i;
       const nb = '\u00a0';
       detail.textContent = [`Actuariat${nb}${fr(a)}`, `IA${nb}/${nb}Data${nb}${fr(i)}`]
-        .concat(autres > 0 ? [`Autres${nb}${fr(autres)}`] : []).join(' · ');
+        .concat(autres > 0 ? [`Métiers${nb}voisins${nb}${fr(autres)}`] : []).join(' · ');
     });
   };
   if (!('IntersectionObserver' in window)) { charger(); return; }

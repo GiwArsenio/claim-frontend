@@ -10,11 +10,11 @@ const aide = require('./aide-parcours.cjs');
 const BUREAU = { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false };
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
-const TITRES = ['sources relevées une par une', 'un relevé chaque matin', 'spécialités, et rien d\'autre'];
+const TITRES = ['sources relevées une par une', 'un relevé chaque matin', 'spécialités, et leurs métiers voisins'];
 const TEXTES = [
   'Y compris les sites carrières que les agrégateurs laissent de côté. L\'offre d\'un assureur régional y figure comme celle d\'un grand groupe.',
   'La collecte tourne avant l\'ouverture. Une offre retirée par l\'employeur quitte Claim! le lendemain, pas dans trois semaines.',
-  'Actuariat et IA / Data. Le tri est fait à la collecte : vous n\'avez pas à le refaire à la main.',
+  'Actuariat et IA / Data, plus quelques offres en risque, finance et quantitatif. Le tri est fait à la collecte : vous n\'avez pas à le refaire à la main.',
 ];
 const CHIFFRES = ['23', '7 j/7', '2'];
 
@@ -90,6 +90,7 @@ for (const [nom, format] of [['bureau 1440 px', BUREAU], ['téléphone 390 px', 
           assert.deepEqual(m.h3, TITRES);
           assert.deepEqual(m.paragraphes, TEXTES);
           assert.deepEqual(m.chiffres, CHIFFRES);
+          assert.equal(await page.locator('.pourquoi-n .surligne').count(), 0, 'chiffres sans trait (CLAIM-161)');
           assert.equal(m.deborde, false);
           assert.ok(m.corpsSousRail, 'le titre est au-dessus des trois chiffres');
           assert.equal(m.largeur[0], m.largeur[1], 'les chiffres prennent toute la largeur');
