@@ -642,6 +642,25 @@ html[data-theme="nuit"] select.chip {
   .rg-expertises .rg-etiquette { display: block; margin-bottom: .6rem; }
   .rg-tags { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 0; padding: 0; }
   .rg-tags[hidden] { display: none; }
+
+  /* ── Accueil raccourci au téléphone (CLAIM-159, 24/12/2026) ──────────────
+     Ce bouton n'existe qu'au téléphone : il ouvre la suite d'une liste, ou la
+     page des offres. Au bureau, tout est affiché et il reste caché. */
+  .deplier { display: none; appearance: none; align-items: center; justify-content: center; width: 100%;
+             box-sizing: border-box; min-height: 46px; margin-top: .8rem; padding: .3rem .8rem;
+             border: 1px solid var(--teal-bord); border-radius: var(--r-m); background: var(--surface);
+             color: var(--teal-texte); font: inherit; font-size: .9375rem; font-weight: 700;
+             text-decoration: none; cursor: pointer; }
+  .deplier:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  @media (max-width: 768px) {
+    .deplier:not([hidden]):not(.deplier-types) { display: flex; }
+    #liste .oc:nth-child(n+4), #lien-board, .rg-expertises.repliee > :not(.deplier) { display: none; }
+    .rg-expertises.repliee .deplier { margin-top: 0; }
+  }
+  @media (max-width: 640px) {
+    .deplier-types:not([hidden]) { display: flex; }
+    .qr-graphe.repliee li:nth-child(n+6) { display: none; }
+  }
   .rg-tag { appearance: none; cursor: pointer; padding: .32rem .72rem; border: 1px solid var(--teal-bord);
             border-radius: 9999px; background: var(--teal-pale); color: var(--teal-texte);
             font: inherit; font-size: .8125rem; font-weight: 600; }
@@ -1185,6 +1204,8 @@ html[data-theme="nuit"] body {
     <div class="grille" id="liste" aria-busy="true" tabindex="-1">
       <div class="vide">Chargement des offres…</div>
     </div>
+    <!-- Téléphone seulement (CLAIM-159) : trois offres, puis ce bouton. -->
+    <a class="deplier" id="toutes-offres" href="/job-board.html">Voir toutes les offres →</a>
   </div>
 </section>
 
@@ -1259,7 +1280,8 @@ html[data-theme="nuit"] body {
         <button class="rg-choix" type="button" data-choix="b" data-valeur="Santé-Prévoyance" aria-pressed="false">Santé-Prévoyance</button>
         <button class="rg-choix" type="button" data-choix="b" data-valeur="Épargne-Retraite-Vie" aria-pressed="false">Épargne-Retraite-Vie</button>
       </div>
-      <div class="rg-expertises" role="group" aria-label="Expertise (facultatif)">
+      <div class="rg-expertises repliee" id="rg-expertises" role="group" aria-label="Expertise (facultatif)">
+        <button class="deplier" id="rg-deplier" type="button" aria-expanded="false" aria-controls="rg-expertises">Préciser une expertise</button>
         <span class="rg-etiquette" aria-hidden="true">Expertise (facultatif, un clic de plus pour l'enlever)</span>
       <ul class="rg-tags" data-metier="actuariat"><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Tarification / Pricing" aria-pressed="false">Tarification / Pricing</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Provisionnement / Réserves" aria-pressed="false">Provisionnement / Réserves</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="ALM" aria-pressed="false">ALM</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Réassurance" aria-pressed="false">Réassurance</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Solvabilité II" aria-pressed="false">Solvabilité II</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="IFRS 17 / IFRS 9" aria-pressed="false">IFRS 17 / IFRS 9</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Modélisation / Modèle interne" aria-pressed="false">Modélisation / Modèle interne</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="ERM / Gestion des risques" aria-pressed="false">ERM / Gestion des risques</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Souscription technique" aria-pressed="false">Souscription technique</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Pilotage technique / rentabilité" aria-pressed="false">Pilotage technique / rentabilité</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Risques catastrophes / climat" aria-pressed="false">Risques catastrophes / climat</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Conception de produits" aria-pressed="false">Conception de produits</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Avantages sociaux" aria-pressed="false">Avantages sociaux</button></li></ul>
       <ul class="rg-tags" data-metier="ia_data" hidden><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Data analyst / BI" aria-pressed="false">Data analyst / BI</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Data scientist" aria-pressed="false">Data scientist</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Data engineer" aria-pressed="false">Data engineer</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="ML engineer / MLOps" aria-pressed="false">ML engineer / MLOps</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="IA générative / LLM" aria-pressed="false">IA générative / LLM</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Gouvernance et qualité des données" aria-pressed="false">Gouvernance et qualité des données</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Architecture data" aria-pressed="false">Architecture data</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Développeur IA / data" aria-pressed="false">Développeur IA / data</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Stratégie et conseil data et IA" aria-pressed="false">Stratégie et conseil data et IA</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Chef de projet / Product Owner data" aria-pressed="false">Chef de projet / Product Owner data</button></li><li><button class="rg-tag" type="button" data-choix="e" data-valeur="Quant / modélisation financière" aria-pressed="false">Quant / modélisation financière</button></li></ul>
@@ -1387,6 +1409,7 @@ html[data-theme="nuit"] body {
         </div>
       </div>
       <ul class="qr-graphe" id="qr-graphe" aria-label="Offres par type d'employeur" hidden></ul>
+      <button class="deplier deplier-types" id="qr-deplier" type="button" aria-expanded="false" aria-controls="qr-graphe" hidden></button>
     </div>
   </div>
 </section>
@@ -1394,8 +1417,8 @@ html[data-theme="nuit"] body {
 <!-- ═══════════════════════════════════════════════════════════════════════
      RUPTURE 2 — « PARTOUT EN FRANCE » : PARIS, ÎLE-DE-FRANCE, AUTRES RÉGIONS
      (CLAIM-158, décision du propriétaire du 24/12/2026 sur illustrations)
-     Tout vient de /stats/lieux : nombres, villes d'au moins 4 offres, pastilles
-     et employeurs qui ont des offres. Sans réponse, la section reste cachée.
+     Tout vient de /stats/lieux : nombres, villes d'au moins 4 offres et
+     pastilles, sans nom d'employeur (CLAIM-159). Sans réponse, la section reste cachée.
      ═══════════════════════════════════════════════════════════════════════ -->
 <section class="prop-registre" id="carte-france" aria-labelledby="titre-france" hidden>
   <div class="env">
@@ -1500,6 +1523,11 @@ html[data-theme="nuit"] body {
         </details>
       </div>
     </div>
+
+    <script>
+      // Au téléphone, toutes les questions sont fermées à l'arrivée (CLAIM-159).
+      if (window.matchMedia('(max-width: 768px)').matches) document.querySelector('#faq details[open]').open = false;
+    </script>
 
     <div class="colophon-contact" id="contact">
       <div>
@@ -1805,6 +1833,9 @@ async function chargerChiffres() {
   };
 
   poser(document.getElementById('f-offres'), nombre(stats.jobs_online));
+  if (stats.jobs_online > 1) {
+    document.getElementById('toutes-offres').textContent = `Voir les ${nombre(stats.jobs_online)} offres →`;
+  }
   poser(document.getElementById('f-employeurs'), nombre(stats.companies_hiring));
   if (stats.sources_tracked) {
     poser(document.getElementById('f-sources'), nombre(stats.sources_tracked));
@@ -1929,14 +1960,21 @@ async function chargerOffres(apresReessai) {
     // Le compte annonce ce qui est montré : le nombre d'offres et celui des
     // employeurs, qui sont ici le même — c'est la règle. Il ne le promet que
     // s'il est vrai, un employeur pouvant manquer de fiches distinctes.
-    const employeurs = new Set(offres.map((j) =>
-      (j.companies || {}).slug || j.source || '')).size;
-    compteEl.textContent =
-      offres.length > 1
-        ? (employeurs === offres.length
-            ? `${offres.length} offres récentes, ${employeurs} employeurs différents.`
-            : `${offres.length} offres récentes de ${employeurs} employeurs.`)
-        : 'La dernière offre publiée';
+    // Au téléphone, seules les trois premières cartes sont affichées (CLAIM-159).
+    const telephone = window.matchMedia('(max-width: 768px)');
+    const annoncer = () => {
+      const vues = telephone.matches ? offres.slice(0, 3) : offres;
+      const employeurs = new Set(vues.map((j) =>
+        (j.companies || {}).slug || j.source || '')).size;
+      compteEl.textContent =
+        vues.length > 1
+          ? (employeurs === vues.length
+              ? `${vues.length} offres récentes, ${employeurs} employeurs différents.`
+              : `${vues.length} offres récentes de ${employeurs} employeurs.`)
+          : 'La dernière offre publiée';
+    };
+    annoncer();
+    telephone.onchange = annoncer;
 
     if (!offres.length) {
       liste.innerHTML = '<div class="vide">Aucune offre en ligne pour le moment.</div>';
@@ -2043,8 +2081,10 @@ function brancherDebuter() {
     section.querySelectorAll('.pd-etape[data-api]').forEach(async (lien) => {
       const n = await total(lien.dataset.api);
       if (n === null) return;
-      lien.querySelector('.pd-n').textContent = fr(n);
-      lien.querySelector('.pd-nb').lastChild.textContent = n > 1 ? ' offres' : ' offre';
+      // « 0 offre » se lit comme une panne : on le dit en toutes lettres (CLAIM-159).
+      lien.querySelector('.pd-n').textContent = n ? fr(n) : 'Pas d\'offre';
+      lien.querySelector('.pd-nb').lastChild.textContent = n ? (n > 1 ? ' offres' : ' offre') : ' en ce moment';
+      lien.querySelector('.pd-nb').classList.toggle('pd-vide', !n);
       const detail = lien.querySelector('.pd-detail');
       if (lien.dataset.peu && n < 10) { detail.textContent = lien.dataset.peu; return; }
       if (!lien.dataset.repartition || n === 0) return;
@@ -2122,6 +2162,17 @@ function dessinerQuiRecrute(stats) {
     pastille.textContent = annuaire && annuaire.initiales ? annuaire.initiales(nom) : nom.slice(0, 2).toUpperCase();
   }, { once: true }));
   graphe.style.setProperty('--qr-nb', types.length);
+  // Au téléphone : cinq types, puis un bouton (jamais pour une seule ligne cachée).
+  const caches = types.length - 5;
+  const deplier = document.getElementById('qr-deplier');
+  deplier.hidden = caches < 2;
+  graphe.classList.toggle('repliee', caches > 1);
+  deplier.textContent = `Afficher les ${caches} autres types`;
+  deplier.onclick = () => {
+    const replie = graphe.classList.toggle('repliee');
+    deplier.setAttribute('aria-expanded', String(!replie));
+    deplier.textContent = replie ? `Afficher les ${caches} autres types` : 'Réduire la liste';
+  };
   document.getElementById('qr-sous').textContent =
     `${pl(offres, 'offre')} en ligne aujourd'hui chez ${pl(employeurs, 'employeur')}, par type.`;
   graphe.hidden = false;
@@ -2147,26 +2198,24 @@ function criteresRecherche() {
 // ── « Partout en France » (CLAIM-158) ───────────────────────────────────────
 // Une seule lecture, /stats/lieux. Le nombre écrit sur une ligne est celui de
 // la page qu'elle ouvre (`lieu=<slug>`). Une erreur laisse la section cachée.
-const LIGNES_VISIBLES_TELEPHONE = 4;
+const LIGNES_VISIBLES_TELEPHONE = 3;
 function brancherVilles() {
   const section = document.getElementById('carte-france');
   if (!section) return;
   const fr = (n) => Number(n).toLocaleString('fr-FR');
   const offres = (n) => (n > 1 ? 'offres' : 'offre');
   const lien = (slug) => `${prefMarche()}/job-board.html?lieu=${encodeURIComponent(slug)}`;
-  // « Covéa (MMA / MAAF / GMF) » → « Covéa », « AXA France » → « AXA » ; « Banque de France » reste.
-  const nomCourt = (nom) => String(nom || '').replace(/ \(.*$/, '').replace(/ \/ /g, ' ').replace(/(?<! de)( en)? France$/, '');
-  const eco = (tag, employeurs, max) => (tag ? `<span class="etq-bassin">${echapper(tag)}</span>` : '')
-    + `<span class="ville-acteurs">${echapper((employeurs || []).slice(0, max).map((e) => nomCourt(e.name)).join(', '))}</span>`;
+  // La pastille seule : les noms d'employeurs ont été retirés (décision du propriétaire, CLAIM-159).
+  const pastille = (tag) => (tag ? `<span class="etq-bassin">${echapper(tag)}</span>` : '');
   const ligne = (nom, n, detail, slug) => {
-    const dedans = `<span><span class="fr-nom">${echapper(nom)}</span><span class="fr-eco">${detail}</span></span><b>${fr(n)}</b>`;
+    const dedans = `<span><span class="fr-nom">${echapper(nom)}</span>${detail ? `<span class="fr-eco">${detail}</span>` : ''}</span><b>${fr(n)}</b>`;
     return slug ? `<li><a href="${lien(slug)}">${dedans}</a></li>` : `<li><span class="fr-ligne">${dedans}</span></li>`;
   };
 
   function dessinerZone(cible, zone, texte, nomAutres) {
     cible.hidden = !zone || !zone.jobs;
     if (cible.hidden) return;
-    const lignes = zone.places.map((p) => ligne(p.name, p.jobs, eco(p.tag, p.companies, 2), p.slug));
+    const lignes = zone.places.map((p) => ligne(p.name, p.jobs, pastille(p.tag), p.slug));
     if (zone.others.jobs) {
       const noms = zone.others.names.slice(0, 3);
       lignes.push(ligne(nomAutres, zone.others.jobs,
@@ -2205,7 +2254,8 @@ function brancherVilles() {
       document.getElementById('fr-photo').href = lien(d.paris.slug);
       document.getElementById('fr-paris-n').textContent = fr(d.paris.jobs);
       document.getElementById('fr-paris-mot').textContent = `${offres(d.paris.jobs)} à Paris`;
-      document.getElementById('fr-paris-eco').innerHTML = eco(d.paris.tag, d.paris.companies, 6);
+      document.getElementById('fr-paris-eco').innerHTML = pastille(d.paris.tag);
+      document.getElementById('fr-paris-eco').hidden = !d.paris.tag;
       dessinerZone(document.getElementById('fr-idf'), d.ile_de_france, 'en Île-de-France, hors Paris', 'Autres communes');
       dessinerZone(document.getElementById('fr-regions'), d.regions, 'dans les autres régions', 'Autres villes');
       const n = Number(d.unlocated) || 0;
@@ -2320,6 +2370,13 @@ function brancherRecherche() {
     });
     section.querySelectorAll('.rg-tags').forEach((u) => { u.hidden = u.dataset.metier !== etat.m; });
 
+    const repliee = document.getElementById('rg-expertises').classList.contains('repliee');
+    const boutonExpertises = document.getElementById('rg-deplier');
+    boutonExpertises.setAttribute('aria-expanded', String(!repliee));
+    boutonExpertises.textContent = repliee
+      ? `Préciser une expertise (${section.querySelectorAll(`.rg-tags[data-metier="${etat.m}"] .rg-tag`).length})`
+      : 'Masquer les expertises';
+
     phrase.replaceChildren('Je cherche un poste en ', mot(nomMetier(etat.m)),
       ...(etat.b ? [', branche ', mot(etat.b)] : [', toutes branches']),
       ...(etat.e ? [', expertise ', mot(etat.e)] : []), '.');
@@ -2340,6 +2397,13 @@ function brancherRecherche() {
       nombre.classList.remove('attente');
     });
   }
+
+  const expertises = document.getElementById('rg-expertises');
+  const deplier = document.getElementById('rg-deplier');
+  deplier.addEventListener('click', () => {
+    expertises.classList.toggle('repliee');
+    mettreAJour();
+  });
 
   section.addEventListener('click', (ev) => {
     const b = ev.target.closest('button[data-choix]');

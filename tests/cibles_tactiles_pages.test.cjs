@@ -48,6 +48,8 @@ async function ouvrir(format, p) {
   await page.goto(aide.BASE + p.url, { waitUntil: 'domcontentloaded' });
   await aide.attendre(page, 1500);
   await page.evaluate(() => { const b = document.querySelector('#claim-consentement'); if (b) b.remove(); });
+  // Accueil au téléphone : les expertises sont repliées (CLAIM-159), on les ouvre pour les mesurer.
+  if (await page.locator('#rg-deplier').isVisible()) await page.click('#rg-deplier');
   if (p.ouvrirFiche) {
     await page.click('.jc');
     await aide.attendre(page, 1200);

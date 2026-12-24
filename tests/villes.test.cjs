@@ -24,7 +24,7 @@ const COMPLET = {
     lieu('Puteaux', 148, 'Sièges & Conseil', 'AXA en France', 'Groupama / Gan', 'EY France'), lieu('Malakoff', 4, null, 'AXA France')],
   others: { jobs: 19, names: ['Vanves', 'Clichy', 'Antony', 'Massy'] }, unspecified: { slug: 'ile-de-france-non-precise', jobs: 22 } },
   regions: { slug: 'autres-regions', jobs: 94, places: ['Lyon', 'Nantes', 'Niort', 'Bordeaux', 'Rennes', 'Lille']
-    .map((v, i) => lieu(v, 19 - i, 'Mutuelles IARD', 'Covéa (MMA / MAAF / GMF)', '<b>Piège</b>', 'Troisième')),
+    .map((v, i) => lieu(v, 19 - i, i ? 'Mutuelles IARD' : '<b>Mutuelles</b>', 'Covéa (MMA / MAAF / GMF)', '<b>Piège</b>', 'Troisième')),
   others: { jobs: 4, names: ['Brest'] }, unspecified: null },
 };
 
@@ -59,29 +59,30 @@ test('Partout en France', async (t) => {
       } finally { await ctx.close(); }
     });
 
-    await t.test('textes, pastilles, employeurs courts et lignes regroupées', async () => {
+    await t.test('textes, pastilles sans nom d\'employeur et lignes regroupées', async () => {
       const { ctx, page } = await ouvrir(BUREAU, { reponse: COMPLET });
       try {
         const m = await page.evaluate(() => {
           const n = (s) => document.querySelector(s).innerText.replace(/\s+/g, ' ').trim();
           return { paris: n('#fr-photo'), eco: n('#fr-paris-eco'), idf: n('#fr-idf .fr-titre'), reg: n('#fr-regions .fr-titre'),
             lignes: [...document.querySelectorAll('#fr-idf li')].map((l) => l.innerText.replace(/\s+/g, ' ').trim()),
-            lyon: n('#fr-regions li'), note: n('#fr-note'), injecte: document.querySelectorAll('#carte-france li b b').length,
+            lyon: n('#fr-regions li'), tout: n('#carte-france'), note: n('#fr-note'), injecte: document.querySelectorAll('#carte-france li b b').length,
             autres: !!document.querySelector('#fr-idf li:nth-child(3) a'), part: document.querySelectorAll('#fr-part i').length,
             boutons: [...document.querySelectorAll('.fr-plus')].filter((b) => b.getClientRects().length).length };
         });
         assert.equal(m.paris, '173 offres à Paris');
-        assert.equal(m.eco, 'Sièges & Réassurance Crédit Agricole Assurances, Banque de France, AXA, SCOR'.replace('Réassurance ', m.eco.includes('Réassurance ') ? 'Réassurance ' : 'Réassurance'));
+        assert.equal(m.eco, 'Sièges & Réassurance');
         assert.equal(m.idf, '193 offres en Île-de-France, hors Paris');
         assert.equal(m.reg, '94 offres dans les autres régions');
         assert.equal(m.lignes.length, 4);
-        assert.match(m.lignes[0], /^Puteaux Sièges & Conseil ?AXA, Groupama Gan 148$/);
-        assert.equal(m.lignes[1], 'Malakoff AXA 4');
+        assert.match(m.lignes[0], /^Puteaux Sièges & Conseil 148$/);
+        assert.equal(m.lignes[1], 'Malakoff 4');
         assert.equal(m.lignes[2], 'Autres communes Vanves, Clichy, Antony… 19');
         assert.match(m.lignes[3], /^Sans commune indiquée .*22$/);
         assert.equal(m.autres, false, '« Autres communes » n\'ouvre pas de liste');
-        assert.match(m.lyon, /Covéa, <b>Piège<\/b> 19$/);
-        assert.equal(m.injecte, 0, 'un nom d\'employeur ne devient jamais du HTML');
+        assert.equal(m.lyon, 'Lyon <b>Mutuelles</b> 19');
+        assert.doesNotMatch(m.tout, /AXA|Covéa|SCOR|Groupama|Piège/, 'aucun nom d\'employeur (CLAIM-159)');
+        assert.equal(m.injecte, 0, 'une pastille ne devient jamais du HTML');
         assert.match(m.note, /17 offres n'indiquent pas de lieu précis\.$/);
         assert.equal(m.part, 3);
         assert.equal(m.boutons, 0, 'au bureau, tout est affiché');
@@ -89,19 +90,19 @@ test('Partout en France', async (t) => {
     });
 
     for (const theme of ['jour', 'nuit']) {
-      await t.test(`téléphone, ${theme} : 4 lignes puis un bouton, rien ne déborde, textes lisibles`, async () => {
+      await t.test(`téléphone, ${theme} : 3 lignes puis un bouton, rien ne déborde, textes lisibles`, async () => {
         const { ctx, page } = await ouvrir(PHONE, { theme, reponse: COMPLET });
         try {
           const visibles = () => page.$$eval('#fr-regions li', (l) => l.filter((e) => e.getClientRects().length).length);
-          assert.equal(await visibles(), 4);
+          assert.equal(await visibles(), 3);
           assert.equal(await page.isVisible('#fr-idf .fr-plus'), false, 'pas de bouton pour 4 lignes');
           const bouton = page.locator('#fr-regions .fr-plus');
-          assert.equal(await bouton.textContent(), 'Afficher les 3 autres lignes');
+          assert.equal(await bouton.textContent(), 'Afficher les 4 autres lignes');
           await bouton.click();
           assert.equal(await visibles(), 7);
           assert.equal(await bouton.getAttribute('aria-expanded'), 'true');
           await bouton.click();
-          assert.equal(await visibles(), 4);
+          assert.equal(await visibles(), 3);
           const m = await page.evaluate(() => {
             const rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
             const lum = (c) => { const f = c.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
