@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { STAGES, EMPLOIS, CHARGES, VOISINS } = require('./fixtures/stages.cjs');
+const { STAGES, EMPLOIS, CHARGES, VOISINS, JUNIORS, PAS_JUNIORS } = require('./fixtures/stages.cjs');
 
 const RACINE = path.join(__dirname, '..');
 const ENV = {
@@ -191,4 +191,24 @@ test('CLAIM-169 — chargé d\'études actuarielles : toutes les écritures du m
     assert.ok((await visiter(`https://claimyourjob.com/fr/${autre}`, page(EMPLOIS))).html.includes('href="/fr/charge-etudes-actuarielles"'), autre);
   }
   for (const f of ['index.html', 'job-board.html']) assert.ok(fs.readFileSync(path.join(RACINE, f), 'utf8').includes('href="/charge-etudes-actuarielles"'), f);
+});
+
+test('CLAIM-170 — actuaire junior : niveau du site corrigé par le titre, sans stage ni senior', async () => {
+  const adresse = 'https://claimyourjob.com/fr/actuaire-junior';
+  const { r, html, appels } = await visiter(adresse, page([...PAS_JUNIORS, ...JUNIORS]));
+  assert.equal(r.status, 200);
+  assert.match(appels[0], /jobs\?specialty=actuariat&/);
+  const slugs = [...html.matchAll(/<h2><a href="\/fr\/offre\/([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(slugs, JUNIORS.map((o) => o.slug));
+  assert.match(html, /<title>Actuaire junior : 5 offres en France \| Claim!<\/title>/);
+  assert.match(html, /5 offres ouvertes chez/, 'pas « en CDI et CDD » : le contrat de certaines n\'est pas précisé');
+  assert.ok(html.includes('href="/fr/job-board.html?contract=cdi,cdd&amp;experience=junior&amp;specialty=actuariat#alerte"'));
+  assert.ok(html.includes(`<link rel="canonical" href="${adresse}">`));
+  assert.equal((await visiter('https://claimyourjob.fr/actuaire-junior.html', page([]))).r.headers.get('location'), adresse);
+  const { html: xml } = await visiter('https://claimyourjob.com/fr/sitemap.xml', page([]));
+  assert.ok(xml.includes(`<loc>${adresse}</loc>`));
+  for (const autre of ['stage-actuariat', 'emploi-actuaire']) {
+    assert.ok((await visiter(`https://claimyourjob.com/fr/${autre}`, page(EMPLOIS))).html.includes('href="/fr/actuaire-junior"'), autre);
+  }
+  for (const f of ['index.html', 'job-board.html']) assert.ok(fs.readFileSync(path.join(RACINE, f), 'utf8').includes('href="/actuaire-junior"'), f);
 });
