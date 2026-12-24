@@ -212,3 +212,23 @@ test('CLAIM-170 — actuaire junior : niveau du site corrigé par le titre, sans
   }
   for (const f of ['index.html', 'job-board.html']) assert.ok(fs.readFileSync(path.join(RACINE, f), 'utf8').includes('href="/actuaire-junior"'), f);
 });
+
+test('CLAIM-171 — actuaire à Paris : filtre de lieu, employeurs cités, alerte sur Paris', async () => {
+  const adresse = 'https://claimyourjob.com/fr/actuaire-paris';
+  const paris = EMPLOIS.filter((o) => o.ville === 'FR, Paris');
+  const { r, html, appels } = await visiter(adresse, page(paris));
+  assert.equal(r.status, 200);
+  assert.match(appels[0], /contract=cdi,cdd&lieu=paris&specialty=actuariat/);
+  assert.ok(html.includes(`<title>Actuaire à Paris : ${paris.length} offres | Claim!</title>`));
+  assert.ok(html.includes(`${paris.length} offres ouvertes à Paris, en CDI et CDD, chez`));
+  assert.match(html, /name="description" content="[^"]*employeurs : (Assurance Alpha|Mutuelle Bêta|Conseil Gamma)/);
+  assert.doesNotMatch(html, /class="st-villes"/);
+  assert.ok(html.includes('href="/fr/job-board.html?contract=cdi,cdd&amp;lieu=paris&amp;specialty=actuariat#alerte"'));
+  assert.ok(html.includes('lieu=ile-de-france-hors-paris'));
+  assert.ok(html.includes(`<link rel="canonical" href="${adresse}">`));
+  assert.equal((await visiter('https://claimyourjob.fr/actuaire-paris', page([]))).r.headers.get('location'), adresse);
+  const { html: xml } = await visiter('https://claimyourjob.com/fr/sitemap.xml', page([]));
+  assert.ok(xml.includes(`<loc>${adresse}</loc>`));
+  assert.ok((await visiter('https://claimyourjob.com/fr/emploi-actuaire', page(EMPLOIS))).html.includes('href="/fr/actuaire-paris"'));
+  for (const f of ['index.html', 'job-board.html']) assert.ok(fs.readFileSync(path.join(RACINE, f), 'utf8').includes('href="/actuaire-paris"'), f);
+});

@@ -417,11 +417,12 @@ function servirPoliceInter(res, nom = 'InterVariable.woff2') {
      offres (/api-stages) pour ne pas changer les comptes des autres tests. */
   if (url.pathname === '/api-stages/jobs') {
     if (etat.pannes.has('/stages')) { repondreJSON(res, 500, { detail: 'Panne simulée' }); return; }
-    const data = etat.sansStage ? [] : (url.searchParams.get('contract') === 'stage' ? STAGES : [...EMPLOIS, ...CHARGES, ...(url.searchParams.get('contract') ? [] : JUNIORS)]);
+    const lieu = url.searchParams.get('lieu');
+    const data = etat.sansStage ? [] : lieu ? EMPLOIS.filter((o) => o.ville === 'FR, Paris') : (url.searchParams.get('contract') === 'stage' ? STAGES : [...EMPLOIS, ...CHARGES, ...(url.searchParams.get('contract') ? [] : JUNIORS)]);
     repondreJSON(res, 200, { data, pagination: { page: 1, total: data.length, pages: 1 } });
     return;
   }
-  if (url.pathname === '/stage-actuariat' || url.pathname === '/emploi-actuaire' || url.pathname === '/charge-etudes-actuarielles' || url.pathname === '/actuaire-junior') {
+  if (url.pathname === '/stage-actuariat' || url.pathname === '/emploi-actuaire' || url.pathname === '/charge-etudes-actuarielles' || url.pathname === '/actuaire-junior' || url.pathname === '/actuaire-paris') {
     const { rendreListe } = await import('../src/pages/listes.js');
     const r = await rendreListe(url.pathname, new Request(`http://${req.headers.host}${url.pathname}`), {
       API_URL: `http://${req.headers.host}/api-stages`,

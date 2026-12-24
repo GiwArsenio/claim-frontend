@@ -104,6 +104,20 @@ test('CLAIM-163 — page des stages', async (t) => {
         } finally { await ctx.close(); }
       }
     });
+    await t.test('CLAIM-171 — actuaire à Paris : une seule ville, alerte réglée sur Paris', async () => {
+      for (const width of [320, 1440]) {
+        const { ctx, page } = await aide.ouvrirPage({ viewport: { width, height: 844 } });
+        try {
+          await page.goto(`${aide.BASE}/actuaire-paris`, { waitUntil: 'domcontentloaded' });
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'débordement');
+          assert.ok(await visibles(page) > 0);
+          assert.equal(await page.locator('.st-ville').count(), 0, 'pas de choix de ville');
+          await page.click('.st-cote .st-bouton');
+          await page.waitForSelector('#voile-alerte:not([hidden])', { timeout: 10000 });
+          assert.match(await page.textContent('#voile-alerte'), /Paris/);
+        } finally { await ctx.close(); }
+      }
+    });
     await t.test('API en panne ou liste vide : la page reste entière', async () => {
       for (const [ordre, code, texte] of [[{ pannes: ['/stages'] }, 503, /indisponible/], [{ sansStage: true }, 200, /Aucun stage/]]) {
         await aide.controler({ reset: true, ...ordre });
