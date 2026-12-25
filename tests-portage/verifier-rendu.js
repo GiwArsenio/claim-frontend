@@ -38,6 +38,13 @@ const STRICT = option('--strict');
 
 const TIMEOUT = 30000;
 
+// Une nouvelle version met un moment à atteindre tous les serveurs de Cloudflare.
+// Le 25/12/2026, /fr/entreprises a répondu 404 moins d'une seconde après sa mise
+// en ligne, puis 200. Les adresses en échec sont donc relues avant de conclure ;
+// un défaut réel échoue toujours, au dernier essai.
+const ESSAIS = 6;
+const ATTENTE_MS = Number(valeur('--attente', '10')) * 1000;
+
 // Les pages que le Worker rend, ou qu'il sert : chacune a une adresse
 // publique, donc une réponse observable.
 // La source est /fr : le contrôle la cible directement. Les adresses hors
@@ -102,18 +109,29 @@ const noter = (nom, ok, detail) => verdicts.push({ nom, ok, detail });
 
 async function verifierAdressesFixes() {
   console.log(`\n${'═'.repeat(72)}\n  Adresses fixes — Worker ${WORKER}\n${'═'.repeat(72)}`);
-  for (const a of ADRESSES_FIXES) {
-    let r;
-    try {
-      r = await lire(WORKER + a.chemin);
-    } catch (e) {
-      noter(a.chemin, false, `erreur de lecture : ${e.message}`);
-      console.log(`  ✗ ${a.chemin.padEnd(30)} ${a.note} — ${e.message}`);
-      continue;
+  let aVoir = ADRESSES_FIXES;
+  for (let essai = 1; aVoir.length; essai++) {
+    const encore = [];
+    for (const a of aVoir) {
+      let ok = false, vu, detail;
+      try {
+        vu = (await lire(WORKER + a.chemin)).status;
+        ok = vu === a.attendu;
+        detail = `statut ${vu} (attendu ${a.attendu})`;
+      } catch (e) {
+        vu = 'err.';
+        detail = `erreur de lecture : ${e.message}`;
+      }
+      console.log(`  ${ok ? '✓' : '✗'} ${a.chemin.padEnd(30)} ${String(vu).padEnd(4)} ${a.note}`);
+      if (ok) noter(a.chemin, true, detail + (essai > 1 ? `, à l'essai ${essai}` : ''));
+      else if (essai < ESSAIS) encore.push(a);
+      else noter(a.chemin, false, `${detail}, après ${ESSAIS} essais`);
     }
-    const ok = r.status === a.attendu;
-    noter(a.chemin, ok, `statut ${r.status} (attendu ${a.attendu})`);
-    console.log(`  ${ok ? '✓' : '✗'} ${a.chemin.padEnd(30)} ${String(r.status).padEnd(4)} ${a.note}`);
+    aVoir = encore;
+    if (aVoir.length) {
+      console.log(`  … ${aVoir.length} adresse(s) à revoir dans ${ATTENTE_MS / 1000} s (essai ${essai + 1}/${ESSAIS})`);
+      await new Promise((r) => setTimeout(r, ATTENTE_MS));
+    }
   }
 }
 
