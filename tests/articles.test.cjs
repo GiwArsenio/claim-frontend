@@ -89,7 +89,27 @@ test('salaires : le tableau et les phrases écrites à la main se tiennent', asy
     assert.ok(!i || bas >= s.annonces[i - 1][3], `${titre} : liste triée`);
     assert.ok(bas > 30 && (haut || bas) <= 95, `${titre} : hors de l'échelle du graphique`);
   });
-  assert.equal(Math.round(s.total / s.affichent), 9, '« une sur neuf »');
+  assert.equal(Math.round(s.total / s.affichent), 7, '« une sur sept »');
   assert.equal(s.institut.parExperience[2][1], 100, '« la moyenne atteignait 100 000 € »');
   assert.ok(s.annonces.some((l) => l[1] === 'BNP Paribas Cardif' && l[3] === 72 && l[4] === 85), 'exemple cité');
+});
+
+test('métier : les phrases écrites à la main correspondent aux chiffres', async () => {
+  const { METIER: m, RELEVE: r } = await import('../src/pages/articles.js');
+  const somme = (l) => l.reduce((t, [, n]) => t + n, 0);
+  assert.equal(m.total, r.total, 'mêmes annonces que « Qui recrute »');
+  assert.equal(somme(m.experience), m.total, 'chaque annonce a une seule ligne d\'expérience');
+  assert.equal(Object.values(m.titres).reduce((a, b) => a + b), m.total);
+  for (const [nom, n] of [['Solvabilité II', m.domaines.solvabilite], ['Tarification', m.domaines.tarification], ['Provisionnement', m.domaines.provisionnement], ['Modélisation', m.domaines.modelisation], ['ALM (gestion actif-passif)', m.domaines.alm]]) {
+    assert.equal(r.domaines.find((l) => l[0] === nom)[1], n, `${nom} : même chiffre dans les deux articles`);
+  }
+  m.outils.forEach(([, n], i) => assert.ok(!i || n <= m.outils[i - 1][1], 'liste triée'));
+  assert.deepEqual(m.outils.slice(0, 2).map(([n]) => n), ['Python', 'Excel'], '« Python devant Excel »');
+  const part = (n) => n / m.total;
+  assert.ok(part(m.programmation) > 0.5 && part(m.programmation) < 0.56, '« un peu plus d\'une sur deux »');
+  assert.ok(part(m.titres.actuaire) < 0.5, '« plus de la moitié des postes »');
+  assert.equal(Math.round(m.total / m.experience[0][1]), 6, '« une sur six environ »');
+  assert.ok(m.experience.every(([, n]) => n <= m.experience[2][1]) && m.experience[3][1] > m.experience[0][1], '« trois à cinq ans, le plus recherché »');
+  assert.ok(part(m.anglais) > 0.27 && part(m.anglais) < 0.3, '« près de trois sur dix »');
+  assert.ok(Math.abs(m.anglaisConseil / m.anglais - 0.5) < 0.04, '« la moitié »');
 });

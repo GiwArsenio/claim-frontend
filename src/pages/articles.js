@@ -2,6 +2,7 @@
 //
 //   /fr/observatoire/qui-recrute-des-actuaires
 //   /fr/observatoire/salaire-actuaire
+//   /fr/observatoire/metier-actuaire
 //
 // Les chiffres d'un article sont une photo datée (RELEVE), pas un calcul en
 // direct : un article relu ne change pas tout seul. Pour la mise à jour du mois :
@@ -42,7 +43,7 @@ export const RELEVE = {
 //  - annonces : salaires relus un par un dans le texte des annonces, pas l'étiquette automatique.
 //    [intitulé, employeur ou cabinet, ville, bas, haut (null = « à partir de »), expérience demandée, années minimum ou null]
 export const SALAIRES = {
-  date: '2026-12-24', total: 145, affichent: 16, ecartes: 1,
+  date: '2026-12-24', total: 145, affichent: 22, ecartes: 1,
   apec: { mediane: 64, bas: 49, haut: 81, cadres: 54, partVariable: 45, variable: 6000 },
   institut: {
     repondants: 1099, moyenne: 92, idf: 81, managers: 49, debutants4050: 43, debutants5160: 35,
@@ -52,11 +53,15 @@ export const SALAIRES = {
     ["Chargé d'études techniques (CDD)", 'Groupama / Gan', 'Mérignac', 37, null, 'moins de 2 ans', 0],
     ["Chargé d'études techniques actuarielles", 'Groupama / Gan', 'Olivet', 40, 45, '3 à 5 ans', 3],
     ["Chargé d'études actuarielles", 'Groupe IMA', 'Niort', 45, null, '3 à 5 ans', 3],
+    ['Actuaire expert, pôle centralisation', 'Groupama / Gan', 'Nanterre', 45, 60, '6 à 10 ans', 6],
     ['Consultant référent risques et actuariat', 'SeaBird', 'Paris', 49, 60, 'dès 3 ans', 3],
+    ["Chargé d'études actuarielles", 'Thélem Assurances', 'Chécy', 50, 55, '8 à 12 ans', 8],
     ['Consultant actuariat non-vie', 'Michael Page', 'Courbevoie', 52, 60, 'plus de 2 ans', 2],
     ['Manager actuariat et réassurance', 'Groupe IMA', 'Niort', 55, null, 'au moins 7 ans', 7],
     ["Chargé d'études, fonction actuarielle", 'Matmut', 'Rouen', 60, null, '6 ans et plus', 6],
     ['Responsable stratégie et performance technique', 'Groupama / Gan', 'Le Mans', 60, null, '6 à 10 ans', 6],
+    ['Actuaire inventaire', 'Groupama / Gan', 'Nanterre', 60, 70, 'au moins 5 ans', 5],
+    ['Actuaire senior', 'Groupama / Gan', 'Nanterre', 60, 70, 'plus de 5 ans', 5],
     ['Manager risques et actuariat', 'SeaBird', 'Paris', 60, 85, 'dès 5 ans', 5],
     ['Actuaire senior provisionnement', 'Taylor Made Recrutement', 'Île-de-France', 65, 85, '5 à 7 ans', 5],
     ['Actuaire provisionnement', 'Michael Page', 'Bois-Colombes', 65, 85, '', null],
@@ -64,6 +69,8 @@ export const SALAIRES = {
     ['Actuaire expérimenté', 'MATCHMAKER', 'Paris', 70, 90, '5 à 10 ans', 5],
     ["Responsable d'activité épargne", 'Malakoff Humanis', 'Paris', 71, 81, '', null],
     ['Responsable adjoint actuariat épargne', 'BNP Paribas Cardif', 'Nanterre', 72, 85, 'au moins 7 ans', 7],
+    ["Chargé d'études actuarielles expert épargne", 'Malakoff Humanis', 'Paris', 75, 90, 'au moins 5 ans', 5],
+    ['Consultant interne actuariat', 'Pro BTP', 'Vanves', 75, null, 'au moins 8 ans', 8],
   ],
 };
 const SOURCES_SALAIRES = {
@@ -71,9 +78,24 @@ const SOURCES_SALAIRES = {
   institut: 'https://www.lactuariel.fr/wp-content/uploads/2024/04/etat-des-lieux-metier-actuaire-3.pdf',
 };
 
+// Article « Le métier d'actuaire vu par les offres ». Mêmes 145 annonces que RELEVE : nombre d'annonces
+// dont le texte cite chaque mot, vérifié en contexte le 25/12/2026 (la « certification employeur » ou
+// les « 75 ans d'expérience » d'une entreprise ne comptent pas). L'expérience est le minimum demandé.
+export const METIER = {
+  date: '2026-12-24', total: 145,
+  domaines: { solvabilite: 81, tarification: 76, provisionnement: 61, modelisation: 46, alm: 36, plusieurs: 114 },
+  titres: { actuaire: 53, actuariat: 70, ni: 22 },
+  outils: [['Python', 61], ['Excel', 43], ['R', 37], ['SAS', 34], ['VBA', 25], ['Prophet', 14], ['SQL', 13]],
+  programmation: 77,
+  experience: [['Débutant ou première expérience', 26], ['2 ans', 9], ['3 ou 4 ans', 37], ['5 ans', 32], ['6 ans et plus', 21], ['Non précisée', 20]],
+  formation: 117, titreActuaire: 22, anglais: 42, anglaisConseil: 22,
+  qualites: { rigueur: 93, analyse: 76, communication: 72 },
+  institut: { managers: 49, satisfaction: '7,9' },
+};
+
 const echapper = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-// Un montant ne se coupe pas en fin de ligne : « 64 000 € », « 45 % ».
-const insecables = (html) => html.replace(/(\d) (?=\d{3}\b|€|%|k€)/g, '$1&nbsp;');
+// Ni un montant (« 64 000 € », « 45 % ») ni un guillemet ne se séparent en fin de ligne.
+const insecables = (html) => html.replace(/(\d) (?=\d{3}\b|€|%|k€)/g, '$1&nbsp;').replace(/« /g, '«&nbsp;').replace(/ »/g, '&nbsp;»');
 const dateLongue = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 // La première barre est en corail quand la liste est un classement.
 const barres = (lignes, legende, classement = true) => `<figure class="ar-figure"><ul class="ar-barres${classement ? ' ar-classement' : ''}">${lignes.map(([nom, n]) =>
@@ -122,7 +144,7 @@ function salaires(s) {
 ${barres(i.parExperience, "Salaire brut annuel moyen selon l'expérience, en milliers d'euros. Source : OpinionWay pour l'Institut des actuaires, novembre 2023.", false)}
 <p>Toutes expériences confondues, cette enquête donne ${milliers(i.moyenne)}, bien plus que l'Apec. Les deux ne mesurent pas la même chose. L'Institut calcule une moyenne, que les plus hauts salaires tirent vers le haut. Ses répondants vivent à ${i.idf} % en Île-de-France, et ${i.managers} % encadrent une équipe.</p>
 <h2>Ce que proposent les offres</h2>
-<p>Peu d'employeurs annoncent leur salaire : ${s.affichent} annonces sur ${s.total}, soit une sur neuf. Quand l'annonce demande moins de cinq ans d'expérience, les montants vont de ${milliers(bas(jeunes))} à ${milliers(haut(jeunes))}. À partir de cinq ans, ils vont de ${milliers(bas(experts))} à ${milliers(haut(experts))}.</p>
+<p>Peu d'employeurs annoncent leur salaire : ${s.affichent} annonces sur ${s.total}, soit une sur sept. Quand l'annonce demande moins de cinq ans d'expérience, les montants vont de ${milliers(bas(jeunes))} à ${milliers(haut(jeunes))}. À partir de cinq ans, ils vont de ${milliers(bas(experts))} à ${milliers(haut(experts))}.</p>
 <figure class="ar-figure"><ul class="ar-fourchettes">${fourchettes(annonces)}</ul><figcaption>Salaires affichés dans les annonces d'actuariat en CDI et CDD, en milliers d'euros brut par an, avec l'expérience demandée quand elle est précisée. Source : Claim!, ${jour}.</figcaption></figure>
 <p>Avec ${annonces.length} annonces, on lit des exemples, pas une grille de salaires. C'est trop peu, par exemple, pour mesurer l'écart entre Paris et les régions.</p>
 <h2>Trois questions à poser avant de comparer</h2>
@@ -132,6 +154,36 @@ ${barres(i.parExperience, "Salaire brut annuel moyen selon l'expérience, en mil
 <section class="ar-methode"><h2>D'où viennent ces chiffres</h2>
 <p>L'Apec réunit ses enquêtes de 2022 à 2026, auprès de cadres en poste. L'enquête de l'Institut des actuaires a été menée par OpinionWay du 6 novembre au 1<sup>er</sup> décembre 2023 : ses montants ont pu évoluer depuis.</p>
 <p>Pour les offres, nous avons compté les annonces d'actuariat en CDI et CDD, sans les stages ni la souscription, et relu chaque salaire dans le texte de l'annonce. Une des ${s.affichent} annonces n'est pas dans le tableau, car elle cherche un profil agronome. Deux cabinets de recrutement y décrivent peut-être le même poste de provisionnement. Une erreur ? <a href="/contact.html">Écrivez-nous</a> : elle sera corrigée et la correction datée.</p></section>`;
+}
+
+function metier(m) {
+  const { domaines: d, titres: t, qualites: q, institut: i } = m;
+  const source = `Source : Claim!, ${dateLongue(m.date)}.`;
+  const nb = (liste, nom) => liste.find((l) => l[0] === nom)[1];
+  return `<div class="ar-cles"><div><b>${d.plusieurs}</b><span>annonces sur ${m.total} citent au moins deux domaines techniques</span></div><div><b>${nb(m.outils, 'Python')}</b><span>citent Python, l'outil le plus demandé</span></div><div><b>${nb(m.experience, 'Débutant ou première expérience')}</b><span>visent un débutant ou une première expérience</span></div></div>
+<h2>Quatre missions reviennent sans cesse</h2>
+<p>Un assureur encaisse les cotisations avant de connaître le coût des sinistres. L'actuaire calcule ce risque. Dans les offres, ce travail prend quatre formes.</p>
+<ul class="ar-liste"><li><strong>Fixer les prix.</strong> C'est la tarification, citée dans ${d.tarification} annonces : estimer ce que coûtera un contrat, puis suivre s'il est rentable. AXA France demande par exemple de créer les calculettes de tarif et d'analyser la concurrence.</li>
+<li><strong>Mettre de côté la bonne somme.</strong> C'est le provisionnement (${d.provisionnement} annonces) : évaluer l'argent à garder pour payer les sinistres à venir. Chez BPCE Assurances, ces calculs alimentent directement les comptes de l'entreprise.</li>
+<li><strong>Vérifier que l'assureur tiendra le choc.</strong> Solvabilité II, le cadre européen, est cité dans ${d.solvabilite} annonces. À la MGEN, l'actuaire réalise les calculs de l'ORSA, l'évaluation que l'assureur fait de ses propres risques.</li>
+<li><strong>Simuler l'avenir.</strong> C'est la modélisation (${d.modelisation} annonces) et la gestion actif-passif, ou ALM (${d.alm}) : projeter les contrats et les placements de l'assureur sur plusieurs années, pour vérifier qu'il pourra tenir ses engagements.</li></ul>
+<p>Ces missions se combinent : <strong>${d.plusieurs} annonces sur ${m.total}</strong> citent au moins deux domaines.</p>
+<h2>Ne cherchez pas seulement « actuaire »</h2>
+<p>Le mot « actuaire » figure dans le titre de ${t.actuaire} annonces. ${t.actuariat} autres parlent d'« actuariat » ou d'« études actuarielles », et ${t.ni} n'emploient aucun de ces mots : « chargé de pricing » ou « gérant actif passif », par exemple. Une recherche sur « actuaire » seul passe donc à côté de plus de la moitié des postes.</p>
+<h2>Python devant Excel</h2>
+<p>${m.programmation} annonces, soit un peu plus d'une sur deux, citent au moins un langage : Python, R, SAS, VBA ou SQL. Python arrive en tête. Les employeurs laissent souvent le choix, avec des formules comme « R, Python ou SAS ». Prophet, lui, est un logiciel de projection utilisé surtout en assurance vie.</p>
+${barres(m.outils, `Annonces citant chaque outil. ${source}`)}
+<h2>Trois à cinq ans d'expérience, le profil le plus recherché</h2>
+<p>${nb(m.experience, '3 ou 4 ans') + nb(m.experience, '5 ans')} annonces demandent au minimum trois, quatre ou cinq ans d'expérience. ${nb(m.experience, 'Débutant ou première expérience')} s'adressent à un débutant ou demandent une première expérience ; plusieurs acceptent qu'elle vienne d'un stage ou d'une alternance.</p>
+${barres(m.experience, `Expérience minimum demandée, en nombre d'annonces. ${source}`, false)}
+<p>L'encadrement vient ensuite : selon l'<a href="${SOURCES_SALAIRES.institut}">enquête de l'Institut des actuaires</a>, fin 2023, ${i.managers} % de ses membres interrogés encadraient une équipe. Ils donnaient à leur métier une note de satisfaction de ${i.satisfaction} sur 10.</p>
+<h2>Le diplôme, la rigueur et la pédagogie</h2>
+<ul class="ar-liste"><li><strong>Des études longues.</strong> ${m.formation} annonces précisent la formation attendue : le plus souvent un bac+5 en actuariat, en statistiques ou en mathématiques, ou une école d'ingénieur. Seules ${m.titreActuaire} citent le titre ou le diplôme d'actuaire, parfois comme un simple plus.</li>
+<li><strong>De la rigueur, mais pas seulement.</strong> ${q.rigueur} annonces la réclament. ${q.communication} demandent aussi de l'aisance à communiquer : il faut expliquer ses calculs à des collègues qui ne sont pas actuaires.</li>
+<li><strong>L'anglais, selon le poste.</strong> ${m.anglais} annonces le mentionnent, soit près de trois sur dix. La moitié viennent de cabinets de conseil.</li></ul>
+<section class="ar-methode"><h2>Comment nous avons lu les annonces</h2>
+<p>Nous avons cherché ces mots dans le texte des ${m.total} annonces d'actuariat en CDI et CDD relevées par Claim! le ${dateLongue(m.date)}, sans les stages ni la souscription, puis vérifié les cas douteux.</p>
+<p>Trois limites : un outil absent de l'annonce peut être utilisé dans le poste ; les domaines viennent d'un classement automatique, qui peut se tromper ; quelques annonces concernent des métiers voisins. Une erreur ? <a href="/contact.html">Écrivez-nous</a> : elle sera corrigée et la correction datée.</p></section>`;
 }
 
 export const ARTICLES = {
@@ -152,11 +204,23 @@ export const ARTICLES = {
     rubrique: 'Salaires',
     titre: 'Combien gagne un actuaire ?',
     resume: `Salaire d'un actuaire en France : ${SALAIRES.apec.mediane} 000 € brut par an de médiane, le détail selon l'expérience et ${SALAIRES.annonces.length} salaires affichés dans les offres du moment.`,
-    chapo: `La moitié des cadres de l'actuariat gagnent plus de ${milliers(SALAIRES.apec.mediane)} brut par an, variable compris. Les offres, elles, restent discrètes : une sur neuf seulement affiche un salaire.`,
+    chapo: `La moitié des cadres de l'actuariat gagnent plus de ${milliers(SALAIRES.apec.mediane)} brut par an, variable compris. Les offres, elles, restent discrètes : une sur sept seulement affiche un salaire.`,
     publie: SALAIRES.date, modifie: SALAIRES.date,
     date: `Offres relevées le ${dateLongue(SALAIRES.date)}`,
     corps: () => salaires(SALAIRES),
     offres: [['/emploi-actuaire', "Tous les emplois d'actuaire"], ['/actuaire-junior', 'Actuaire junior'], ['/charge-etudes-actuarielles', "Chargé d'études actuarielles"]],
+    alerte: '/job-board.html?contract=cdi,cdd&specialty=actuariat#alerte',
+  },
+  '/observatoire/metier-actuaire': {
+    ouvert: false,
+    rubrique: 'Métiers et compétences',
+    titre: "Le métier d'actuaire vu par les offres",
+    resume: `Que fait un actuaire ? Missions, outils, diplôme et expérience demandés dans ${METIER.total} offres d'emploi en actuariat, relevées le ${dateLongue(METIER.date)}.`,
+    chapo: "Fixer des prix, mettre de l'argent de côté, vérifier que l'assureur tiendra : un actuaire chiffre des risques. Les offres demandent surtout Python et trois à cinq ans d'expérience, mais une sur six environ vise un débutant ou une première expérience.",
+    publie: METIER.date, modifie: METIER.date,
+    date: `Offres relevées le ${dateLongue(METIER.date)}`,
+    corps: () => metier(METIER),
+    offres: [['/emploi-actuaire', "Tous les emplois d'actuaire"], ['/actuaire-junior', 'Actuaire junior'], ['/stage-actuariat', 'Stages en actuariat']],
     alerte: '/job-board.html?contract=cdi,cdd&specialty=actuariat#alerte',
   },
 };
