@@ -16,7 +16,7 @@ const PAGES = [
   { nom: 'accueil', url: '/index.html' },
   { nom: 'board', url: '/job-board.html' },
   { nom: 'entreprises', url: '/claim-entreprises.html' },
-  { nom: 'observatoire', url: '/claim-observatoire.html' },
+  { nom: 'observatoire', url: '/observatoire' },
   { nom: 'a-propos', url: '/a-propos.html' },
   { nom: 'cgu', url: '/cgu.html' },
   { nom: 'confidentialite', url: '/confidentialite.html' },

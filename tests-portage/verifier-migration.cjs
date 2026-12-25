@@ -15,7 +15,7 @@ async function read(url,method='GET') {
    report.push({url:`https://${host}${p}`,status:r.status,location:r.location});
   }
  }
- for(const p of ['/fr/','/fr/job-board.html','/fr/claim-entreprises.html','/fr/claim-observatoire.html','/fr/a-propos.html','/fr/cgu.html','/fr/confidentialite.html','/fr/contact.html']) {
+ for(const p of ['/fr/','/fr/job-board.html','/fr/claim-entreprises.html','/fr/observatoire','/fr/a-propos.html','/fr/cgu.html','/fr/confidentialite.html','/fr/contact.html']) {
   const r=await read(ORIGIN+p); assert.equal(r.status,200,p);
   assert.match(r.body,new RegExp('canonical[^>]+https://claimyourjob.com/fr'));
   assert.doesNotMatch(r.body,/Choisissez votre marché/);
