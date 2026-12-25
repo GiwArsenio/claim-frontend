@@ -1,6 +1,7 @@
 // src/pages/articles.js — articles de l'Observatoire (CLAIM-61).
 //
 //   /fr/observatoire/qui-recrute-des-actuaires
+//   /fr/observatoire/salaire-actuaire
 //
 // Les chiffres d'un article sont une photo datée (RELEVE), pas un calcul en
 // direct : un article relu ne change pas tout seul. Pour la mise à jour du mois :
@@ -34,10 +35,49 @@ export const RELEVE = {
   ],
 };
 
+// Article « Combien gagne un actuaire ? ». Montants en k€ brut par an. Trois sources, lues dans
+// leur document d'origine le 24/12/2026 (adresses dans SOURCES_SALAIRES).
+//  - apec : cadres en poste, fixe et variable, enquêtes 2022 à 2026 actualisées ;
+//  - institut : 1 099 membres interrogés du 06/11 au 01/12/2023, moyennes, redressées ;
+//  - annonces : salaires relus un par un dans le texte des annonces, pas l'étiquette automatique.
+//    [intitulé, employeur ou cabinet, ville, bas, haut (null = « à partir de »), expérience demandée, années minimum ou null]
+export const SALAIRES = {
+  date: '2026-12-24', total: 145, affichent: 16, ecartes: 1,
+  apec: { mediane: 64, bas: 49, haut: 81, cadres: 54, partVariable: 45, variable: 6000 },
+  institut: {
+    repondants: 1099, moyenne: 92, idf: 81, managers: 49, debutants4050: 43, debutants5160: 35,
+    parExperience: [['Moins de 5 ans', 56.4], ['5 à 10 ans', 77.2], ['11 à 15 ans', 100], ['16 à 20 ans', 109.8], ['21 à 30 ans', 152.3]],
+  },
+  annonces: [
+    ["Chargé d'études techniques (CDD)", 'Groupama / Gan', 'Mérignac', 37, null, 'moins de 2 ans', 0],
+    ["Chargé d'études techniques actuarielles", 'Groupama / Gan', 'Olivet', 40, 45, '3 à 5 ans', 3],
+    ["Chargé d'études actuarielles", 'Groupe IMA', 'Niort', 45, null, '3 à 5 ans', 3],
+    ['Consultant référent risques et actuariat', 'SeaBird', 'Paris', 49, 60, 'dès 3 ans', 3],
+    ['Consultant actuariat non-vie', 'Michael Page', 'Courbevoie', 52, 60, 'plus de 2 ans', 2],
+    ['Manager actuariat et réassurance', 'Groupe IMA', 'Niort', 55, null, 'au moins 7 ans', 7],
+    ["Chargé d'études, fonction actuarielle", 'Matmut', 'Rouen', 60, null, '6 ans et plus', 6],
+    ['Responsable stratégie et performance technique', 'Groupama / Gan', 'Le Mans', 60, null, '6 à 10 ans', 6],
+    ['Manager risques et actuariat', 'SeaBird', 'Paris', 60, 85, 'dès 5 ans', 5],
+    ['Actuaire senior provisionnement', 'Taylor Made Recrutement', 'Île-de-France', 65, 85, '5 à 7 ans', 5],
+    ['Actuaire provisionnement', 'Michael Page', 'Bois-Colombes', 65, 85, '', null],
+    ['Actuaire gestion du capital', 'Fed Finance', 'Paris', 70, 85, '', null],
+    ['Actuaire expérimenté', 'MATCHMAKER', 'Paris', 70, 90, '5 à 10 ans', 5],
+    ["Responsable d'activité épargne", 'Malakoff Humanis', 'Paris', 71, 81, '', null],
+    ['Responsable adjoint actuariat épargne', 'BNP Paribas Cardif', 'Nanterre', 72, 85, 'au moins 7 ans', 7],
+  ],
+};
+const SOURCES_SALAIRES = {
+  apec: 'https://corporate.apec.fr/files/live/sites/corporate/files/Nos%20etudes/PDF/Les%20remunerations%20des%20cadres%20dans%20111%20familles%20de%20metiers%20ed%202026.pdf',
+  institut: 'https://www.lactuariel.fr/wp-content/uploads/2024/04/etat-des-lieux-metier-actuaire-3.pdf',
+};
+
 const echapper = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Un montant ne se coupe pas en fin de ligne : « 64 000 € », « 45 % ».
+const insecables = (html) => html.replace(/(\d) (?=\d{3}\b|€|%|k€)/g, '$1&nbsp;');
 const dateLongue = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const barres = (lignes, legende) => `<figure class="ar-figure"><ul class="ar-barres">${lignes.map(([nom, n]) =>
-  `<li><span>${echapper(nom)}</span><i style="width:${(n / lignes[0][1] * 100).toFixed(1)}%" aria-hidden="true"></i><b>${n}</b></li>`).join('')}</ul><figcaption>${legende}</figcaption></figure>`;
+// La première barre est en corail quand la liste est un classement.
+const barres = (lignes, legende, classement = true) => `<figure class="ar-figure"><ul class="ar-barres${classement ? ' ar-classement' : ''}">${lignes.map(([nom, n]) =>
+  `<li><span>${echapper(nom)}</span><i style="width:${(n / Math.max(...lignes.map((l) => l[1])) * 100).toFixed(1)}%" aria-hidden="true"></i><b>${n.toLocaleString('fr-FR')}</b></li>`).join('')}</ul><figcaption>${legende}</figcaption></figure>`;
 
 function quiRecrute(r) {
   const jour = dateLongue(r.date);
@@ -60,6 +100,40 @@ ${barres(r.domaines, `Annonces citant chaque domaine. ${source}`)}
 <p>Trois limites : nous ne suivons pas toutes les entreprises du secteur ; une annonce n'est pas toujours une embauche ; le métier et les domaines sont attribués par un classement automatique, qui peut se tromper. Une erreur ? <a href="/contact.html">Écrivez-nous</a> : elle sera corrigée et la correction datée.</p></section>`;
 }
 
+const milliers = (k) => `${(k * 1000).toLocaleString('fr-FR').replace(/\s/g, '&nbsp;')}&nbsp;€`;
+const ECHELLE = [30, 95];
+const place = (k) => ((k - ECHELLE[0]) / (ECHELLE[1] - ECHELLE[0]) * 100).toFixed(1);
+const fourchettes = (lignes) => lignes.map(([titre, qui, ou, bas, haut, exp]) => `<li><p><strong>${echapper(titre)}</strong><span>${echapper([qui, ou, exp].filter(Boolean).join(' · '))}</span></p><div class="ar-piste" aria-hidden="true"><i${haut ? '' : ' class="ouverte"'} style="left:${place(bas)}%;width:${((haut || ECHELLE[1]) - bas) / (ECHELLE[1] - ECHELLE[0]) * 100}%"></i></div><b>${haut ? `${bas} à ${haut}` : `dès ${bas}`} k€</b></li>`).join('');
+
+function salaires(s) {
+  const { apec: a, institut: i, annonces } = s;
+  const jour = dateLongue(s.date);
+  const jeunes = annonces.filter((l) => l[6] !== null && l[6] < 5);
+  const experts = annonces.filter((l) => l[6] >= 5);
+  const bas = (l) => Math.min(...l.map((x) => x[3]));
+  const haut = (l) => Math.max(...l.map((x) => x[4] || x[3]));
+  const debut = i.parExperience[0][1];
+  return `<div class="ar-cles"><div><b>${a.mediane}&nbsp;k€</b><span>salaire médian, variable compris (Apec, 2026)</span></div><div><b>${Math.round(debut)}&nbsp;k€</b><span>en moyenne avant 5 ans d'expérience (Institut des actuaires, 2023)</span></div><div><b>${s.affichent} sur ${s.total}</b><span>annonces d'actuariat qui affichent un salaire</span></div></div>
+<h2>Le repère : ${milliers(a.mediane)} par an</h2>
+<p>Selon l'<a href="${SOURCES_SALAIRES.apec}">étude 2026 de l'Apec</a>, la moitié des cadres de l'actuariat gagnent plus de ${milliers(a.mediane)} brut par an, et l'autre moitié gagne moins. Huit sur dix se situent entre ${milliers(a.bas)} et ${milliers(a.haut)}. Pour l'ensemble des cadres, ce salaire médian est de ${milliers(a.cadres)}.</p>
+<p>Ces montants comprennent la part variable. ${a.partVariable} % des cadres de l'actuariat en touchent une ; pour la moitié d'entre eux, elle ne dépasse pas ${milliers(a.variable / 1000)} par an.</p>
+<h2>L'expérience change tout</h2>
+<p>L'<a href="${SOURCES_SALAIRES.institut}">Institut des actuaires</a> a interrogé ${i.repondants.toLocaleString('fr-FR')} de ses membres fin 2023. Avant cinq ans d'expérience, ils gagnaient ${milliers(debut)} brut par an en moyenne : ${i.debutants4050} % étaient entre 40 000 et 50 000 €, et ${i.debutants5160} % entre 51 000 et 60 000 €. Entre 11 et 15 ans, la moyenne atteignait 100 000 €.</p>
+${barres(i.parExperience, "Salaire brut annuel moyen selon l'expérience, en milliers d'euros. Source : OpinionWay pour l'Institut des actuaires, novembre 2023.", false)}
+<p>Toutes expériences confondues, cette enquête donne ${milliers(i.moyenne)}, bien plus que l'Apec. Les deux ne mesurent pas la même chose. L'Institut calcule une moyenne, que les plus hauts salaires tirent vers le haut. Ses répondants vivent à ${i.idf} % en Île-de-France, et ${i.managers} % encadrent une équipe.</p>
+<h2>Ce que proposent les offres</h2>
+<p>Peu d'employeurs annoncent leur salaire : ${s.affichent} annonces sur ${s.total}, soit une sur neuf. Quand l'annonce demande moins de cinq ans d'expérience, les montants vont de ${milliers(bas(jeunes))} à ${milliers(haut(jeunes))}. À partir de cinq ans, ils vont de ${milliers(bas(experts))} à ${milliers(haut(experts))}.</p>
+<figure class="ar-figure"><ul class="ar-fourchettes">${fourchettes(annonces)}</ul><figcaption>Salaires affichés dans les annonces d'actuariat en CDI et CDD, en milliers d'euros brut par an, avec l'expérience demandée quand elle est précisée. Source : Claim!, ${jour}.</figcaption></figure>
+<p>Avec ${annonces.length} annonces, on lit des exemples, pas une grille de salaires. C'est trop peu, par exemple, pour mesurer l'écart entre Paris et les régions.</p>
+<h2>Trois questions à poser avant de comparer</h2>
+<ul class="ar-liste"><li><strong>Le montant comprend-il le variable ?</strong> BNP Paribas Cardif, par exemple, annonce 72 000 à 85 000 € de fixe, plus 7 000 à 8 500 € de variable.</li>
+<li><strong>Que recouvre « à partir de » ?</strong> C'est un minimum. Demandez le montant prévu pour votre expérience.</li>
+<li><strong>Y a-t-il un intéressement ou une participation ?</strong> Ces primes liées aux résultats de l'entreprise s'ajoutent souvent au salaire, sans être chiffrées dans l'annonce.</li></ul>
+<section class="ar-methode"><h2>D'où viennent ces chiffres</h2>
+<p>L'Apec réunit ses enquêtes de 2022 à 2026, auprès de cadres en poste. L'enquête de l'Institut des actuaires a été menée par OpinionWay du 6 novembre au 1<sup>er</sup> décembre 2023 : ses montants ont pu évoluer depuis.</p>
+<p>Pour les offres, nous avons compté les annonces d'actuariat en CDI et CDD, sans les stages ni la souscription, et relu chaque salaire dans le texte de l'annonce. Une des ${s.affichent} annonces n'est pas dans le tableau, car elle cherche un profil agronome. Deux cabinets de recrutement y décrivent peut-être le même poste de provisionnement. Une erreur ? <a href="/contact.html">Écrivez-nous</a> : elle sera corrigée et la correction datée.</p></section>`;
+}
+
 export const ARTICLES = {
   '/observatoire/qui-recrute-des-actuaires': {
     ouvert: false,
@@ -71,6 +145,18 @@ export const ARTICLES = {
     date: `Relevé du ${dateLongue(RELEVE.date)} · Mis à jour chaque mois`,
     corps: () => quiRecrute(RELEVE),
     offres: [['/emploi-actuaire', "Tous les emplois d'actuaire"], ['/actuaire-paris', 'Actuaire à Paris'], ['/actuaire-junior', 'Actuaire junior']],
+    alerte: '/job-board.html?contract=cdi,cdd&specialty=actuariat#alerte',
+  },
+  '/observatoire/salaire-actuaire': {
+    ouvert: false,
+    rubrique: 'Salaires',
+    titre: 'Combien gagne un actuaire ?',
+    resume: `Salaire d'un actuaire en France : ${SALAIRES.apec.mediane} 000 € brut par an de médiane, le détail selon l'expérience et ${SALAIRES.annonces.length} salaires affichés dans les offres du moment.`,
+    chapo: `La moitié des cadres de l'actuariat gagnent plus de ${milliers(SALAIRES.apec.mediane)} brut par an, variable compris. Les offres, elles, restent discrètes : une sur neuf seulement affiche un salaire.`,
+    publie: SALAIRES.date, modifie: SALAIRES.date,
+    date: `Offres relevées le ${dateLongue(SALAIRES.date)}`,
+    corps: () => salaires(SALAIRES),
+    offres: [['/emploi-actuaire', "Tous les emplois d'actuaire"], ['/actuaire-junior', 'Actuaire junior'], ['/charge-etudes-actuarielles', "Chargé d'études actuarielles"]],
     alerte: '/job-board.html?contract=cdi,cdd&specialty=actuariat#alerte',
   },
 };
@@ -92,14 +178,26 @@ const STYLE = `<style>
   .ar-barres { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
   .ar-barres li { display: grid; grid-template-columns: minmax(0, 10.5em) minmax(0, 1fr) 2.2em; gap: .6rem; align-items: center; font-size: .875rem; line-height: 1.3; }
   .ar-barres i { height: 1.25rem; background: var(--teal); opacity: .65; border-radius: 0 var(--r-s) var(--r-s) 0; }
-  .ar-barres li:first-child i { background: var(--corail); opacity: 1; }
+  .ar-classement li:first-child i { background: var(--corail); opacity: 1; }
   .ar-barres b { font-variant-numeric: tabular-nums; }
+  .ar-fourchettes { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+  .ar-fourchettes li { display: grid; grid-template-columns: minmax(0, 16em) minmax(0, 1fr) 5.6em; gap: .8rem; align-items: center; font-size: .875rem; line-height: 1.35; }
+  .ar-corps .ar-fourchettes p { font-size: inherit; line-height: inherit; margin: 0; }
+  .ar-fourchettes strong { display: block; font-weight: 600; }
+  .ar-fourchettes span { color: var(--gris); font-size: .8125rem; }
+  .ar-fourchettes b { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ar-piste { position: relative; height: .75rem; background: var(--champ); border-radius: var(--r-s); overflow: hidden; }
+  .ar-piste i { position: absolute; inset-block: 0; background: var(--teal); opacity: .75; border-radius: var(--r-s); }
+  .ar-piste i.ouverte { background: linear-gradient(90deg, var(--teal), transparent 45%); }
+  .ar-liste { margin: 0; padding-left: 1.2rem; font-size: 1.0625rem; line-height: 1.65; color: var(--gris-texte); }
+  .ar-liste li { margin-bottom: .6rem; }
   .ar-methode { margin-top: 2rem; padding: 1.1rem 1.25rem; background: var(--teal-clair); border: 1px solid var(--teal-bord); border-radius: var(--r-l); }
   .st-page .ar-corps .ar-methode h2 { font-size: 1.25rem; margin: 0 0 .5rem; }
   .ar-corps .ar-methode p { font-size: .9375rem; }
   .ar-corps .ar-methode p:last-child { margin: 0; }
   @media (max-width: 600px) { .ar-cles { gap: .6rem; } .ar-cles b { font-size: 1.7rem; } .ar-cles span { font-size: .8125rem; }
-    .ar-barres li { grid-template-columns: minmax(0, 8.4em) minmax(0, 1fr) 2em; font-size: .8125rem; } }
+    .ar-barres li { grid-template-columns: minmax(0, 8.4em) minmax(0, 1fr) 2em; font-size: .8125rem; }
+    .ar-fourchettes li { grid-template-columns: minmax(0, 1fr) auto; gap: .3rem .8rem; } .ar-piste { grid-column: 1 / -1; grid-row: 2; } }
 </style>`;
 
 export function construireArticle(chemin, siteUrl) {
@@ -130,7 +228,7 @@ ${STYLE}`,
 <h1>${echapper(a.titre)}</h1>
 <p class="chapo">${a.chapo}</p>
 <p class="ar-date">Par Claim! · ${a.date}</p></div></header>
-<div class="st-large st-colonnes"><article class="ar-corps">${a.corps()}
+<div class="st-large st-colonnes"><article class="ar-corps">${insecables(a.corps())}
 <p class="ar-mention">Rédigé avec l'aide d'une IA, relu par un actuaire.</p></article>
 <aside class="st-cote"><section class="st-bloc"><h2>Voir les offres</h2><ul class="st-liens">${a.offres.map(([url, nom]) => `<li><a href="${url}">${nom}</a></li>`).join('')}</ul></section>
 <section class="st-bloc"><h2>Recevez les nouvelles offres</h2><p>Un e-mail avec les nouvelles offres en actuariat, chaque matin ou une fois par semaine.</p><a class="st-bouton" href="${echapper(a.alerte)}">Créer l'alerte</a></section></aside></div>`,

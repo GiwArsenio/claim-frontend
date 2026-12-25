@@ -50,10 +50,16 @@ test('une seule adresse : les variantes redirigent, HEAD sans corps', async () =
 test('tant que l\'article n\'est pas ouvert : noindex, hors sitemap', async () => {
   const { ARTICLES } = await import('../src/pages/articles.js');
   const { html: xml } = await visiter('https://claimyourjob.com/fr/sitemap.xml');
-  const { html } = await visiter(ADRESSE);
-  const ouvert = ARTICLES[CHEMIN].ouvert;
-  assert.equal(html.includes('content="noindex, follow"'), !ouvert);
-  assert.equal(xml.includes(ADRESSE), ouvert);
+  for (const [chemin, { ouvert }] of Object.entries(ARTICLES)) {
+    const adresse = `https://claimyourjob.com/fr${chemin}`;
+    const { r, html } = await visiter(adresse);
+    assert.equal(r.status, 200, chemin);
+    assert.equal((html.match(/<h1[ >]/g) || []).length, 1, chemin);
+    assert.doesNotMatch(html, /STAGES:|undefined|NaN|Infinity/, chemin);
+    assert.equal(html.includes('content="noindex, follow"'), !ouvert, chemin);
+    assert.equal(xml.includes(adresse), ouvert, chemin);
+    for (const [, w] of html.matchAll(/<i style="width:([\d.]+)%/g)) assert.ok(+w <= 100, `${chemin} : une barre dépasse (${w} %)`);
+  }
 });
 
 test('les chiffres sont cohérents et les phrases leur correspondent', async () => {
@@ -73,4 +79,17 @@ test('les chiffres sont cohérents et les phrases leur correspondent', async () 
   assert.ok(part(r.types[1][1] + r.types[2][1]) > 0.36 && part(r.types[1][1] + r.types[2][1]) < 0.4, '« près de quatre sur dix »');
   assert.ok(Math.abs(part(r.types[0][1]) - 0.5) < 0.04, '« un poste sur deux »');
   assert.deepEqual(r.domaines.slice(0, 2).map(([n]) => n), ['Solvabilité II', 'Tarification']);
+});
+
+test('salaires : le tableau et les phrases écrites à la main se tiennent', async () => {
+  const { SALAIRES: s } = await import('../src/pages/articles.js');
+  assert.equal(s.annonces.length, s.affichent - s.ecartes);
+  s.annonces.forEach(([titre, , , bas, haut], i) => {
+    assert.ok(haut === null || haut > bas, titre);
+    assert.ok(!i || bas >= s.annonces[i - 1][3], `${titre} : liste triée`);
+    assert.ok(bas > 30 && (haut || bas) <= 95, `${titre} : hors de l'échelle du graphique`);
+  });
+  assert.equal(Math.round(s.total / s.affichent), 9, '« une sur neuf »');
+  assert.equal(s.institut.parExperience[2][1], 100, '« la moyenne atteignait 100 000 € »');
+  assert.ok(s.annonces.some((l) => l[1] === 'BNP Paribas Cardif' && l[3] === 72 && l[4] === 85), 'exemple cité');
 });
