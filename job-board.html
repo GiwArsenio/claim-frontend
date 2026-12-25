@@ -3379,6 +3379,7 @@ function criteresRecherche() {
   var ville = normalizeLocationQuery(f.city);
   if (ville) liste.push({ libelle: f.city, cle: 'city', valeur: ville });
   if (lieuDemande) liste.push({ libelle: phraseLieu(lieuDemande), cle: 'lieu', valeur: lieuDemande });
+  if (employeurDemande) liste.push({ libelle: 'chez ' + (nomEmployeur || 'cette entreprise'), cle: 'employeur', valeur: employeurDemande });
   // La date de publication n'a pas de sens pour une alerte : elle n'envoie
   // que les offres nouvelles.
   [['contract-filter', 'contract'], ['specialty-filter', 'specialty'],

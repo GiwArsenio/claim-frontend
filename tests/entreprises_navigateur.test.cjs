@@ -28,6 +28,11 @@ test('Entreprises', async (t) => {
         const phrase = (await page.textContent('.pl-hd')).replace(/\s+/g, ' ');
         assert.ok(phrase.startsWith(`${c.n} offre`) && phrase.includes(`chez ${c.nom}`), phrase);
         await page.evaluate(() => { const b = document.querySelector('#claim-consentement'); if (b) b.remove(); });
+        const slug = new URL(c.href, aide.BASE).searchParams.get('employeur');
+        assert.deepEqual(await page.evaluate(() => { ouvrirAlerteRecherche(); return corpsAlerte('a@b.fr', 'quotidien', ''); }), {
+          email: 'a@b.fr', filtres: { employeur: slug }, libelles: [`chez ${c.nom}`], frequence: 'quotidien', site_web: '' }, 'l\'alerte garde l\'entreprise');
+        assert.ok((await page.textContent('#voile-alerte')).includes(`chez ${c.nom}`), 'la fenêtre le dit');
+        await page.evaluate(() => fermerAlerte());
         await page.click('.pl-type-retirer');
         await page.waitForFunction(() => !location.search.includes('employeur'));
         await page.waitForSelector('.pl-hd b', { timeout: 20000 });
