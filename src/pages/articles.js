@@ -11,10 +11,12 @@
 //   3. tests/articles.test.cjs échoue si une phrase ne correspond plus aux chiffres.
 //
 // Même gabarit que les listes (stage-actuariat.html) : en-tête, pied et thème communs.
-// `ouvert: false` : l'article est en noindex, hors sitemap et sans lien vers lui,
-// jusqu'à l'ouverture de l'Observatoire.
+// `ouvert: true` : l'article est prêt et présenté sur la page Observatoire (observatoire.js).
+// `ouvert: false` : brouillon, en noindex et hors sitemap. Rien n'est visible de Google tant
+// que l'Observatoire entier est fermé (src/ouverture.js).
 
 import { reecrireLiens } from '../maillage.js';
+import { ouverture } from '../ouverture.js';
 
 const GABARIT = '/stage-actuariat.html';
 
@@ -93,13 +95,14 @@ export const METIER = {
   institut: { managers: 49, satisfaction: '7,9' },
 };
 
-const echapper = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const echapper = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Ni un montant (« 64 000 € », « 45 % ») ni un guillemet ne se séparent en fin de ligne.
-const insecables = (html) => html.replace(/(\d) (?=\d{3}\b|€|%|k€)/g, '$1&nbsp;').replace(/« /g, '«&nbsp;').replace(/ »/g, '&nbsp;»');
-const dateLongue = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+export const insecables = (html) => html.replace(/(\d) (?=\d{3}\b|€|%|k€)/g, '$1&nbsp;').replace(/« /g, '«&nbsp;').replace(/ »/g, '&nbsp;»');
+export const dateLongue = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 // La première barre est en corail quand la liste est un classement.
-const barres = (lignes, legende, classement = true) => `<figure class="ar-figure"><ul class="ar-barres${classement ? ' ar-classement' : ''}">${lignes.map(([nom, n]) =>
-  `<li><span>${echapper(nom)}</span><i style="width:${(n / Math.max(...lignes.map((l) => l[1])) * 100).toFixed(1)}%" aria-hidden="true"></i><b>${n.toLocaleString('fr-FR')}</b></li>`).join('')}</ul><figcaption>${legende}</figcaption></figure>`;
+export const listeBarres = (lignes, classement = true) => `<ul class="ar-barres${classement ? ' ar-classement' : ''}">${lignes.map(([nom, n]) =>
+  `<li><span>${echapper(nom)}</span><i style="width:${(n / Math.max(...lignes.map((l) => l[1])) * 100).toFixed(1)}%" aria-hidden="true"></i><b>${n.toLocaleString('fr-FR')}</b></li>`).join('')}</ul>`;
+const barres = (lignes, legende, classement = true) => `<figure class="ar-figure">${listeBarres(lignes, classement)}<figcaption>${legende}</figcaption></figure>`;
 
 function quiRecrute(r) {
   const jour = dateLongue(r.date);
@@ -188,7 +191,7 @@ ${barres(m.experience, `Expérience minimum demandée, en nombre d'annonces. ${s
 
 export const ARTICLES = {
   '/observatoire/qui-recrute-des-actuaires': {
-    ouvert: false,
+    ouvert: true,
     rubrique: 'Qui recrute',
     titre: 'Qui recrute des actuaires en ce moment ?',
     resume: `${RELEVE.total} postes d'actuariat en CDI et CDD chez ${RELEVE.employeurs} employeurs et cabinets : qui publie le plus, dans quelles villes et pour quels domaines. Relevé du ${dateLongue(RELEVE.date)}.`,
@@ -200,7 +203,7 @@ export const ARTICLES = {
     alerte: '/job-board.html?contract=cdi,cdd&specialty=actuariat#alerte',
   },
   '/observatoire/salaire-actuaire': {
-    ouvert: false,
+    ouvert: true,
     rubrique: 'Salaires',
     titre: 'Combien gagne un actuaire ?',
     resume: `Salaire d'un actuaire en France : ${SALAIRES.apec.mediane} 000 € brut par an de médiane, le détail selon l'expérience et ${SALAIRES.annonces.length} salaires affichés dans les offres du moment.`,
@@ -212,7 +215,7 @@ export const ARTICLES = {
     alerte: '/job-board.html?contract=cdi,cdd&specialty=actuariat#alerte',
   },
   '/observatoire/metier-actuaire': {
-    ouvert: false,
+    ouvert: true,
     rubrique: 'Métiers et compétences',
     titre: "Le métier d'actuaire vu par les offres",
     resume: `Que fait un actuaire ? Missions, outils, diplôme et expérience demandés dans ${METIER.total} offres d'emploi en actuariat, relevées le ${dateLongue(METIER.date)}.`,
@@ -225,10 +228,13 @@ export const ARTICLES = {
   },
 };
 
+// Visible de Google : l'article est prêt ET l'Observatoire est ouvert.
+export const estPublic = (a) => ouverture.observatoire && a.ouvert;
+
 // Une seule adresse par article ; la barre finale et « .html » y ramènent.
 export const cheminArticle = (nu) => Object.keys(ARTICLES).find((c) => [c, `${c}/`, `${c}.html`].includes(nu)) || null;
 
-const STYLE = `<style>
+export const STYLE = `<style>
   .st-page .ar-corps h2 { font-size: 1.5rem; line-height: 1.2; margin: 2.1rem 0 .6rem; }
   .ar-corps p { font-size: 1.0625rem; line-height: 1.65; color: var(--gris-texte); margin: 0 0 .75rem; }
   .ar-corps strong { color: var(--encre); }
@@ -267,7 +273,7 @@ const STYLE = `<style>
 export function construireArticle(chemin, siteUrl) {
   const a = ARTICLES[chemin];
   const adresse = siteUrl + chemin;
-  const observatoire = '/claim-observatoire.html';
+  const observatoire = '/observatoire';
   const claim = { '@type': 'Organization', name: 'Claim!', url: `${siteUrl}/` };
   const element = (position, name, item) => ({ '@type': 'ListItem', position, name, item });
   const donnees = [{
@@ -281,7 +287,7 @@ export function construireArticle(chemin, siteUrl) {
   return {
     tete: `<title>${echapper(a.titre)} | Claim!</title>
 <meta name="description" content="${echapper(a.resume)}">
-${a.ouvert ? '' : '<meta name="robots" content="noindex, follow">\n'}<link rel="canonical" href="${adresse}">
+${estPublic(a) ? '' : '<meta name="robots" content="noindex, follow">\n'}<link rel="canonical" href="${adresse}">
 <meta property="og:title" content="${echapper(a.titre)}">
 <meta property="og:description" content="${echapper(a.resume)}">
 <meta property="og:type" content="article">
@@ -299,13 +305,16 @@ ${STYLE}`,
   };
 }
 
-export async function rendreArticle(chemin, request, env) {
+export const rendreArticle = (chemin, request, env) => rendreGabarit((siteUrl) => construireArticle(chemin, siteUrl), request, env);
+
+// Pose un contenu dans le gabarit commun, avec l'Observatoire en avant dans le menu.
+export async function rendreGabarit(construire, request, env) {
   const cible = new URL(request.url);
   cible.pathname = GABARIT;
   cible.search = '';
   const r = await env.ASSETS.fetch(new Request(cible.toString()));
   if (!r.ok) return new Response('Page momentanément indisponible', { status: 503, headers: { 'cache-control': 'no-store', 'retry-after': '300' } });
-  const { tete, contenu } = construireArticle(chemin, env.SITE_URL || 'https://claimyourjob.com/fr');
+  const { tete, contenu } = construire(env.SITE_URL || 'https://claimyourjob.com/fr');
   const html = reecrireLiens((await r.text())
     .replace(/<!-- STAGES:TETE -->[\s\S]*?<!-- \/STAGES:TETE -->/, () => tete)
     .replace('<!-- STAGES:CONTENU -->', () => contenu)

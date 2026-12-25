@@ -213,7 +213,7 @@ test('CLAIM-170 — actuaire junior : niveau du site corrigé par le titre, sans
   for (const f of ['index.html', 'job-board.html']) assert.ok(fs.readFileSync(path.join(RACINE, f), 'utf8').includes('href="/actuaire-junior"'), f);
 });
 
-test('CLAIM-42 — pages en construction : un seul H1, hors de Google, sans ancien contenu', async () => {
+test('CLAIM-42 — affiches « en construction » : un seul H1, hors de Google, sans ancien contenu', async () => {
   const { html: xml } = await visiter('https://claimyourjob.com/fr/sitemap.xml', page([]));
   for (const f of ['claim-entreprises.html', 'claim-observatoire.html']) {
     const html = fs.readFileSync(path.join(RACINE, f), 'utf8');

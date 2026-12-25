@@ -32,7 +32,7 @@ test('l\'article est complet, dans la charte, sans appel à l\'API', async () =>
   assert.ok(html.includes("Rédigé avec l'aide d'une IA, relu par un actuaire."));
   assert.ok(html.includes('Relevé du 24 décembre 2026') || /Relevé du \d{1,2}(er)? \S+ \d{4}/.test(html));
   assert.doesNotMatch(html, /STAGES:|undefined|NaN/);
-  assert.match(html, /<a href="\/fr\/claim-observatoire\.html" class="on"/);
+  assert.match(html, /<a href="\/fr\/observatoire" class="on"/);
   assert.doesNotMatch(html, /<a href="\/fr\/job-board\.html" class="on"/);
   const donnees = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(donnees[0]['@type'], 'Article');
@@ -47,7 +47,7 @@ test('une seule adresse : les variantes redirigent, HEAD sans corps', async () =
   assert.equal((await visiter(ADRESSE, { method: 'HEAD' })).html, '');
 });
 
-test('tant que l\'article n\'est pas ouvert : noindex, hors sitemap', async () => {
+test('chaque article est complet ; un brouillon reste en noindex, hors sitemap', async () => {
   const { ARTICLES } = await import('../src/pages/articles.js');
   const { html: xml } = await visiter('https://claimyourjob.com/fr/sitemap.xml');
   for (const [chemin, { ouvert }] of Object.entries(ARTICLES)) {
