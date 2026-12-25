@@ -27,6 +27,8 @@
 // page entière.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { ouverture } from './ouverture.js';
+
 export const PREFIXE_MARCHE = '/fr';
 
 // Les chemins qui doivent rester à la racine du domaine, même servis
@@ -62,6 +64,8 @@ export function cheminMarche(chemin) {
   if (estExempt(chemin)) return null;
   if (chemin === PREFIXE_MARCHE || chemin.startsWith(PREFIXE_MARCHE + '/')) return null;
   if (!chemin.startsWith('/')) return null;
+  // Observatoire ouvert (CLAIM-61) : tous les menus mènent à la vraie page.
+  if (ouverture.observatoire && chemin === '/claim-observatoire.html') return PREFIXE_MARCHE + '/observatoire';
   return PREFIXE_MARCHE + chemin;
 }
 

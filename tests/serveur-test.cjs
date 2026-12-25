@@ -435,11 +435,13 @@ function servirPoliceInter(res, nom = 'InterVariable.woff2') {
   }
 
   /* Articles de l'Observatoire (CLAIM-61). */
-  if (url.pathname.startsWith('/observatoire/')) {
+  if (/^\/observatoire(\/|$)/.test(url.pathname)) {
     const { rendreArticle, cheminArticle } = await import('../src/pages/articles.js');
+    const { rendreObservatoire, cheminObservatoire } = await import('../src/pages/observatoire.js');
     const article = cheminArticle(url.pathname);
-    if (article) {
-      const r = await rendreArticle(article, new Request(`http://${req.headers.host}${url.pathname}`), {
+    const rendre = article ? (q, env) => rendreArticle(article, q, env) : cheminObservatoire(url.pathname) && rendreObservatoire;
+    if (rendre) {
+      const r = await rendre(new Request(`http://${req.headers.host}${url.pathname}`), {
         ASSETS: { fetch: async (q) => new Response(fs.readFileSync(path.join(RACINE, new URL(q.url).pathname))) },
       });
       res.writeHead(r.status, { 'Content-Type': 'text/html; charset=utf-8' });

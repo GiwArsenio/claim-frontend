@@ -4,6 +4,7 @@ import { rendreOffre, reponseOffreAbsente } from './pages/offre.js';
 import { rendreSitemap } from './pages/sitemap.js';
 import { rendreListe, cheminListe } from './pages/listes.js';
 import { rendreArticle, cheminArticle } from './pages/articles.js';
+import { rendreObservatoire, cheminObservatoire } from './pages/observatoire.js';
 import { rendreRobots } from './pages/robots.js';
 import { relayerMonitoringApi, rendreMonitoring } from './pages/monitoring.js';
 import { estExempt, reecrireLiens } from './maillage.js';
@@ -120,8 +121,9 @@ async function router(request, env, ctx) {
     // Listes fixes (stages, emploi actuaire) : une seule adresse, sans extension ni barre finale.
     const liste = cheminListe(nu);
     const article = cheminArticle(nu); // articles de l'Observatoire (CLAIM-61)
+    const observatoire = cheminObservatoire(nu);
     const destination = nu === '/claim-job-board.html' ? '/fr/job-board.html'
-      : liste || article ? `/fr${liste || article}`
+      : liste || article || observatoire ? `/fr${liste || article || observatoire}`
       : nu === '/' || nu === '/index.html' ? '/fr/' : `/fr${nu}`;
     const canonique = url.hostname === 'claimyourjob.com'
       && chemin === destination && url.protocol === 'https:';
@@ -129,7 +131,7 @@ async function router(request, env, ctx) {
       // Une page qui n'existe pas ne doit pas être redirigée vers /fr : cela
       // fabriquait une chaîne 301 → 404 que Google garde en mémoire (les URL
       // héritées de l'ancien site, notamment). On répond 410 tout de suite.
-      const toujoursRedirige = nu.startsWith('/offre/') || nu === '/sitemap.xml' || !!liste || !!article;
+      const toujoursRedirige = nu.startsWith('/offre/') || nu === '/sitemap.xml' || !!liste || !!article || !!observatoire;
       // On teste l'existence de la page de DESTINATION, pas celle du chemin
       // demandé : `/claim-job-board.html` est un alias de `/fr/job-board.html`,
       // et le fichier source n'existe pas sous ce nom.
@@ -144,6 +146,7 @@ async function router(request, env, ctx) {
     if (nu === '/sitemap.xml') return rendreSitemap(env);
     if (liste) return rendreListe(liste, request, env, ctx);
     if (article) return rendreArticle(article, request, env);
+    if (observatoire) return rendreObservatoire(request, env);
     if (nu.startsWith('/offre/')) {
       let slug = nu.slice('/offre/'.length);
       try { slug = decodeURIComponent(slug); } catch { /* l'API traite le slug invalide */ }
