@@ -178,7 +178,9 @@ test('A08 — aucun lien mort dans l\'en-tête et le pied', async (t) => {
 
             const chemin = lien.href.split('#')[0].split('?')[0];
             if (!chemin) continue;
-            if (!fs.existsSync(path.join(RACINE, chemin.replace(/^\//, '')))) {
+            /* Pas de fichier : la page peut être rendue par le Worker (/observatoire). On la demande. */
+            if (!fs.existsSync(path.join(RACINE, chemin.replace(/^\//, '')))
+              && !(await fetch(new URL(chemin, aide.BASE))).ok) {
               morts.push({ ...lien, raison: 'cible absente du serveur' });
             }
           }
