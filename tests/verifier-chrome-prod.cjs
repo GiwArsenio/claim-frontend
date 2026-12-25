@@ -6,7 +6,7 @@ const { bloquerMesure } = require('./aide-mesure.cjs');
   const ctx = await nav.newContext({ viewport:{width:390,height:844}, isMobile:true, hasTouch:true, locale:'fr-FR' });
   await bloquerMesure(ctx);
   const page = await ctx.newPage();
-  for (const p of ['/', '/job-board.html', '/claim-entreprises.html', '/observatoire', '/contact.html']) {
+  for (const p of ['/', '/job-board.html', '/entreprises', '/observatoire', '/contact.html']) {
     await page.goto('https://claimyourjob.com/fr' + p, { waitUntil:'domcontentloaded', timeout:45000 });
     await page.waitForTimeout(2500);
     const etat = await page.evaluate(() => {
