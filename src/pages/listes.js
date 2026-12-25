@@ -22,6 +22,7 @@ import ANNUAIRE from '../../assets/companies-data.js';
 import casseTitre from '../../assets/casse-titre.js';
 import formaterLieu from '../../assets/lieu.js';
 import { reecrireLiens } from '../maillage.js';
+import { menuSur } from './articles.js';
 
 const GABARIT = '/stage-actuariat.html';
 
@@ -157,10 +158,10 @@ const PAGES_MAX = 10;
 const VILLES_MAX = 6;
 const EMPLOYEURS_MAX = 6;
 
-const echapper = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({
+export const echapper = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[c]));
-const cle = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+export const cle = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 // Quelques titres arrivent avec une entité (« d&apos;études ») ou un « H/F » répété.
@@ -178,7 +179,7 @@ export function anciennete(iso, maintenant = Date.now()) {
   return `Il y a ${Math.floor(jours / 30)} mois`;
 }
 
-function compter(valeurs) {
+export function compter(valeurs) {
   const m = new Map();
   for (const [id, nom] of valeurs) {
     if (!id) continue;
@@ -189,10 +190,10 @@ function compter(valeurs) {
   return [...m.values()].sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom, 'fr'));
 }
 
-const lieuDe = (o) => formaterLieu(o.ville || o.city || '');
-const employeurDe = (o) => (o.companies && o.companies.name) || o.source || '';
+export const lieuDe = (o) => formaterLieu(o.ville || o.city || '');
+export const employeurDe = (o) => (o.companies && o.companies.name) || o.source || '';
 
-function logo(o) {
+export function logo(o) {
   const c = o.companies || {};
   const slug = c.slug || '';
   const initiales = echapper(ANNUAIRE.initiales(employeurDe(o)));
@@ -289,10 +290,14 @@ ${villes.length > 1 && grandes.length ? `<div class="st-villes" role="group" ari
   };
 }
 
-async function lireOffres(apiBase, { filtre, garder }) {
+// `enParallele` : nombre de pages demandées d'avance en même temps, pour une liste qui en a toujours plusieurs.
+export async function lireOffres(apiBase, { filtre, garder, enParallele = 1 }) {
   const offres = [];
+  const demander = (page) => fetch(`${apiBase}/jobs?${filtre}&per_page=${PAR_PAGE}&limit=${PAR_PAGE}&page=${page}`);
+  const avance = Array.from({ length: enParallele }, (_, i) => demander(i + 1));
+  avance.forEach((p) => p.catch(() => {})); // l'erreur est levée plus bas, à la lecture
   for (let page = 1; page <= PAGES_MAX; page++) {
-    const r = await fetch(`${apiBase}/jobs?${filtre}&per_page=${PAR_PAGE}&limit=${PAR_PAGE}&page=${page}`);
+    const r = await (avance[page - 1] || demander(page));
     if (!r.ok) throw new Error(`API liste : HTTP ${r.status}`);
     const d = await r.json();
     if (!Array.isArray(d.data)) throw new Error('API liste : réponse inattendue');
@@ -311,7 +316,10 @@ const FRAICHE_MS = 600 * 1000;
 const GARDEE_S = 3600;
 const EN_TETE_DATE = 'x-liste-rendue-le';
 
-export async function rendreListe(chemin, request, env, ctx) {
+export const rendreListe = (chemin, request, env, ctx) => servirEnCache(chemin, () => composer(chemin, request, env), request, ctx);
+
+// `faire` rend { html, ok } ; ok = false si l'API n'a pas répondu.
+export async function servirEnCache(chemin, faire, request, ctx) {
   const cache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
   const cleCache = new Request(`${new URL(request.url).origin}/fr${chemin}`);
   const repondre = (html, status = 200) => new Response(request.method === 'HEAD' ? null : html, {
@@ -325,7 +333,7 @@ export async function rendreListe(chemin, request, env, ctx) {
   });
   // Rend la page et, si l'API a répondu, la garde. Une panne ne se garde jamais.
   const refaire = async () => {
-    const { html, ok } = await composer(chemin, request, env);
+    const { html, ok } = await faire();
     if (ok && cache) {
       await cache.put(cleCache, new Response(html, { headers: {
         'content-type': 'text/html; charset=utf-8', 'cache-control': `public, s-maxage=${GARDEE_S}`, [EN_TETE_DATE]: String(Date.now()),
@@ -345,6 +353,11 @@ export async function rendreListe(chemin, request, env, ctx) {
 }
 
 async function composer(chemin, request, env) {
+  return poserOffres(chemin, LISTES[chemin], (offres, siteUrl) => construireListe(chemin, offres, siteUrl), request, env);
+}
+
+// Lit les offres d'une liste et pose dans le gabarit commun ce que `construire` en fait.
+export async function poserOffres(chemin, liste, construire, request, env) {
   const apiBase = env.API_URL || 'https://claim-api-production-06b3.up.railway.app/api/v1';
   const siteUrl = env.SITE_URL || 'https://claimyourjob.com/fr';
   const cible = new URL(request.url);
@@ -355,12 +368,12 @@ async function composer(chemin, request, env) {
       if (!r.ok) throw new Error(`gabarit des listes : HTTP ${r.status}`);
       return r.text();
     }),
-    lireOffres(apiBase, LISTES[chemin]).catch((e) => { console.error(`[liste ${chemin}]`, e); return null; }),
+    lireOffres(apiBase, liste).catch((e) => { console.error(`[liste ${chemin}]`, e); return null; }),
   ]);
-  const { tete, contenu } = construireListe(chemin, offres, siteUrl);
+  const { tete, contenu } = construire(offres, siteUrl);
   // Remplacement par fonction : un « $ » dans un titre d'offre reste un « $ ».
   const html = gabarit
     .replace(/<!-- STAGES:TETE -->[\s\S]*?<!-- \/STAGES:TETE -->/, () => tete)
     .replace('<!-- STAGES:CONTENU -->', () => contenu);
-  return { html: reecrireLiens(html), ok: !!offres };
+  return { html: reecrireLiens(liste.menu ? menuSur(html, liste.menu) : html), ok: !!offres };
 }

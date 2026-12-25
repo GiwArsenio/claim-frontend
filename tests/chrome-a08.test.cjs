@@ -45,6 +45,7 @@ const PAGES = [
   { nom: 'stages', url: '/stage-actuariat', actif: 'Offres d\'emploi' },
   { nom: 'article', url: '/observatoire/qui-recrute-des-actuaires', actif: "Observatoire de l'assurance" },
   { nom: 'page observatoire', url: '/observatoire', actif: "Observatoire de l'assurance" },
+  { nom: 'page entreprises', url: '/entreprises', actif: 'Entreprises' },
   { nom: 'mentions-legales', url: '/mentions-legales.html', actif: null },
 ];
 

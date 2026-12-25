@@ -64,8 +64,9 @@ export function cheminMarche(chemin) {
   if (estExempt(chemin)) return null;
   if (chemin === PREFIXE_MARCHE || chemin.startsWith(PREFIXE_MARCHE + '/')) return null;
   if (!chemin.startsWith('/')) return null;
-  // Observatoire ouvert (CLAIM-61) : tous les menus mènent à la vraie page.
+  // Pages ouvertes (CLAIM-61, CLAIM-62) : tous les menus mènent à la vraie page.
   if (ouverture.observatoire && chemin === '/claim-observatoire.html') return PREFIXE_MARCHE + '/observatoire';
+  if (ouverture.entreprises && chemin === '/claim-entreprises.html') return PREFIXE_MARCHE + '/entreprises';
   return PREFIXE_MARCHE + chemin;
 }
 

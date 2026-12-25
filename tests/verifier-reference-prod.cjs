@@ -15,7 +15,7 @@ const SITE = process.argv[2] || 'https://claimyourjob.com/fr';
 const PAGES = [
   { nom: 'accueil', url: '/index.html' },
   { nom: 'board', url: '/job-board.html' },
-  { nom: 'entreprises', url: '/claim-entreprises.html' },
+  { nom: 'entreprises', url: '/entreprises' },
   { nom: 'observatoire', url: '/observatoire' },
   { nom: 'a-propos', url: '/a-propos.html' },
   { nom: 'cgu', url: '/cgu.html' },

@@ -307,6 +307,10 @@ ${STYLE}`,
 
 export const rendreArticle = (chemin, request, env) => rendreGabarit((siteUrl) => construireArticle(chemin, siteUrl), request, env);
 
+// Le menu du gabarit met « Offres d'emploi » en avant : en choisir un autre.
+export const menuSur = (html, lien) => html.replace(/(<a href="\/job-board\.html") class="on"/g, '$1')
+  .replaceAll(`<a href="${lien}"`, `<a href="${lien}" class="on"`);
+
 // Pose un contenu dans le gabarit commun, avec l'Observatoire en avant dans le menu.
 export async function rendreGabarit(construire, request, env) {
   const cible = new URL(request.url);
@@ -315,12 +319,9 @@ export async function rendreGabarit(construire, request, env) {
   const r = await env.ASSETS.fetch(new Request(cible.toString()));
   if (!r.ok) return new Response('Page momentanément indisponible', { status: 503, headers: { 'cache-control': 'no-store', 'retry-after': '300' } });
   const { tete, contenu } = construire(env.SITE_URL || 'https://claimyourjob.com/fr');
-  const html = reecrireLiens((await r.text())
+  const html = reecrireLiens(menuSur((await r.text())
     .replace(/<!-- STAGES:TETE -->[\s\S]*?<!-- \/STAGES:TETE -->/, () => tete)
-    .replace('<!-- STAGES:CONTENU -->', () => contenu)
-    // Le menu du gabarit met « Offres d'emploi » en avant : ici, c'est l'Observatoire.
-    .replace(/(<a href="\/job-board\.html") class="on"/g, '$1')
-    .replace(/<a href="\/claim-observatoire\.html"(?=[ >])/g, '<a href="/claim-observatoire.html" class="on"'));
+    .replace('<!-- STAGES:CONTENU -->', () => contenu), '/claim-observatoire.html'));
   return new Response(request.method === 'HEAD' ? null : html, {
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, s-maxage=600, stale-while-revalidate=3600' },
   });

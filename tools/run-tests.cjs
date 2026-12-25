@@ -94,6 +94,7 @@ const FAMILLES = {
     'tests/stages.test.cjs',
     'tests/articles.test.cjs',
     'tests/observatoire.test.cjs',
+    'tests/entreprises.test.cjs',
     'tests/releve.test.cjs',
     'tests/casse_titre.test.cjs',
     'tests/images_dimensions.test.cjs',
@@ -161,6 +162,7 @@ const FAMILLES = {
     'tests/theme_jour_defaut.test.cjs',
     'tests/nouvelles_offres_navigateur.test.cjs',
     'tests/villes.test.cjs',
+    'tests/entreprises_navigateur.test.cjs',
     'tests/accueil_raccourci.test.cjs',
     'tests/stages_navigateur.test.cjs',
     // Simule iOS par l'agent utilisateur, mais tourne sous Chromium comme

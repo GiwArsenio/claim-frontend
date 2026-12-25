@@ -60,13 +60,12 @@ export async function rendreSitemap(env) {
       { url: '/charge-etudes-actuarielles', lastmod: today, priority: '0.8', changefreq: 'daily' },
       { url: '/emploi-actuaire',           lastmod: today, priority: '0.8', changefreq: 'daily' },
       { url: '/stage-actuariat',           lastmod: today, priority: '0.8', changefreq: 'daily' },
+      ...(ouverture.entreprises ? [{ url: '/entreprises', lastmod: today, priority: '0.8', changefreq: 'daily' }] : []),
       ...(ouverture.observatoire ? [{ url: '/observatoire', priority: '0.7', changefreq: 'weekly' }] : []),
       ...Object.entries(ARTICLES).filter(([, a]) => estPublic(a))
         .map(([url, a]) => ({ url, lastmod: a.modifie, priority: '0.7', changefreq: 'monthly' })),
-      // Entreprises est « en construction » : absente d'ici et en noindex jusqu'à
-      // son ouverture (CLAIM-62). L'Observatoire suit src/ouverture.js. À remettre
-      // sans lastmod : une date du jour toujours fausse apprend à Google à
-      // l'ignorer.
+      // Ouvertes ou masquées par src/ouverture.js. L'Observatoire est sans lastmod :
+      // une date du jour toujours fausse apprend à Google à l'ignorer.
     ];
 
     // 4. Pages offres individuelles

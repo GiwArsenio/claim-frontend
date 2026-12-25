@@ -10,6 +10,7 @@ les trois adresses qui ne peuvent pas être des fichiers.
 | :--- | :--- | :--- |
 | `/offre/{slug}` | `src/pages/offre.js` | La page porte le balisage `JobPosting` que Google indexe, construit à partir de l'API. |
 | `/stage-actuariat`, `/emploi-actuaire`, `/charge-etudes-actuarielles`, `/actuaire-junior`, `/actuaire-paris` | `src/pages/listes.js` + gabarit commun `stage-actuariat.html` | Les offres du moment pour une recherche, écrites dans le HTML pour Google. |
+| `/entreprises` | `src/pages/entreprises.js` + le même gabarit | Les entreprises qui ont une offre en ligne, d'après l'API. Chaque carte ouvre `/job-board.html?employeur={slug}`. Ouverte ou masquée par `src/ouverture.js`. |
 | `/observatoire` | `src/pages/observatoire.js` + le même gabarit | La page Observatoire, dont les chiffres viennent des articles. Ouverte ou masquée avec ses articles par `src/ouverture.js`. |
 | `/observatoire/{article}` | `src/pages/articles.js` + le même gabarit | Les articles de l'Observatoire partagent l'en-tête, le pied et le thème des listes. |
 | `/sitemap.xml` | `src/pages/sitemap.js` | La liste des offres change chaque matin : le sitemap est lu au moment de la demande. |

@@ -118,6 +118,8 @@ function filtrer(q) {
   if (experience) offres = offres.filter((o) => experience.split(',').includes(o.experience_level));
   const typeVoulu = q.get('company_type');
   if (typeVoulu) offres = offres.filter((o) => typeVoulu.split(',').includes(typeEmployeur(o)));
+  const employeur = q.get('company');
+  if (employeur) offres = offres.filter((o) => o.companies && o.companies.slug === employeur);
   const lieu = q.get('lieu');
   if (lieu) offres = offres.filter((o) => { const l = lieuOffre(o); return l && (l.zone === lieu || l.slug === lieu); });
 
@@ -435,6 +437,16 @@ function servirPoliceInter(res, nom = 'InterVariable.woff2') {
   }
 
   /* Articles de l'Observatoire (CLAIM-61). */
+  if (url.pathname === '/entreprises') {
+    const { rendreEntreprises } = await import('../src/pages/entreprises.js');
+    const r = await rendreEntreprises(new Request(`http://${req.headers.host}${url.pathname}`), {
+      API_URL: `http://${req.headers.host}/api/v1`,
+      ASSETS: { fetch: async (q) => new Response(fs.readFileSync(path.join(RACINE, new URL(q.url).pathname))) },
+    });
+    res.writeHead(r.status, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end((await r.text()).replace(/href="\/fr\//g, 'href="/'));
+    return;
+  }
   if (/^\/observatoire(\/|$)/.test(url.pathname)) {
     const { rendreArticle, cheminArticle } = await import('../src/pages/articles.js');
     const { rendreObservatoire, cheminObservatoire } = await import('../src/pages/observatoire.js');

@@ -2223,6 +2223,20 @@ function retirerLieu() {
   window.location.assign(adresse.pathname + adresse.search + adresse.hash);
 }
 
+/* Employeur (CLAIM-62) : posé par la page Entreprises (?employeur=axa). C'est le
+   slug de l'API ; le nom affiché vient des offres reçues. */
+const employeurDemande = (() => {
+  const v = new URLSearchParams(window.location.search).get('employeur') || '';
+  return /^[a-z0-9]+([_-][a-z0-9]+)*$/.test(v) && v.length <= 60 ? v : '';
+})();
+let nomEmployeur = '';
+function retirerEmployeur() {
+  const adresse = new URL(window.location.href);
+  adresse.searchParams.delete('employeur');
+  adresse.searchParams.delete('page');
+  window.location.assign(adresse.pathname + adresse.search + adresse.hash);
+}
+
 function remplirDepuisAdresse() {
   const params = new URLSearchParams(window.location.search);
   Object.entries(PARAMETRES_URL).forEach(([cle, id]) => {
@@ -2271,6 +2285,7 @@ function buildJobsUrl(page) {
   if (f.days) params.set('days', f.days);
   if (typeEmployeur) params.set('company_type', typeEmployeur);
   if (lieuDemande) params.set('lieu', lieuDemande);
+  if (employeurDemande) params.set('company', employeurDemande);
   // Plus de filtre France côté navigateur : la portée géographique est
   // appliquée à la collecte (cabinets de conseil uniquement).
   if (!isSearch) params.set('order', 'desc');
@@ -2984,14 +2999,20 @@ async function loadJobs(forcedPage) {
     SERVER_PAGE   = urlPage;
     VISIBLE_COUNT = ALL_JOBS.length; // on affiche tout ce qu'on a chargé
 
+    if (employeurDemande) {
+      const e = ALL_JOBS.map((j) => j.companies || {}).find((c) => c.slug === employeurDemande);
+      nomEmployeur = (e && e.name) || nomEmployeur || 'cette entreprise';
+    }
     document.querySelector('.pl-hd').innerHTML =
       `<b>${Number(TOTAL_SERVER) || 0}</b> offre${TOTAL_SERVER > 1 ? 's' : ''} disponible${TOTAL_SERVER > 1 ? 's' : ''}` +
       (typeEmployeur ? ` <span class="pl-type">chez les ${TYPES_EMPLOYEUR[typeEmployeur].toLowerCase()}` +
         ` <button type="button" class="pl-type-retirer" aria-label="Retirer le filtre : ${TYPES_EMPLOYEUR[typeEmployeur]}">×</button></span>` : '') +
       (lieuDemande ? ` <span class="pl-type">${escapeHtml(phraseLieu(lieuDemande))}` +
-        ` <button type="button" class="pl-type-retirer" data-retirer="lieu" aria-label="Retirer le filtre : ${escapeHtml(phraseLieu(lieuDemande))}">×</button></span>` : '');
+        ` <button type="button" class="pl-type-retirer" data-retirer="lieu" aria-label="Retirer le filtre : ${escapeHtml(phraseLieu(lieuDemande))}">×</button></span>` : '') +
+      (employeurDemande ? ` <span class="pl-type">chez ${escapeHtml(nomEmployeur)}` +
+        ` <button type="button" class="pl-type-retirer" data-retirer="employeur" aria-label="Retirer le filtre : ${escapeHtml(nomEmployeur)}">×</button></span>` : '');
     document.querySelectorAll('.pl-type-retirer').forEach((bouton) => bouton.addEventListener('click',
-      bouton.dataset.retirer === 'lieu' ? retirerLieu : retirerTypeEmployeur));
+      { lieu: retirerLieu, employeur: retirerEmployeur }[bouton.dataset.retirer] || retirerTypeEmployeur));
 
     // Injecter les liens SEO invisibles vers toutes les pages
     injectSeoLinks(SERVER_PAGES);
@@ -4224,7 +4245,7 @@ loadJobs();
       <a href="/job-board.html" class="on" onclick="closeBurger()">
         <svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="14" x="2" y="6" rx="2"/><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Offres d'emploi
       </a>
-      <a href="claim-entreprises.html" onclick="closeBurger()">
+      <a href="/claim-entreprises.html" onclick="closeBurger()">
         <svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>Entreprises
       </a>
       <a href="/claim-observatoire.html" onclick="closeBurger()">

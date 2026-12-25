@@ -39,7 +39,8 @@ const chiffre = (valeur, texte) => `<li><b>${valeur}</b><span>${texte}</span></l
 const pourcent = (n) => `${Math.round(n / RELEVE.total * 100)} %`;
 const nombre = (liste, nom) => liste.find(([n]) => n === nom)[1];
 
-const STYLE_PAGE = `<style>
+// Le grand bandeau, partagé avec la page Entreprises.
+export const STYLE_HERO = `<style>
 .st-page{--ob-nappe:linear-gradient(135deg,#00424c,#006876 55%,#00808f)}
 html[data-theme="nuit"] .st-page{--ob-nappe:linear-gradient(135deg,#071d22,#0b2f36 55%,#124852)}
 .ob-hero{background:var(--ob-nappe);color:#fff;padding:2.6rem 0 2.2rem;position:relative;overflow:hidden}
@@ -52,6 +53,11 @@ html[data-theme="nuit"] .st-page{--ob-nappe:linear-gradient(135deg,#071d22,#0b2f
 .ob-stats{display:flex;flex-wrap:wrap;gap:1.2rem 2.8rem;margin:1.7rem 0 0;padding:0;list-style:none}
 .ob-stats b{display:block;font:700 2.1rem/1.1 var(--police-titre)}.ob-stats span{font-size:.875rem;color:#d5eaee}
 .ob-hero .ob-src{margin:1.1rem 0 0;font-size:.8125rem;color:#d5eaee}
+@media(max-width:700px){.ob-hero{padding:1.5rem 0 1.7rem}.ob-stats{gap:1rem 1.6rem}.ob-stats li{flex:1 1 7rem}.ob-stats b{font-size:1.75rem}}
+</style>`;
+
+const STYLE_PAGE = `${STYLE_HERO}
+<style>
 .ob{display:grid;grid-template-columns:minmax(0,1fr) 20rem;gap:1.5rem;align-items:start;padding-block:1.75rem 2.5rem}
 .ob>*{min-width:0}.ob-main{display:grid;gap:1.25rem}.ob-cote{display:grid;gap:1.25rem}
 .ob-carte{position:relative;background:var(--surface);border:1px solid var(--bord-carte);border-radius:var(--r-l);overflow:hidden;min-width:0;transition:box-shadow .2s}
@@ -89,7 +95,7 @@ html[data-theme="nuit"] .st-page{--ob-nappe:linear-gradient(135deg,#071d22,#0b2f
 .st-page .ob-appel h2{color:#fff;font-size:clamp(1.6rem,4vw,2.1rem);line-height:1.2;margin:0 0 .6rem}.ob-appel p{color:#e2f0f3;margin:0 auto 1.3rem;max-width:34rem;line-height:1.6}
 .ob-appel .st-bouton{width:auto;display:inline-flex;padding-inline:1.8rem}
 @media(max-width:1000px){.ob{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:700px){.ob-une,.ob-duo{grid-template-columns:minmax(0,1fr)}.ob-une .ob-txt{padding:1.2rem 1.3rem}.st-page .ob .ob-une h2{font-size:1.55rem}.ob-hero{padding:1.5rem 0 1.7rem}.ob-stats{gap:1rem 1.6rem}.ob-stats li{flex:1 1 7rem}.ob-stats b{font-size:1.75rem}}
+@media(max-width:700px){.ob-une,.ob-duo{grid-template-columns:minmax(0,1fr)}.ob-une .ob-txt{padding:1.2rem 1.3rem}.st-page .ob .ob-une h2{font-size:1.55rem}}
 </style>`;
 
 export function construireObservatoire(siteUrl) {
