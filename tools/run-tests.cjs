@@ -95,6 +95,7 @@ const FAMILLES = {
     'tests/articles.test.cjs',
     'tests/observatoire.test.cjs',
     'tests/entreprises.test.cjs',
+    'tests/controle_reessaie.test.cjs',
     'tests/releve.test.cjs',
     'tests/casse_titre.test.cjs',
     'tests/images_dimensions.test.cjs',
