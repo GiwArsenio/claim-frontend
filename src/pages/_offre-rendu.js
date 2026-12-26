@@ -456,7 +456,7 @@ ${societe.logo_url
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Claim! — offres d'emploi Actuariat, Data et IA en assurance">`}
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">${JSON.stringify(offre)}</script>
+<script type="application/ld+json">${JSON.stringify(offre).replace(/</g, '\\u003c')}</script>
 <style>
  /* Les couleurs viennent de assets/theme.css (source unique). */
  * { box-sizing:border-box; }

@@ -2237,20 +2237,66 @@ function retirerEmployeur() {
   window.location.assign(adresse.pathname + adresse.search + adresse.hash);
 }
 
-function remplirDepuisAdresse() {
+/* Ce que l'adresse demande, champ par champ : { 'q-input': 'actuaire', … }. */
+function criteresAdresse() {
   const params = new URLSearchParams(window.location.search);
+  const criteres = {};
   Object.entries(PARAMETRES_URL).forEach(([cle, id]) => {
     const valeur = params.get(cle);
     if (!valeur) return;
-    const champ = document.getElementById(id);
-    if (!champ) return;
     // Anciennes adresses : « souscription_technique » est devenue une
     // expertise d'Actuariat (13/12/2026).
-    champ.value = id === 'specialty-filter'
+    criteres[id] = id === 'specialty-filter'
       ? valeur.split(',').map((v) => (v === 'souscription_technique' ? 'actuariat' : v))
           .filter((v, i, t) => t.indexOf(v) === i).join(',')
       : valeur;
   });
+  return criteres;
+}
+function remplirDepuisAdresse() {
+  Object.entries(criteresAdresse()).forEach(([id, valeur]) => {
+    const champ = document.getElementById(id);
+    if (champ) champ.value = valeur;
+  });
+}
+
+/* L'adresse suit la recherche appliquée (CLAIM-178) : recharger la page ou
+   envoyer le lien garde les mêmes offres. L'adresse est remplacée, pas
+   ajoutée : le bouton Retour ne repasse pas par chaque filtre essayé. */
+const CLES_ADRESSE = {
+  'q-input': 'q', 'city-input': 'ville', 'contract-filter': 'contrat', 'specialty-filter': 'specialite',
+  'expertise-filter': 'expertise', 'branche-filter': 'branche', 'experience-filter': 'experience',
+  'ats-filter': 'ats', 'date-filter': 'jours',
+};
+function lireCriteres() {
+  const criteres = {};
+  Object.keys(CLES_ADRESSE).forEach((id) => {
+    const valeur = (document.getElementById(id)?.value || '').trim();
+    if (valeur) criteres[id] = valeur;
+  });
+  return criteres;
+}
+function poserAdresseRecherche() {
+  const params = new URLSearchParams(window.location.search);
+  [...Object.keys(PARAMETRES_URL), 'page'].forEach((cle) => params.delete(cle));
+  Object.entries(lireCriteres()).forEach(([id, valeur]) => params.set(CLES_ADRESSE[id], valeur));
+  // Une offre ouverte a remplacé l'adresse : ces trois critères n'y sont plus.
+  if (typeEmployeur) params.set('type_employeur', typeEmployeur);
+  if (lieuDemande) params.set('lieu', lieuDemande);
+  if (employeurDemande) params.set('employeur', employeurDemande);
+  const recherche = params.toString();
+  const cible = `${prefMarche()}/job-board.html${recherche ? '?' + recherche : ''}`;
+  try { history.replaceState(null, '', cible); } catch (e) { /* sans history */ }
+}
+/* Retour du navigateur sur une adresse d'une autre recherche que celle affichée. */
+let criteresAffiches = {};
+function reprendreRechercheAdresse() {
+  const voulus = criteresAdresse();
+  if (Object.keys(CLES_ADRESSE).every((id) => (voulus[id] || '') === (criteresAffiches[id] || ''))) return;
+  Object.keys(CLES_ADRESSE).forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; });
+  remplirDepuisAdresse();
+  rafraichirMultiSelects();
+  loadJobs();
 }
 
 // ── Fetch une page serveur ─────────────────────────────────────────────────
@@ -2316,10 +2362,12 @@ async function fetchPage(page) {
 function applySearch() {
   const f = currentFilters();
   mesureEnAttente = { nom: 'search', params: { search_term: f.q || f.city } };
+  poserAdresseRecherche();
   loadJobs(1);
 }
 function applyFilters() {
   mesureEnAttente = { nom: 'filter_apply', params: paramsFiltres(false) };
+  poserAdresseRecherche();
   loadJobs(1);
 }
 function resetFilters() {
@@ -2329,6 +2377,7 @@ function resetFilters() {
   // rafraichissement, elles gardaient leurs coches et affichaient un choix
   // que la liste ne filtrait plus.
   rafraichirMultiSelects();
+  poserAdresseRecherche();
   loadJobs(1);
 }
 
@@ -2973,6 +3022,7 @@ async function loadJobs(forcedPage) {
   // Le compteur du bouton suit l'etat applique, y compris quand il vient de
   // l'adresse (rechargement, lien partage) ou d'une remise a zero.
   majBadgeFiltres();
+  criteresAffiches = lireCriteres();
   const apresReessai = reessaiEnCours;
   reessaiEnCours = false;
   // Le statut de l'en-tete dit la verite a chaque instant : il ne garde ni
@@ -3766,6 +3816,7 @@ function renderFeed() {
       if (lectureListe) plEl.scrollTop = lectureListe;
 
       await renderDetail(j.id);
+      if (activeId !== j.id) return; // une autre offre a été choisie entre-temps
 
       // Après le rendu, pas avant : c'est renderDetail qui remplace le contenu
       // par un écran de chargement, et c'est ce contenu court qui ramène le
@@ -4095,6 +4146,9 @@ async function renderDetail(id) {
 
   try {
     const j = await fetchDetail(id);
+    // Réponse tardive : une autre offre a été choisie entre-temps, elle reste
+    // à l'écran (CLAIM-178).
+    if (activeId !== id) return;
     offreCourante = j;
     if (origineDetail !== 'auto') mesurer('view_item', paramOffre(j, 'board'));
 
@@ -4112,6 +4166,7 @@ async function renderDetail(id) {
       if (titre) { titre.setAttribute('tabindex', '-1'); placerFocus(titre); }
     }
   } catch (e) {
+    if (activeId !== id) return;
     // Si la liste a déjà fourni de quoi lire, on la garde : mieux vaut une
     // fiche sans structure qu'un écran d'erreur.
     if (!depart) {
@@ -4174,11 +4229,13 @@ window.addEventListener('popstate', async () => {
       renderFeed();
       origineDetail = 'historique';
       await renderDetail(cible.id);
+      if (activeId !== cible.id) return;
       openDetail();
     }
     return;
   }
   closeDetail();
+  reprendreRechercheAdresse();
 });
 
 // Le bandeau se repliait au defilement de la liste, sur TOUTES les largeurs :
