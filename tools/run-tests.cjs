@@ -173,6 +173,7 @@ const FAMILLES = {
     'tests/accueil_raccourci.test.cjs',
     // CLAIM-180 : section Observatoire et recherche d'entreprises.
     'tests/accueil_observatoire_navigateur.test.cjs',
+    'tests/accueil_hero_navigateur.test.cjs',
     'tests/stages_navigateur.test.cjs',
     // Simule iOS par l'agent utilisateur, mais tourne sous Chromium comme
     // les autres : l'import de WebKit qui trainait ici n'etait jamais lu.

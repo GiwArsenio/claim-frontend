@@ -60,6 +60,8 @@ for (const [nom, format] of [['bureau', BUREAU], ['téléphone', PHONE]]) for (c
     assert.ok(v.colle.every((d) => d <= 1.5), `bandeau décollé du cadre : ${v.colle}`);
     const o = v.ordre.indexOf('observatoire');
     assert.equal(v.ordre[o - 1], 'carte-france');
-    assert.equal(v.ordre[o + 1], 'titre-qui');
+    assert.equal(v.ordre[o + 1], 'faq');
+    // « Qui est derrière Claim! ? » suit la recherche par métier (CLAIM-181).
+    assert.equal(v.ordre[v.ordre.indexOf('titre-qui') - 1], 'acces-metiers');
   });
 }

@@ -1,0 +1,59 @@
+/* CLAIM-181 — Haut de l'accueil : fond « Plan bleu » (maquette B2, choisie par le
+   propriétaire le 26/12/2026). Papier millimétré bleu profond et deux courbes de
+   distribution, dont une corail. Les courbes sont décoratives : pas de vraies données.
+   Chargée après les styles de la page et theme.css.
+
+     • ≥ 1280 px : quadrillage et courbes, autour du relevé, jamais derrière le texte.
+     • 901 à 1279 px : quadrillage seul (les courbes passeraient sous le texte).
+     • ≤ 900 px : fond uni (décision du propriétaire, 12/12/2026). */
+.hero {
+  --plan-fond: #004d5a;
+  --plan-trait: rgba(168, 232, 239, .09);
+  --plan-trait-fort: rgba(168, 232, 239, .14);
+  --plan-clair: #a8e8ef;
+  background: var(--plan-fond);
+  border-bottom: 4px solid var(--corail);
+  padding: 4rem 0 3.5rem;
+}
+html[data-theme="nuit"] .hero { --plan-fond: #06303a; }
+
+.hero h1 { color: var(--blanc); font-size: clamp(2.1rem, 4.3vw, 3.5rem); }
+.hero h1 em { color: var(--plan-clair); }
+.hero h1 .surligne::before { background: var(--corail); }
+.hero .sub { color: #e2f0f3; }
+.hero .sub strong { color: var(--blanc); }
+
+/* Repères de focus : le vert et l'encre ne se voient pas sur le bleu profond. */
+.hero .filtre-entree:focus-visible,
+.hero .cta-offres:focus-visible,
+.hero .btn-srch:focus-visible { outline-color: var(--blanc); }
+.hero .sbar:focus-within { border-color: var(--plan-clair); }
+
+@media (min-width: 901px) {
+  .hero::after {
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      repeating-linear-gradient(90deg, var(--plan-trait-fort) 0 1px, transparent 1px 100px),
+      repeating-linear-gradient(var(--plan-trait-fort) 0 1px, transparent 1px 100px),
+      repeating-linear-gradient(90deg, var(--plan-trait) 0 1px, transparent 1px 20px),
+      repeating-linear-gradient(var(--plan-trait) 0 1px, transparent 1px 20px);
+    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, .25) 42%, #000 62%);
+    mask-image: linear-gradient(90deg, rgba(0, 0, 0, .25) 42%, #000 62%);
+  }
+}
+@media (min-width: 1280px) {
+  /* Calé sur le centre de la page : les courbes restent à la même place par
+     rapport au relevé, quelle que soit la largeur de l'écran. */
+  .hero::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 240px); width: 1840px;
+    z-index: 0; pointer-events: none;
+    background: url("/assets/accueil-plan-bleu.svg") 0 0 / 100% 100% no-repeat;
+  }
+}
+@media (max-width: 900px) {
+  .hero { padding: 2.5rem 0 2.25rem; }
+}
+@media (max-width: 768px) {
+  .hero { padding: 2.2rem 0 2rem; }
+  .hero h1 { font-size: 2.05rem; }
+}
