@@ -46,7 +46,7 @@ function lire() {
   const s = document.querySelector('#acces-metiers');
   const norm = (t) => t.replace(/\s+/g, ' ').trim();
   return {
-    suivante: s.nextElementSibling ? s.nextElementSibling.id : null,
+    suivante: s.nextElementSibling ? s.nextElementSibling.id || s.nextElementSibling.getAttribute('aria-labelledby') : null,
     titre: norm(s.querySelector('h2').textContent),
     phrase: norm(s.querySelector('#rg-phrase').textContent),
     nombre: norm(s.querySelector('.rg-n').textContent),
@@ -116,7 +116,7 @@ test('Recherche guidée — choix, phrase, lien et nombre suivent le visiteur', 
       /* État de départ : Actuariat, IARD, toutes expertises. */
       await attendreNombre(await totalAPI('specialty=actuariat&branche=IARD'));
       let m = await page.evaluate(lire);
-      assert.equal(m.suivante, 'pourquoi-et-debuter', 'la section précède le bloc « Pourquoi Claim! » + « Pour débuter »');
+      assert.equal(m.suivante, 'titre-qui', 'la section précède « Qui est derrière Claim! ? » (CLAIM-181)');
       assert.equal(m.titre, 'Par métier et par business');
       assert.equal(m.phrase, 'Je cherche un poste en Actuariat, branche IARD.');
       assert.equal(m.lien, '/job-board.html?specialite=actuariat&branche=IARD');

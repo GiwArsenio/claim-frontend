@@ -111,29 +111,21 @@
   #burger-menu { display: none; }
 
   /* ── HERO ── */
-  .hero { background: var(--champ); border-bottom: 1px solid var(--bord-doux); padding: 3.5rem 0 2.5rem; }
+  /* Couleurs, fond et marges : assets/accueil-hero.css (CLAIM-181). */
   .hero h1 { font-family: var(--police-titre); font-size: clamp(1.9rem, 3.4vw, 2.75rem); font-weight: 800; letter-spacing: -.02em;
              line-height: 1.1; margin: 0 0 .9rem; max-width: 20ch;
              }
-  .hero h1 em { color: var(--teal); font-style: normal; }
+  .hero h1 em { font-style: normal; }
   /* « dans l'assurance. » ne se coupe jamais après l'apostrophe. */
   .hero h1 .h1-fin { white-space: nowrap; }
-  /* Deux grands arcs très pâles derrière le titre, sur ordinateur seulement
-     (12/12/2026). Au téléphone, plus d'arcs : fond uni (décision du
-     propriétaire, 12/12/2026). */
   .hero { position: relative; overflow: hidden; }
   .hero > * { position: relative; z-index: 1; }
-  @media (min-width: 781px) {
-    .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
-    .hero::before { left: -180px; bottom: -420px; width: 760px; height: 760px; border: 70px solid var(--teal); opacity: .06; }
-    .hero::after { left: -60px; bottom: -300px; width: 520px; height: 520px; border: 40px solid var(--corail); opacity: .10; }
-  }
-  .hero .sub { color: var(--gris); font-size: 1.0625rem; max-width: 62ch; margin: 0 0 1.75rem; }
+  .hero .sub { font-size: 1.0625rem; max-width: 62ch; margin: 0 0 1.75rem; }
   .cta-offres { display: none; }
   @media (max-width: 768px) {
     .hero .sub { margin-bottom: 1rem; }
   }
-  .hero .sub strong { color: var(--encre); font-weight: 700; }
+  .hero .sub strong { font-weight: 700; }
 
   /* ── RECHERCHE ET FILTRES ──
      Repris trait pour trait du board : mêmes icônes, même pilule, même bouton,
@@ -391,7 +383,6 @@ html[data-theme="nuit"] select.chip {
     .grille { grid-template-columns: 1fr; }
     .pied .haut { grid-template-columns: 1fr; gap: 1.5rem; }
     .barre { grid-template-columns: 9rem 1fr 2.5rem; }
-    .hero { padding: 2.25rem 0 1.75rem; }
   }
 
   /* ── TÉLÉPHONE ──
@@ -445,12 +436,10 @@ html[data-theme="nuit"] select.chip {
                           box-sizing: border-box; width: auto; margin: 0;
                           padding: .65rem 1rem; font-size: .9375rem; border-radius: var(--r-m); }
 
-    .hero { padding: 1.5rem 0 1.25rem; }
-    /* Les offres suivent le bouton : pas de filet ni de grand blanc entre les deux. */
-    .hero { border-bottom: 0; }
-    #dernieres-offres { padding-top: 1.5rem; border-top: 1px solid var(--bord-doux); }
+    /* Les offres suivent le bouton : pas de grand blanc entre les deux. */
+    #dernieres-offres { padding-top: 1.5rem; }
     .releve-apres { background: var(--champ); padding: 0 0 2rem; }
-    .hero h1 { font-size: 1.8rem; margin-bottom: .75rem; }
+    .hero h1 { margin-bottom: .75rem; }
     /* Pas de filtres sur l'accueil au téléphone (décision du propriétaire,
        11/12/2026) : la recherche, puis le relevé. Les filtres restent sur le
        board, d'où le lien « Filtres » de la barre n'est plus nécessaire ici. */
@@ -1003,6 +992,7 @@ html[data-theme="nuit"] body {
 <link rel="stylesheet" href="/assets/filtres-entrees.css">
 <link rel="stylesheet" href="/assets/accueil-pourquoi.css">
 <link rel="stylesheet" href="/assets/accueil-observatoire.css">
+<link rel="stylesheet" href="/assets/accueil-hero.css">
 <!-- Données structurées de la FAQ (CLAIM-131, validées le 16/12/2026) : les mêmes questions
      et réponses que la section « Questions fréquentes », pour que les moteurs de recherche
      puissent les afficher. Le test tests/faq_donnees_structurees.test.cjs vérifie qu'elles
@@ -1316,6 +1306,30 @@ html[data-theme="nuit"] body {
 </section>
 
 <!-- ═══════════════════════════════════════════════════════════════════════
+     RUPTURE 3A — BANDEAU « ENCRE » INVERSÉ (« Qui est derrière Claim! ? »)
+     Placé après la recherche par métier (CLAIM-181, 26/12/2026) : il coupe la
+     longue suite de sections claires du milieu de page.
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="prop-manifeste" aria-labelledby="titre-qui">
+  <div class="env">
+    <div class="manifeste-grille">
+      <div class="manifeste-guillemet" aria-hidden="true">«</div>
+      <div class="manifeste-texte">
+        <h2 id="titre-qui">Qui est derrière Claim! ?</h2>
+        <p class="manifeste-citation">Je suis actuaire. Chercher un poste dans notre métier, c'était ouvrir trente onglets&nbsp;: un site carrières par assureur, des sites généralistes où l'actuariat se perd entre deux annonces de développeur, et des offres encore affichées des semaines après avoir été pourvues.</p>
+        <p class="manifeste-suite">J'ai fini par construire le relevé que j'aurais voulu trouver&nbsp;: tout le métier, rien que le métier, remis à jour chaque matin.</p>
+      </div>
+      <div class="manifeste-signature">
+        <div class="qui-avatar" aria-hidden="true"><span class="logo-c">C!</span></div>
+        <p class="qui-signe">Bonne recherche à vous. Un confrère.</p>
+        <p class="sig-role">Un actuaire, passé par la même recherche que vous. Quand vous écrivez, c'est moi qui vous lis et qui vous réponds.</p>
+        <a class="sig-lien" href="#contact">Écrire à Claim! →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
      RUPTURE 1 — TITRE, TROIS CHIFFRES CÔTE À CÔTE + RUBAN DE TICKETS (ZÉRO PANNEAU BLANC)
      Regroupe « Pourquoi Claim! » (#pq-sources) et « Pour débuter » (#pour-debuter)
      directement sur le papier --champ.
@@ -1504,28 +1518,6 @@ html[data-theme="nuit"] body {
         </li>
       </ul>
       <a class="obs-btn obs-btn--bas" href="/observatoire">Découvrir l'Observatoire →</a>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════════════════════════════════════════════════════════════════
-     RUPTURE 3A — BANDEAU « ENCRE » INVERSÉ (« Qui est derrière Claim! ? »)
-     ═══════════════════════════════════════════════════════════════════════ -->
-<section class="prop-manifeste" aria-labelledby="titre-qui">
-  <div class="env">
-    <div class="manifeste-grille">
-      <div class="manifeste-guillemet" aria-hidden="true">«</div>
-      <div class="manifeste-texte">
-        <h2 id="titre-qui">Qui est derrière Claim! ?</h2>
-        <p class="manifeste-citation">Je suis actuaire. Chercher un poste dans notre métier, c'était ouvrir trente onglets&nbsp;: un site carrières par assureur, des sites généralistes où l'actuariat se perd entre deux annonces de développeur, et des offres encore affichées des semaines après avoir été pourvues.</p>
-        <p class="manifeste-suite">J'ai fini par construire le relevé que j'aurais voulu trouver&nbsp;: tout le métier, rien que le métier, remis à jour chaque matin.</p>
-      </div>
-      <div class="manifeste-signature">
-        <div class="qui-avatar" aria-hidden="true"><span class="logo-c">C!</span></div>
-        <p class="qui-signe">Bonne recherche à vous. Un confrère.</p>
-        <p class="sig-role">Un actuaire, passé par la même recherche que vous. Quand vous écrivez, c'est moi qui vous lis et qui vous réponds.</p>
-        <a class="sig-lien" href="#contact">Écrire à Claim! →</a>
-      </div>
     </div>
   </div>
 </section>
