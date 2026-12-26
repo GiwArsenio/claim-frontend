@@ -9,6 +9,7 @@ import { rendreEntreprises, cheminEntreprises } from './pages/entreprises.js';
 import { rendreRobots } from './pages/robots.js';
 import { relayerMonitoringApi, rendreMonitoring } from './pages/monitoring.js';
 import { estExempt, reecrireLiens } from './maillage.js';
+import { ouverture } from './ouverture.js';
 
 export const ORIGINE_MARCHE = 'https://claimyourjob.com';
 const redirect = (path, search = '') => Response.redirect(`${ORIGINE_MARCHE}${path}${search}`, 301);
@@ -182,6 +183,9 @@ async function servirStatique(request, env, chemin) {
   // Pas de `x-robots-tag: noindex` sur une 404 : le code d'erreur exclut déjà
   // la page. L'ajouter faisait classer ces URL dans « Exclue par noindex »,
   // brouillant le rapport d'indexation.
-  const html = reecrireLiens(await response.text());
+  let html = await response.text();
+  // Observatoire fermé (src/ouverture.js) : sa section d'accueil disparaît avec lui.
+  if (!ouverture.observatoire) html = html.replace(/<section class="obs"[\s\S]*?<\/section>/, '');
+  html = reecrireLiens(html);
   return new Response(request.method === 'HEAD' ? null : html, {status:response.status, headers});
 }
