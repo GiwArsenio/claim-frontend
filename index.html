@@ -1002,6 +1002,7 @@ html[data-theme="nuit"] body {
 <link rel="stylesheet" href="/assets/nouvelles-offres.css">
 <link rel="stylesheet" href="/assets/filtres-entrees.css">
 <link rel="stylesheet" href="/assets/accueil-pourquoi.css">
+<link rel="stylesheet" href="/assets/accueil-observatoire.css">
 <!-- Données structurées de la FAQ (CLAIM-131, validées le 16/12/2026) : les mêmes questions
      et réponses que la section « Questions fréquentes », pour que les moteurs de recherche
      puissent les afficher. Le test tests/faq_donnees_structurees.test.cjs vérifie qu'elles
@@ -1415,6 +1416,11 @@ html[data-theme="nuit"] body {
       </div>
       <ul class="qr-graphe" id="qr-graphe" aria-label="Offres par type d'employeur" hidden></ul>
       <button class="deplier deplier-types" id="qr-deplier" type="button" aria-expanded="false" aria-controls="qr-graphe" hidden></button>
+      <!-- CLAIM-180 : bandeau vers l'annuaire. Le nombre vient de l'API, comme celui du titre. -->
+      <div class="qr-bande">
+        <p><b>Une entreprise vous intéresse&nbsp;?</b> <span id="qr-bande-texte">Cherchez-la parmi celles qui recrutent&nbsp;: ses offres, ses métiers et ses lieux.</span></p>
+        <a class="qr-bande-btn" href="/claim-entreprises.html">Rechercher une entreprise →</a>
+      </div>
     </div>
   </div>
 </section>
@@ -1448,6 +1454,57 @@ html[data-theme="nuit"] body {
       <div class="fr-zone fr-regions" id="fr-regions"></div>
     </div>
     <p class="fr-note" id="fr-note"></p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     L'OBSERVATOIRE DE L'ASSURANCE (CLAIM-180, 26/12/2026)
+     Chiffres repris de src/pages/articles.js. À la mise à jour mensuelle des
+     articles, les changer ici aussi : tests/accueil_observatoire.test.cjs
+     échoue tant que les deux ne disent pas la même chose.
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="obs" id="observatoire" aria-labelledby="titre-observatoire">
+  <div class="obs-tete">
+    <div class="env">
+      <div>
+        <p class="obs-sur">Études et chiffres</p>
+        <h2 id="titre-observatoire">L'Observatoire de <em>l'assurance</em></h2>
+        <p class="obs-chapo">Chaque mois, nous lisons dans le texte des offres ce que le marché demande vraiment&nbsp;: employeurs, salaires, outils et expérience.</p>
+      </div>
+      <a class="obs-btn" href="/observatoire">Découvrir l'Observatoire →</a>
+    </div>
+  </div>
+  <div class="obs-corps">
+    <div class="env">
+      <ul class="obs-chiffres">
+        <li><b>64&nbsp;000&nbsp;€</b><strong>Salaire médian brut annuel</strong><span>Cadres de l'actuariat, variable compris</span></li>
+        <li><b>1 sur 7</b><strong>Annonce affiche un salaire</strong><span>22 offres sur 145</span></li>
+        <li><b>42&nbsp;%</b><strong>Des postes demandent Python</strong><span>Devant Excel (30&nbsp;%) et R (26&nbsp;%)</span></li>
+        <li><b>79&nbsp;%</b><strong>Des postes en Île-de-France</strong><span>Paris, La Défense, Bois-Colombes, Nanterre</span></li>
+      </ul>
+      <p class="obs-source">Salaire médian&nbsp;: Apec, 2026. Autres chiffres&nbsp;: 145 annonces d'actuariat en CDI et CDD, relevé Claim! du 24 décembre 2026.</p>
+      <ul class="obs-dossiers">
+        <li class="obs-dossier">
+          <p class="obs-rub"><span class="obs-num">Dossier n°1</span><span>Qui recrute</span></p>
+          <h3><a href="/observatoire/qui-recrute-des-actuaires">Qui recrute des actuaires en ce moment&nbsp;?</a></h3>
+          <p class="obs-texte">Assureurs, mutuelles, conseil ou recrutement&nbsp;: le poids réel de chacun sur 145 CDI et CDD.</p>
+          <p class="obs-pied"><span>Mis à jour chaque mois</span><b aria-hidden="true">Lire →</b></p>
+        </li>
+        <li class="obs-dossier obs-dossier--corail">
+          <p class="obs-rub"><span class="obs-num">Dossier n°2</span><span>Salaires</span></p>
+          <h3><a href="/observatoire/salaire-actuaire">Combien gagne un actuaire&nbsp;?</a></h3>
+          <p class="obs-texte">Les repères de l'Apec, la moyenne par ancienneté de l'Institut des actuaires et 21 salaires affichés.</p>
+          <p class="obs-pied"><span>De débutant à 30 ans de métier</span><b aria-hidden="true">Lire →</b></p>
+        </li>
+        <li class="obs-dossier">
+          <p class="obs-rub"><span class="obs-num">Dossier n°3</span><span>Compétences</span></p>
+          <h3><a href="/observatoire/metier-actuaire">Le métier d'actuaire vu par les offres</a></h3>
+          <p class="obs-texte">Solvabilité II, tarification, IFRS 17, outils de programmation et années d'expérience demandées.</p>
+          <p class="obs-pied"><span>145 offres analysées</span><b aria-hidden="true">Lire →</b></p>
+        </li>
+      </ul>
+      <a class="obs-btn obs-btn--bas" href="/observatoire">Découvrir l'Observatoire →</a>
+    </div>
   </div>
 </section>
 
@@ -2181,6 +2238,10 @@ function dessinerQuiRecrute(stats) {
   };
   document.getElementById('qr-sous').textContent =
     `${pl(offres, 'offre')} en ligne aujourd'hui chez ${pl(employeurs, 'employeur')}, par type.`;
+  if (employeurs > 1) {
+    document.getElementById('qr-bande-texte').textContent =
+      `Cherchez-la parmi les ${fr(employeurs)} qui recrutent\u00a0: ses offres, ses métiers et ses lieux.`;
+  }
   graphe.hidden = false;
   section.hidden = false;
 }

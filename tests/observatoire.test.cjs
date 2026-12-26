@@ -82,4 +82,5 @@ test('fermé : noindex, hors sitemap, menus vers la page en construction', () =>
   assert.equal((await visiter(`${SITE}/claim-observatoire.html`)).r.status, 200);
   const { html } = await visiter(`${SITE}/`);
   assert.ok(html.includes('href="/fr/claim-observatoire.html"') && !html.includes('href="/fr/observatoire"'));
+  assert.ok(!html.includes('/observatoire/') && html.includes('id="carte-france"') && html.includes('id="titre-qui"'), 'accueil : seule la section Observatoire disparaît');
 }));
