@@ -26,7 +26,7 @@ const RACINE = path.join(__dirname, '..');
 const codemod = require('../tools/codemod-jetons-design.cjs');
 const lire = (rel) => fs.readFileSync(path.join(RACINE, rel), 'utf8');
 
-const PERIMETRE = ['index.html', 'job-board.html', 'assets/theme.css', 'assets/accueil-releve.css', 'assets/accueil-pourquoi.css'];
+const PERIMETRE = ['index.html', 'job-board.html', 'assets/theme.css', 'assets/accueil-releve.css', 'assets/accueil-pourquoi.css', 'assets/accueil-observatoire.css'];
 
 // ── 1. Les jetons existent, dans les deux thèmes quand ils changent ──
 const theme = lire('assets/theme.css');

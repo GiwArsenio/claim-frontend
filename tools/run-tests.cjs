@@ -55,6 +55,8 @@ const FAMILLES = {
     'tests/expertises_branches.test.cjs',
     // CLAIM-178 : données structurées de la fiche, nom d'employeur piégé.
     'tests/jsonld_echappement.test.cjs',
+    // CLAIM-180 : la section Observatoire de l'accueil suit les articles.
+    'tests/accueil_observatoire.test.cjs',
     // CLAIM-123 / CLAIM-124 : avantages (+Package, pastilles de la fiche) et télétravail.
     'tests/avantages_teletravail.test.cjs',
     // La règle des lignes des cartes : 3 par ligne au plus, 2 au moins, 2 lignes, « +N ».
@@ -169,6 +171,8 @@ const FAMILLES = {
     'tests/villes.test.cjs',
     'tests/entreprises_navigateur.test.cjs',
     'tests/accueil_raccourci.test.cjs',
+    // CLAIM-180 : section Observatoire et recherche d'entreprises.
+    'tests/accueil_observatoire_navigateur.test.cjs',
     'tests/stages_navigateur.test.cjs',
     // Simule iOS par l'agent utilisateur, mais tourne sous Chromium comme
     // les autres : l'import de WebKit qui trainait ici n'etait jamais lu.
