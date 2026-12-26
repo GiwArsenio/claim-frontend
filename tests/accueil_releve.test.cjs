@@ -77,7 +77,7 @@ function lirePanneau() {
 }
 
 for (const theme of ['jour', 'nuit']) {
-  test(`T12 — le titre a ses trois mots en teal, lisibles (${theme})`, async () => {
+  test(`T12 — le titre a ses trois mots en bleu clair, lisibles (${theme})`, async () => {
     await aide.demarrerServeur();
     await aide.demarrerNavigateur();
     try {
@@ -104,7 +104,7 @@ for (const theme of ['jour', 'nuit']) {
           const t = document.querySelector('h1');
           const teal = (() => {
             const i = document.createElement('i');
-            i.style.color = 'var(--teal)'; t.appendChild(i);
+            i.style.color = 'var(--plan-clair)' /* fond « Plan bleu », CLAIM-181 */; t.appendChild(i);
             const c = getComputedStyle(i).color; i.remove(); return c;
           })();
           const mots = [...t.querySelectorAll('em')].map((e) => {
@@ -120,11 +120,11 @@ for (const theme of ['jour', 'nuit']) {
         assert.equal(h1.texte, "Toutes les offres en actuariat, data et IA dans l'assurance.");
         assert.deepEqual(h1.mots.map((m) => m.texte), ['actuariat', 'data', 'IA']);
         for (const m of h1.mots) {
-          assert.equal(m.couleur, h1.teal, `« ${m.texte} » n'est pas en teal (${theme})`);
+          assert.equal(m.couleur, h1.teal, `« ${m.texte} » n'est pas en bleu clair (${theme})`);
           assert.equal(m.style, 'normal', `« ${m.texte} » est en italique`);
           assert.ok(m.rapport >= 4.5, `« ${m.texte} » : contraste ${m.rapport}:1 (${theme})`);
         }
-        assert.notEqual(h1.couleur, h1.teal, 'le reste du titre ne doit pas être teal');
+        assert.notEqual(h1.couleur, h1.teal, 'le reste du titre ne doit pas être bleu clair');
       } finally {
         await ctx.close();
       }

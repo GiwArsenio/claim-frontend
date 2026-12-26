@@ -89,7 +89,8 @@ for (const [nom, format] of [['bureau 1440 px', BUREAU], ['téléphone 390 px', 
           const m = await page.evaluate(mesurer);
           assert.ok(m);
           assert.equal(m.aPanneau, false, 'aucun .panneau blanc autour de la FAQ');
-          assert.equal(m.precedente, 'Qui est derrière Claim! ?');
+          // « Qui est derrière Claim! ? » est remonté après la recherche par métier (CLAIM-181).
+          assert.equal(m.precedente, "L'Observatoire de l'assurance");
           assert.equal(m.titre, 'Questions fréquentes');
           assert.deepEqual(m.questions, QUESTIONS);
           assert.ok(m.reponses.every((n) => n > 20));
