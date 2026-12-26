@@ -3,10 +3,17 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const aide = require('./aide-parcours.cjs');
 
 test.before(async () => { await aide.demarrerServeur(); await aide.demarrerNavigateur(); });
 test.after(async () => { await aide.arreterNavigateur(); await aide.arreterServeur(); });
+
+/* Abscisse de la courbe corail (premier tracé du dessin) à une hauteur donnée, en part du bloc. */
+const trace = fs.readFileSync(path.join(__dirname, '..', 'assets', 'accueil-plan-bleu.svg'), 'utf8')
+  .match(/d="M([^"V]+)V600H0Z"/)[1].split('L').map((p) => p.split(' ').map(Number));
+const courbe = (part) => trace.find(([, y]) => y <= part * 600)[0];
 
 async function lire(largeur, theme) {
   const mobile = largeur < 768;
@@ -26,7 +33,12 @@ async function lire(largeur, theme) {
         contrastes: ['h1', 'h1 em', '.sub', '.sub strong'].map((s) => [s, contraste(s)]),
         courbes: existe('::before'), quadrillage: existe('::after'),
         depart: existe('::before') ? parseFloat(getComputedStyle(hero, '::before').left) : null,
-        texte: Math.max(...['h1', '.sub'].map((s) => { const r = document.createRange(); r.selectNodeContents(hero.querySelector(s)); return r.getBoundingClientRect().right; })),
+        /* Chaque ligne de texte : son bord droit, et sa hauteur en part du bloc. */
+        lignes: ['h1', '.sub'].flatMap((s) => {
+          const r = document.createRange(); r.selectNodeContents(hero.querySelector(s));
+          const b = hero.getBoundingClientRect(), haut = b.height - parseFloat(getComputedStyle(hero).borderBottomWidth);
+          return [...r.getClientRects()].map((l) => ({ droite: l.right, bas: (l.bottom - b.top) / haut }));
+        }),
         debord: document.documentElement.scrollWidth - innerWidth,
       };
     });
@@ -43,8 +55,10 @@ for (const theme of ['jour', 'nuit']) for (const largeur of [360, 820, 1024, 128
     assert.equal(v.courbes, largeur >= 1280, 'courbes : à partir de 1280 px');
     if (v.courbes) {
       assert.equal(v.statut, 200, 'le dessin des courbes est servi');
-      // La courbe corail quitte le bas du bloc à environ 280 px du bord du dessin.
-      assert.ok(v.texte < v.depart + 300, `texte jusqu'à ${v.texte} px, courbe à ${v.depart + 300} px`);
+      for (const l of v.lignes) {
+        const libre = v.depart + courbe(l.bas) - l.droite;
+        assert.ok(libre >= 24, `texte à ${Math.round(libre)} px de la courbe corail (24 px au moins)`);
+      }
     }
   });
 }
