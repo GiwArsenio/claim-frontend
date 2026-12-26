@@ -50,6 +50,10 @@ html[data-theme="nuit"] .hero { --plan-fond: #06303a; }
     background: url("/assets/accueil-plan-bleu.svg") 0 0 / 100% 100% no-repeat;
   }
 }
+@media (min-width: 1280px) and (max-width: 1365px) {
+  /* Écran juste assez large : les courbes s'écartent un peu plus du texte. */
+  .hero::before { left: calc(50% - 190px); }
+}
 @media (max-width: 900px) {
   .hero { padding: 2.5rem 0 2.25rem; }
 }
