@@ -161,27 +161,6 @@
   text-transform: uppercase;
   color: var(--teal-texte);
 }
-.ticket-haut .pd-pas {
-  width: auto;
-  height: auto;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  font-size: .75rem;
-  font-weight: 800;
-  color: var(--teal-texte);
-  font-variant-numeric: tabular-nums;
-}
-.ticket-haut .pd-pas span {
-  display: inline;
-  width: auto;
-  height: auto;
-  background: transparent;
-  color: inherit;
-  font-size: inherit;
-}
 .ticket-etape .pd-nom {
   display: block;
   font-size: 1.25rem;
@@ -640,8 +619,7 @@ html[data-theme="nuit"] .sig-lien {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .ticket-etape.pd-etape { padding: .7rem .75rem; }
-  .ticket-etape .pd-detail,
-  .ticket-haut .pd-pas { display: none; }
+  .ticket-etape .pd-detail { display: none; }
   .ticket-etape .pd-nb:not(.pd-vide) { font-size: 1.25rem; }
   .manifeste-grille {
     grid-template-columns: 1fr;
@@ -685,7 +663,3 @@ html[data-theme="nuit"] .sig-lien {
   /* La citation garde sa taille de téléphone (18 px). */
   .manifeste-citation { font-size: 1.125rem; }
 }
-
-/* Lien vers la page des stages en actuariat, sous « Pour débuter » (CLAIM-163). */
-.pd-suite { display: flex; flex-wrap: wrap; gap: .4rem 1.75rem; margin: .75rem 0 0; }
-.pd-suite a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9375rem; font-weight: 700; color: var(--teal-texte); text-decoration: underline; text-underline-offset: 3px; }

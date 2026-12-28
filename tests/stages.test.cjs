@@ -92,9 +92,8 @@ test('une seule adresse : les variantes redirigent, HEAD sans corps, sitemap et 
   assert.equal((await visiter(URL_PAGE, page(STAGES), { method: 'HEAD' })).html, '');
   const { html: xml } = await visiter('https://claimyourjob.com/fr/sitemap.xml', page([]));
   assert.ok(xml.includes(`<loc>${URL_PAGE}</loc>`));
-  for (const f of ['index.html', 'job-board.html']) {
-    assert.ok(fs.readFileSync(path.join(RACINE, f), 'utf8').includes('href="/stage-actuariat"'), f);
-  }
+  // Liens retirés de l'accueil à la demande du propriétaire (28/12/2026).
+  assert.ok(fs.readFileSync(path.join(RACINE, 'job-board.html'), 'utf8').includes('href="/stage-actuariat"'));
 });
 
 test('ancienneté : mêmes libellés que la page des offres', async () => {
@@ -124,7 +123,7 @@ test('CLAIM-165 — la page « Emploi actuaire » liste les CDI et CDD du filtre
   assert.ok(xml.includes(`<loc>${adresse}</loc>`));
   const stages = await visiter(URL_PAGE, page(STAGES));
   assert.ok(stages.html.includes('href="/fr/emploi-actuaire"'), 'lien depuis les stages');
-  for (const f of ['index.html', 'job-board.html']) assert.ok(fs.readFileSync(path.join(RACINE, f), 'utf8').includes('href="/emploi-actuaire"'), f);
+  for (const f of ['job-board.html']) assert.ok(fs.readFileSync(path.join(RACINE, f), 'utf8').includes('href="/emploi-actuaire"'), f);
 });
 
 test('CLAIM-165 — une offre à l\'étranger retire « en France » du titre', async () => {
@@ -190,7 +189,7 @@ test('CLAIM-169 — chargé d\'études actuarielles : toutes les écritures du m
   for (const autre of ['stage-actuariat', 'emploi-actuaire']) {
     assert.ok((await visiter(`https://claimyourjob.com/fr/${autre}`, page(EMPLOIS))).html.includes('href="/fr/charge-etudes-actuarielles"'), autre);
   }
-  for (const f of ['index.html', 'job-board.html']) assert.ok(fs.readFileSync(path.join(RACINE, f), 'utf8').includes('href="/charge-etudes-actuarielles"'), f);
+  for (const f of ['job-board.html']) assert.ok(fs.readFileSync(path.join(RACINE, f), 'utf8').includes('href="/charge-etudes-actuarielles"'), f);
 });
 
 test('CLAIM-170 — actuaire junior : niveau du site corrigé par le titre, sans stage ni senior', async () => {
@@ -210,7 +209,7 @@ test('CLAIM-170 — actuaire junior : niveau du site corrigé par le titre, sans
   for (const autre of ['stage-actuariat', 'emploi-actuaire', 'charge-etudes-actuarielles', 'actuaire-paris']) {
     assert.ok((await visiter(`https://claimyourjob.com/fr/${autre}`, page(EMPLOIS))).html.includes('href="/fr/actuaire-junior"'), autre);
   }
-  for (const f of ['index.html', 'job-board.html']) assert.ok(fs.readFileSync(path.join(RACINE, f), 'utf8').includes('href="/actuaire-junior"'), f);
+  for (const f of ['job-board.html']) assert.ok(fs.readFileSync(path.join(RACINE, f), 'utf8').includes('href="/actuaire-junior"'), f);
 });
 
 test('CLAIM-42 — affiches « en construction » : un seul H1, hors de Google, sans ancien contenu', async () => {
@@ -254,5 +253,5 @@ test('CLAIM-171 — actuaire à Paris : filtre de lieu, employeurs cités, alert
   const { html: xml } = await visiter('https://claimyourjob.com/fr/sitemap.xml', page([]));
   assert.ok(xml.includes(`<loc>${adresse}</loc>`));
   assert.ok((await visiter('https://claimyourjob.com/fr/emploi-actuaire', page(EMPLOIS))).html.includes('href="/fr/actuaire-paris"'));
-  for (const f of ['index.html', 'job-board.html']) assert.ok(fs.readFileSync(path.join(RACINE, f), 'utf8').includes('href="/actuaire-paris"'), f);
+  for (const f of ['job-board.html']) assert.ok(fs.readFileSync(path.join(RACINE, f), 'utf8').includes('href="/actuaire-paris"'), f);
 });

@@ -281,8 +281,8 @@ test('M02 — le panneau montre tous les filtres, sans en appliquer aucun avant 
       assert.equal(rienChoisi.enAvant, false, 'le premier filtre prend le focus à l\'ouverture');
       assert.equal(rienChoisi.contour, 'none', 'le premier filtre s\'entoure comme s\'il était choisi');
 
-      /* Le bouton ne doit pas se retrouver seul et recentré sous les yeux :
-         il s'efface pendant que le panneau est ouvert, et garde sa place. */
+      /* Le bouton reste affiché et garde sa place pendant que le panneau est
+         ouvert (demande du propriétaire, 28/12/2026 ; il était masqué avant). */
       const boutonPendant = await page.evaluate(() => {
         const b = document.querySelector('#btn-filtres');
         const avant = window.__avantOuverture;
@@ -291,10 +291,10 @@ test('M02 — le panneau montre tous les filtres, sans en appliquer aucun avant 
           place: Math.round(b.getBoundingClientRect().height),
         };
       });
-      assert.equal(boutonPendant.visible, 'hidden',
-        'le bouton reste visible pendant que le panneau est ouvert — il se recentre sous les yeux');
+      assert.equal(boutonPendant.visible, 'visible',
+        'le bouton Filtres disparaît pendant que le panneau est ouvert');
       assert.ok(boutonPendant.place > 20,
-        'le bouton masqué a perdu sa place : la rangée s\'est effondrée');
+        'le bouton a perdu sa place : la rangée s\'est effondrée');
       assert.equal(ouvert.listeFigee, 'hidden', 'la liste continue de défiler derrière le panneau');
 
       /* Un choix dans le panneau ne déclenche AUCUNE requête : la liste ne
