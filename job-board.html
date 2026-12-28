@@ -2703,8 +2703,29 @@ const CHAMP_API = {
   'specialty-filter': 'specialty',
   'experience-filter': 'experience',
   'date-filter': 'days',
+  'branche-filter': 'branche',
+  'expertise-filter': 'expertise',
 };
+/* Les expertises sont plus de vingt : un seul appel, /jobs/facettes, donne
+   tous leurs nombres (egaux a pagination.total). L'API n'y met pas celles qui
+   n'ont aucune offre : elles valent 0. */
+let facettesExpertise = null;
+function compterExpertise(valeur) {
+  if (!facettesExpertise) {
+    facettesExpertise = fetch(`${API_BASE}/jobs/facettes`).then((r) => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then((d) => {
+      if (!d || !d.expertise) throw new Error('facettes absentes');
+      return d.expertise;
+    });
+    // Un echec n'est pas garde : la prochaine ouverture redemande.
+    facettesExpertise.catch(() => { facettesExpertise = null; });
+  }
+  return facettesExpertise.then((e) => e[valeur] || 0, () => null);
+}
 async function compterValeur(filtre, valeur) {
+  if (filtre === 'expertise-filter') return compterExpertise(valeur);
   const cle = filtre + '=' + valeur;
   if (cacheCompteurs.has(cle)) return cacheCompteurs.get(cle);
   const params = new URLSearchParams({ per_page: 1, limit: 1, page: 1, order: 'desc' });
@@ -3469,6 +3490,7 @@ function criteresRecherche() {
   // La date de publication n'a pas de sens pour une alerte : elle n'envoie
   // que les offres nouvelles.
   [['contract-filter', 'contract'], ['specialty-filter', 'specialty'],
+   ['expertise-filter', 'expertise'], ['branche-filter', 'branche'],
    ['experience-filter', 'experience']].forEach(function (paire) {
     var id = paire[0];
     var champ = document.getElementById(id);

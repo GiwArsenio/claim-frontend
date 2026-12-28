@@ -49,9 +49,11 @@ assert.match(board, /branche: 'branche-filter'/, 'adresse de la page : ?branche=
 assert.match(board, /if \(f\.expertise\) params\.set\('expertise', f\.expertise\)/, 'URL de l\'API : expertise=');
 assert.match(board, /if \(f\.branche\) params\.set\('branche', f\.branche\)/, 'URL de l\'API : branche=');
 assert.match(board, /const IDS_FILTRES = \[[^\]]*'expertise-filter'[^\]]*'branche-filter'/, 'badge, brouillon et « Tout effacer »');
-// Pas de compteur par valeur : une API qui ignore le filtre donnerait un faux chiffre.
+// Un compteur par valeur (CLAIM-191). L'API filtre bien sur ces deux champs ; une API
+// plus ancienne n'afficherait pas ces groupes (fp-api-absente), donc aucun faux chiffre.
 const champApi = board.match(/const CHAMP_API = \{[\s\S]*?\};/)[0];
-assert.ok(!/expertise|branche/.test(champApi), 'pas de compteur par pastille pour les nouveaux filtres');
+assert.match(champApi, /'expertise-filter': 'expertise'/);
+assert.match(champApi, /'branche-filter': 'branche'/);
 
 // ── 3. Fiche rendue (api/offre.js et copie du Worker) ──────────────────────
 const base = {
