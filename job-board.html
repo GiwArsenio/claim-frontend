@@ -464,23 +464,29 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 .lab-alerte + .lab-alerte { margin-top: 1rem; }
 
 .chips-alerte { display: flex; flex-wrap: wrap; gap: .32rem; }
-.chip-alerte { display: inline-flex; align-items: center; gap: .3rem; font: inherit;
-               font-size: .75rem; font-weight: 600; background: var(--teal-clair);
-               color: var(--teal-texte); border: 1px solid var(--teal-bord);
-               padding: .28rem .28rem .28rem .52rem; border-radius: var(--r-m); cursor: pointer; }
-.chip-alerte:hover { background: var(--teal-survol); }
-.chip-alerte .x-alerte { display: grid; place-items: center; width: 15px; height: 15px;
-               border-radius: var(--r-s); background: rgba(0, 104, 118, .14); font-size: .6875rem; line-height: 1; }
-.chip-ajout-alerte { background: transparent; color: var(--gris); border: 1px dashed var(--bord);
-               padding: .28rem .55rem; }
-.chip-ajout-alerte:hover { color: var(--teal-texte); border-color: var(--teal-bord); background: var(--surface-2); }
+.chip-alerte .x-alerte { font-size: .75rem; line-height: 1; }
+.criteres-alerte { display: flex; flex-wrap: wrap; align-items: center; gap: .32rem; padding: .35rem .5rem; margin-bottom: .6rem;
+                   border: 1px solid var(--bord); border-radius: var(--r-m); background: var(--surface); cursor: text; }
+.criteres-alerte:focus-within { outline: 2px solid var(--teal); outline-offset: 1px; border-color: var(--teal); }
+.criteres-alerte .chips-alerte[hidden] { display: none; }
+.criteres-alerte .chips-alerte { max-width: 100%; }
+.criteres-alerte input { flex: 1 1 8rem; min-width: 0; min-height: 32px; padding: 0 .2rem; border: 0; outline: 0; background: none;
+                         font: inherit; font-size: .875rem; color: var(--encre); }
+.criteres-alerte input::placeholder { color: rgba(var(--gris-doux-rgb), .9); }
+.nombre-alerte { margin: 0 0 1rem; padding: .55rem .7rem; border-radius: var(--r-m); background: var(--teal-clair);
+                 font-size: .875rem; line-height: 1.4; color: var(--encre); }
+.nombre-alerte b { color: var(--teal-texte); font-size: 1rem; }
+.nombre-alerte small { display: block; font-size: .8125rem; color: var(--gris); }
+.nombre-alerte.zero { background: var(--corail-pale); }
+.nombre-alerte.zero b, .nombre-alerte.zero small { color: var(--corail-texte); }
+.etat-autre { margin: .8rem 0 0; }
 
 .champ-alerte { width: 100%; font: inherit; font-size: .875rem; padding: .58rem .68rem;
                 border: 1px solid var(--bord); border-radius: var(--r-m);
                 background: var(--surface); color: var(--encre); }
 /* 16 px au téléphone : en dessous, Safari (iPhone) agrandit la page au toucher
    du champ, et la fenêtre paraît trop grande avant de se remettre en place. */
-@media (max-width: 768px) { .champ-alerte { font-size: 16px; } }
+@media (max-width: 768px) { .champ-alerte, .criteres-alerte input { font-size: 16px; } .criteres-alerte input, .chip-alerte { min-height: 40px; } }
 .champ-alerte:focus { outline: 2px solid var(--teal); outline-offset: 1px; border-color: var(--teal); }
 .champ-alerte.invalide { border-color: var(--alerte-rouge); outline: 2px solid var(--alerte-rouge-voile); outline-offset: 1px; }
 .err-alerte { font-size: .75rem; color: var(--alerte-rouge); margin: .32rem 0 0; font-weight: 600; }
@@ -1672,6 +1678,7 @@ html[data-theme="nuit"] body {
 
 </style>
 <link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/suggestions.css">
 <script>(function(){try{var t=localStorage.getItem('claim-theme-v2');if(t==='nuit'){document.documentElement.setAttribute('data-theme','nuit');}}catch(e){}})();</script>
 <script src="/assets/theme.js" defer></script>
 <script src="/assets/releve.js" defer></script>
@@ -1834,6 +1841,7 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
 <script src="/assets/casse-titre.js"></script>
 <!-- Le lieu sans code pays brut : « Paris », « Casablanca (Maroc) ». -->
 <script src="/assets/lieu.js"></script>
+<script src="/assets/suggestions.js"></script>
 <script src="/assets/description-format.js"></script>
 <script>
 // ── Configuration ──────────────────────────────────────────────────────────
@@ -2217,7 +2225,7 @@ function retirerLieu() {
 
 /* Employeur (CLAIM-62) : posé par la page Entreprises (?employeur=axa). C'est le
    slug de l'API ; le nom affiché vient des offres reçues. */
-const employeurDemande = (() => {
+let employeurDemande = (() => {
   const v = new URLSearchParams(window.location.search).get('employeur') || '';
   return /^[a-z0-9]+([_-][a-z0-9]+)*$/.test(v) && v.length <= 60 ? v : '';
 })();
@@ -3066,6 +3074,22 @@ function suivreDefilementListe() {
 // le focus doit être rendu quelque part (le bloc de chargement, puis le
 // résultat). Sans cela, un utilisateur au clavier repart du haut de la page.
 let reessaiEnCours = false;
+/* Métier, expertise et business choisis, au-dessus de la liste : une proposition
+   prise dans la recherche vide le champ, on doit voir ce qui filtre. */
+function etiquettesRecherche() {
+  return ['specialty-filter', 'expertise-filter', 'branche-filter'].flatMap((id) =>
+    (document.getElementById(id)?.value || '').split(',').filter(Boolean).map((v) => {
+      const nom = escapeHtml(id === 'specialty-filter' ? (JEV_SPECIALTY_LABELS[v] || v) : v);
+      return ` <span class="pl-type">${nom} <button type="button" class="pl-type-retirer" data-filtre="${id}"` +
+        ` data-valeur="${escapeHtml(v)}" aria-label="Retirer le filtre : ${nom}">×</button></span>`;
+    })).join('');
+}
+function retirerValeur(id, valeur) {
+  const champ = document.getElementById(id);
+  champ.value = champ.value.split(',').filter((v) => v && v !== valeur).join(',');
+  rafraichirMultiSelects();
+  applyFilters();
+}
 function placerFocus(el) {
   if (el && typeof el.focus === 'function') { try { el.focus({ preventScroll: true }); } catch (e) { /* rien */ } }
 }
@@ -3110,6 +3134,7 @@ async function loadJobs(forcedPage) {
     }
     document.querySelector('.pl-hd').innerHTML =
       `<b>${Number(TOTAL_SERVER) || 0}</b> offre${TOTAL_SERVER > 1 ? 's' : ''} disponible${TOTAL_SERVER > 1 ? 's' : ''}` +
+      etiquettesRecherche() +
       (typeEmployeur ? ` <span class="pl-type">chez les ${TYPES_EMPLOYEUR[typeEmployeur].toLowerCase()}` +
         ` <button type="button" class="pl-type-retirer" aria-label="Retirer le filtre : ${TYPES_EMPLOYEUR[typeEmployeur]}">×</button></span>` : '') +
       (lieuDemande ? ` <span class="pl-type">${escapeHtml(phraseLieu(lieuDemande))}` +
@@ -3119,7 +3144,8 @@ async function loadJobs(forcedPage) {
     // Panneau ouvert pendant le chargement (lien venu de l'accueil) : le nombre arrive maintenant.
     if (panneauFiltresOuvert) majPiedFiltres();
     document.querySelectorAll('.pl-type-retirer').forEach((bouton) => bouton.addEventListener('click',
-      { lieu: retirerLieu, employeur: retirerEmployeur }[bouton.dataset.retirer] || retirerTypeEmployeur));
+      bouton.dataset.filtre ? () => retirerValeur(bouton.dataset.filtre, bouton.dataset.valeur)
+        : { lieu: retirerLieu, employeur: retirerEmployeur }[bouton.dataset.retirer] || retirerTypeEmployeur));
 
     // Injecter les liens SEO invisibles vers toutes les pages
     injectSeoLinks(SERVER_PAGES);
@@ -3153,6 +3179,7 @@ async function loadJobs(forcedPage) {
       if (apresReessai) placerFocus(feedEl.querySelector('a.ctitle'));
     } else {
       feedEl.innerHTML = '<div class="etat">Aucune offre disponible.</div>';
+      proposerAutreRecherche();
     }
   } catch (e) {
     // Le message est écrit pour le visiteur : jamais le texte de l'erreur
@@ -3170,6 +3197,27 @@ async function loadJobs(forcedPage) {
   } finally {
     feedEl.removeAttribute('aria-busy');
   }
+}
+
+/* Aucune offre pour le texte écrit : une proposition proche, s'il y en a une
+   (« acturaire » : Actuariat). Le visiteur choisit, rien n'est remplacé seul. */
+async function proposerAutreRecherche() {
+  const f = currentFilters();
+  if (f.q.length < 2 || !window.SUGGESTIONS) return;
+  const p = SUGGESTIONS.chercher(await SUGGESTIONS.charger(API_BASE), f.q, FAMILLES_RECHERCHE)[0];
+  const etat = feedEl.querySelector('.etat');
+  // Une autre recherche a pu partir pendant la lecture.
+  if (!p || !etat || ALL_JOBS.length || currentFilters().q !== f.q) return;
+  const ligne = document.createElement('p');
+  ligne.className = 'etat-autre';
+  ligne.append('Vouliez-vous dire ');
+  const bouton = document.createElement('button');
+  bouton.type = 'button';
+  bouton.className = 'sugg-choix';
+  bouton.textContent = p.libelle + (p.nombre === null ? '' : ' (' + SUGGESTIONS.nombre(p.nombre) + ')');
+  bouton.addEventListener('click', () => choisirPropositions(p.choix));
+  ligne.append(bouton, '\u00a0?');
+  etat.append(ligne);
 }
 
 // ── Load More ──────────────────────────────────────────────────────────────
@@ -3457,6 +3505,7 @@ function ouvrirAlerte(bouton) {
     ALERTE_CRITERES = [];
   }
 
+  alerteEl('alerte-critere').value = '';
   dessinerCriteres();
   retourFormulaire();
 
@@ -3535,32 +3584,71 @@ function dessinerCriteres() {
   ALERTE_CRITERES.forEach(function (critere) {
     var c = document.createElement('button');
     c.type = 'button';
-    c.className = 'chip-alerte';
+    c.className = 'chip-alerte sugg-choix' + (critere.cle === 'q' ? ' libre' : '');
     c.innerHTML = escapeHtml(critere.libelle) + ' <span class="x-alerte">✕</span>';
     c.setAttribute('aria-label', 'Retirer le critère ' + critere.libelle);
     c.onclick = function () {
       ALERTE_CRITERES = ALERTE_CRITERES.filter(function (x) { return x !== critere; });
       dessinerCriteres();
+      if (!isMobile()) alerteEl('alerte-critere').focus();
     };
     zone.appendChild(c);
   });
 
-  var ajout = document.createElement('button');
-  ajout.type = 'button';
-  ajout.className = 'chip-alerte chip-ajout-alerte';
-  ajout.textContent = '+ Ajouter un mot-clé';
-  ajout.onclick = function () {
-    var v = window.prompt('Quel mot-clé ? (métier, compétence, employeur…)');
-    if (!v) return;
-    v = v.trim().slice(0, 80);
-    if (v.length < 2) return;
-    // Un seul mot-clé par alerte, comme dans la recherche : le nouveau
-    // remplace l'ancien.
-    ALERTE_CRITERES = ALERTE_CRITERES.filter(function (x) { return x.cle !== 'q'; });
-    ALERTE_CRITERES.unshift({ libelle: v, cle: 'q', valeur: v });
-    dessinerCriteres();
-  };
-  zone.appendChild(ajout);
+  zone.hidden = !ALERTE_CRITERES.length;
+  alerteEl('alerte-critere').placeholder = ALERTE_CRITERES.length ? 'Ajouter un critère' : 'Métier, expertise, employeur, ville';
+  compterAlerte();
+}
+
+/* Un critère de plus. Texte, lieu et employeur : un seul de chaque par alerte,
+   comme dans la recherche ; le nouveau remplace l'ancien. */
+var CRITERES_UNIQUES = { q: ['q'], city: ['city', 'lieu'], employeur: ['employeur'] };
+function ajouterCriteres(choix) {
+  choix.forEach(function (p) {
+    var remplace = CRITERES_UNIQUES[p.famille] || [];
+    ALERTE_CRITERES = ALERTE_CRITERES.filter(function (c) {
+      return remplace.indexOf(c.cle) < 0 && !(c.cle === p.famille && c.valeur === p.valeur);
+    });
+    ALERTE_CRITERES.push({ libelle: p.libelle, cle: p.famille, valeur: p.valeur });
+  });
+  dessinerCriteres();
+}
+function ajouterTexteAlerte(texte) {
+  var champ = alerteEl('alerte-critere');
+  var v = String(texte || '').trim().slice(0, 80);
+  champ.value = '';
+  if (v.length >= 2) ajouterCriteres([{ famille: 'q', valeur: v, libelle: v }]);
+}
+
+/* Combien d'offres en ligne répondent à ces critères : la même demande que
+   l'envoi des alertes. Sans réponse de l'API, pas de chiffre. */
+var demandeAlerte = 0;
+function compterAlerte() {
+  var demande = ++demandeAlerte;
+  var zone = alerteEl('alerte-nombre');
+  zone.classList.remove('zero');
+  if (!ALERTE_CRITERES.length) {
+    zone.hidden = false;
+    zone.innerHTML = '<b>Toutes les nouvelles offres</b><small>Ajoutez un critère pour en recevoir moins.</small>';
+    return;
+  }
+  zone.hidden = true;
+  var filtres = corpsAlerte('', 'quotidien', '').filtres;
+  var params = new URLSearchParams({ per_page: 1, page: 1 });
+  Object.keys(filtres).forEach(function (cle) { params.set(cle === 'employeur' ? 'company' : cle, filtres[cle]); });
+  fetch(API_BASE + (filtres.q ? '/jobs/search?' : '/jobs?') + params.toString())
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (d) {
+      var n = d.pagination && d.pagination.total;
+      if (demande !== demandeAlerte || typeof n !== 'number') return;
+      zone.classList.toggle('zero', n === 0);
+      zone.innerHTML = n === 0
+        ? '<b>Aucune offre</b> aujourd\'hui<small>Retirez un critère, ou gardez l\'alerte si vous préférez attendre.</small>'
+        : '<b>' + n.toLocaleString('fr-FR') + ' offre' + (n > 1 ? 's' : '') + '</b> correspond' + (n > 1 ? 'ent' : '')
+          + ' aujourd\'hui<small>Vous recevrez seulement les nouvelles.</small>';
+      zone.hidden = false;
+    })
+    .catch(function (e) { console.error('[alerte] nombre :', e.message); });
 }
 
 /* L'adresse doit ressembler a une adresse avant d'activer le bouton.
@@ -3591,6 +3679,20 @@ document.addEventListener('DOMContentLoaded', function () {
 document.addEventListener('DOMContentLoaded', function () {
   var mail = alerteEl('alerte-mail');
   if (!mail) return;
+
+  var critere = alerteEl('alerte-critere');
+  if (window.SUGGESTIONS) {
+    SUGGESTIONS.brancher(critere, { api: API_BASE, familles: FAMILLES_RECHERCHE, ancre: alerteEl('criteres-alerte'), premier: true,
+      choisir: function (choix) { critere.value = ''; ajouterCriteres(choix); }, texte: ajouterTexteAlerte,
+      sauf: function (p) { return ALERTE_CRITERES.some(function (c) { return c.cle === p.famille && c.valeur === p.valeur; }); } });
+  }
+  critere.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); ajouterTexteAlerte(critere.value); }
+    if (e.key === 'Backspace' && !critere.value && ALERTE_CRITERES.length) { ALERTE_CRITERES.pop(); dessinerCriteres(); }
+  });
+  // Un mot écrit puis laissé là compte : il devient un critère, et son nombre s'affiche.
+  critere.addEventListener('blur', function () { if (!alerteEl('voile-alerte').hidden) ajouterTexteAlerte(critere.value); });
+  alerteEl('criteres-alerte').addEventListener('click', function (e) { if (e.target === this || e.target.id === 'chips-alerte') critere.focus(); });
 
   mail.addEventListener('input', function () {
     var ok = adresseValide(mail.value);
@@ -4327,6 +4429,39 @@ function closeBurger() {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBurger(); });
 
+// ── Propositions pendant la frappe (CLAIM-193) ─────────────────────────────
+const FAMILLES_RECHERCHE = ['specialty', 'expertise', 'branche', 'employeur', 'city'];
+/* Une proposition remplit le filtre du même nom : le panneau, l'adresse, les
+   alertes et le nombre d'offres suivent comme si on l'avait coché. */
+function choisirPropositions(choix) {
+  choix.forEach((p) => {
+    if (p.famille === 'employeur') { employeurDemande = p.valeur; nomEmployeur = p.libelle; return; }
+    if (p.famille === 'city') { document.getElementById('city-input').value = p.libelle; return; }
+    const champ = document.getElementById(p.famille + '-filter');
+    const valeurs = champ.value.split(',').filter(Boolean);
+    if (!valeurs.includes(p.valeur)) champ.value = valeurs.concat(p.valeur).join(',');
+  });
+  document.getElementById('q-input').value = '';
+  rafraichirMultiSelects();
+  applySearch();
+}
+function brancherPropositions() {
+  if (!window.SUGGESTIONS) return;
+  const q = document.getElementById('q-input');
+  const ville = document.getElementById('city-input');
+  SUGGESTIONS.brancher(q, { api: API_BASE, familles: FAMILLES_RECHERCHE, ancre: q.closest('.sf'),
+    choisir: (choix) => { choisirPropositions(choix); if (isMobile()) q.blur(); },
+    texte: () => { applySearch(); if (isMobile()) q.blur(); } });
+  SUGGESTIONS.brancher(ville, { api: API_BASE, familles: ['city'], ancre: ville.closest('.sf'),
+    choisir: (choix) => {
+      ville.value = choix[0].libelle;
+      // Dans le panneau de filtres, rien ne s'applique avant son bouton.
+      if (panneauFiltresOuvert) majPiedFiltres(); else applySearch();
+      if (isMobile()) ville.blur();
+    } });
+}
+brancherPropositions();
+
 // ── Search events ─────────────────────────────────────────────────────────
 // Sur téléphone il n'y a plus de bouton : Entrée valide et referme le clavier.
 document.getElementById('city-input')?.addEventListener('input', () => { if (panneauFiltresOuvert) majPiedFiltres(); });
@@ -4396,8 +4531,13 @@ loadJobs();
         </div>
       </div>
 
-      <span class="lab-alerte">Ce que vous voulez recevoir</span>
-      <div class="chips-alerte" id="chips-alerte"></div>
+      <label class="lab-alerte" for="alerte-critere">Ce que vous voulez recevoir</label>
+      <div class="criteres-alerte" id="criteres-alerte">
+        <div class="chips-alerte" id="chips-alerte"></div>
+        <input id="alerte-critere" type="text" maxlength="80" data-clarity-mask="true" autocomplete="off"
+               placeholder="Métier, expertise, employeur, ville">
+      </div>
+      <p class="nombre-alerte" id="alerte-nombre" role="status" hidden></p>
 
       <label class="lab-alerte" for="alerte-mail">Votre email</label>
       <input class="champ-alerte" id="alerte-mail" type="email" data-clarity-mask="true" inputmode="email"
