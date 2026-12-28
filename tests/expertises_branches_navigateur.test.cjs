@@ -18,7 +18,7 @@ const PUCES = '#filtres-panneau .fp-puce';
 async function ouvrirBoard(format, requete = '') {
   const { ctx, page } = await aide.ouvrirPage(format);
   page.requetesApi = [];
-  page.on('request', (r) => { if (/\/api\/v1\/jobs(\?|$)/.test(r.url())) page.requetesApi.push(new URL(r.url())); });
+  page.on('request', (r) => { if (/\/api\/v1\/jobs(\?|$)/.test(r.url()) && !/[?&]per_page=1(&|$)/.test(r.url())) page.requetesApi.push(new URL(r.url())); });
   await page.goto(aide.BASE + '/job-board.html' + requete, { waitUntil: 'domcontentloaded' });
   await aide.attendreChargementTermine(page, 20000);
   await aide.attendre(page, 800);
@@ -122,7 +122,7 @@ for (const [nom, format] of [['bureau', BUREAU], ['téléphone', TELEPHONE]]) {
         const avant = page.requetesApi.length;
         await page.waitForTimeout(300);
         assert.equal(page.requetesApi.length, avant, 'la liste a bougé avant la validation');
-        const reponse = page.waitForResponse((r) => /\/api\/v1\/jobs\?/.test(r.url()) && r.url().includes('expertise='));
+        const reponse = page.waitForResponse((r) => /\/api\/v1\/jobs\?/.test(r.url()) && !/[?&]per_page=1(&|$)/.test(r.url()) && r.url().includes('expertise='));
         await page.click('.fp-afficher');
         await reponse;
         await aide.attendre(page, 500);

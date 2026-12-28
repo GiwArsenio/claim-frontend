@@ -281,6 +281,8 @@ function cheminDeUrl(url) {
  * reponse d'une offre, et lisait l'ecran d'avant.
  */
 function estListeDuBoard(url) {
+  // per_page=1 : un comptage du panneau de filtres, pas la liste.
+  if (/[?&]per_page=1(&|$)/.test(url)) return false;
   return /\/api\/v1\/jobs(\/search)?\/?$/.test(cheminDeUrl(url));
 }
 
