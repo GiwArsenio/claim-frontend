@@ -228,8 +228,8 @@ test('M02 — le panneau montre tous les filtres, sans en appliquer aucun avant 
 
       const ouvert = await page.evaluate(() => {
         const p = document.querySelector('#filtres-panneau');
-        /* Quatre listes a choix multiples et un select : cinq filtres. */
-        /* Cinq groupes de filtres, tous rendus en pastilles. */
+        /* Quatre groupes de filtres, tous rendus en pastilles : contrat,
+           experience, specialite, date (Plateforme retire le 28/12/2026). */
         /* Expertise et Branche (CLAIM-59) n'apparaissent que si l'API les fournit :
            ce serveur de test joue l'ancienne API, ils sont masqués (voir
            tests/expertises_branches_navigateur.test.cjs). */
@@ -261,7 +261,7 @@ test('M02 — le panneau montre tous les filtres, sans en appliquer aucun avant 
       assert.equal(ouvert.role, 'dialog', 'le panneau n\'est pas annoncé comme une boîte de dialogue');
       assert.equal(ouvert.modal, 'true');
       assert.ok(ouvert.nomme, 'le panneau n\'a pas de nom accessible');
-      assert.equal(ouvert.nombre, 5, 'tous les filtres ne sont pas dans le panneau');
+      assert.equal(ouvert.nombre, 4, 'tous les filtres ne sont pas dans le panneau');
       assert.ok(ouvert.tousVisibles, 'un filtre reste masqué dans le panneau');
       assert.ok(ouvert.tousDansEcran, 'un filtre sort de l\'écran');
       assert.ok(ouvert.tousTactiles, 'un filtre est plus court que 44 px');
