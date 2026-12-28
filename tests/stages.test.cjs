@@ -157,6 +157,7 @@ test('CLAIM-165 — la page prête est gardée : fraîche, vieillie, et jamais u
     assert.match(seconde.html, /25 offres ouvertes/);
     assert.equal(seconde.r.headers.get('x-frame-options'), 'SAMEORIGIN');
     assert.match(seconde.r.headers.get('cache-control'), /s-maxage=600/);
+    assert.match(seconde.r.headers.get('cache-control'), /max-age=0, must-revalidate/, 'le navigateur ne montre pas une ancienne copie');
     decalage = 11 * 60 * 1000; enPanne = true;
     assert.equal((await aller('/emploi-actuaire')).r.status, 200, 'vieillie : servie même si l\'API tombe');
     await Promise.all(taches);
@@ -164,6 +165,12 @@ test('CLAIM-165 — la page prête est gardée : fraîche, vieillie, et jamais u
     assert.match(await [...boite.values()][0].clone().text(), /25 offres ouvertes/, 'la panne n\'écrase pas la bonne page');
     enPanne = false;
     assert.match((await aller('/stage-actuariat')).html, /<h1>Stages en actuariat/, 'chaque page a sa place');
+    // CLAIM-195 : une mise en ligne ne laisse pas voir la page de la version d'avant.
+    decalage = 0; await aller('/emploi-actuaire'); const avant = appels;
+    await aller('/emploi-actuaire'); assert.equal(appels, avant);
+    ENV.CF_VERSION_METADATA = { id: 'nouvelle' };
+    await aller('/emploi-actuaire'); assert.equal(appels, avant + 1, 'nouvelle version : page refaite');
+    delete ENV.CF_VERSION_METADATA;
   } finally { global.fetch = originalFetch; Date.now = originalDate; delete global.caches; }
 });
 

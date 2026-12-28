@@ -312,22 +312,26 @@ export async function lireOffres(apiBase, { filtre, garder, enParallele = 1 }) {
 // est gardée dans le cache Cloudflare. Fraîche (10 min) : servie telle quelle.
 // Plus vieille : servie aussi, pendant qu'une nouvelle est préparée. Au bout
 // d'une heure le cache l'oublie, elle est refaite devant le visiteur.
+// La version du site fait partie de la clé (CLAIM-195) : une mise en ligne ne
+// laisse plus voir l'ancienne page. Même raison pour `max-age=0` : le navigateur
+// redemande la page au lieu de montrer d'abord celle qu'il a gardée.
+export const CACHE_PAGE = 'public, max-age=0, must-revalidate, s-maxage=600';
 const FRAICHE_MS = 600 * 1000;
 const GARDEE_S = 3600;
 const EN_TETE_DATE = 'x-liste-rendue-le';
 
-export const rendreListe = (chemin, request, env, ctx) => servirEnCache(chemin, () => composer(chemin, request, env), request, ctx);
+export const rendreListe = (chemin, request, env, ctx) => servirEnCache(chemin, () => composer(chemin, request, env), request, ctx, env);
 
 // `faire` rend { html, ok } ; ok = false si l'API n'a pas répondu.
-export async function servirEnCache(chemin, faire, request, ctx) {
+export async function servirEnCache(chemin, faire, request, ctx, env) {
   const cache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
-  const cleCache = new Request(`${new URL(request.url).origin}/fr${chemin}`);
+  const cleCache = new Request(`${new URL(request.url).origin}/fr${chemin}?version=${env?.CF_VERSION_METADATA?.id || ''}`);
   const repondre = (html, status = 200) => new Response(request.method === 'HEAD' ? null : html, {
     // Panne de l'API : 503, pour que Google repasse sans retirer la page.
     status,
     headers: {
       'content-type': 'text/html; charset=utf-8',
-      ...(status === 200 ? { 'cache-control': 'public, s-maxage=600, stale-while-revalidate=3600' }
+      ...(status === 200 ? { 'cache-control': CACHE_PAGE }
         : { 'cache-control': 'no-store', 'retry-after': '300' }),
     },
   });

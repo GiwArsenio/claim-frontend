@@ -17,6 +17,7 @@
 
 import { reecrireLiens } from '../maillage.js';
 import { ouverture } from '../ouverture.js';
+import { CACHE_PAGE } from './listes.js';
 
 const GABARIT = '/stage-actuariat.html';
 
@@ -323,6 +324,6 @@ export async function rendreGabarit(construire, request, env) {
     .replace(/<!-- STAGES:TETE -->[\s\S]*?<!-- \/STAGES:TETE -->/, () => tete)
     .replace('<!-- STAGES:CONTENU -->', () => contenu), '/claim-observatoire.html'));
   return new Response(request.method === 'HEAD' ? null : html, {
-    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, s-maxage=600, stale-while-revalidate=3600' },
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': CACHE_PAGE },
   });
 }

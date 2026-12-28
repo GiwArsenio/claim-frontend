@@ -65,6 +65,10 @@
     "SITE_URL": "https://claimyourjob.com/fr"
   },
 
+  // Identifiant de la version en ligne : les pages gardées en cache changent de
+  // clé à chaque mise en ligne (src/pages/listes.js, CLAIM-195).
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+
   // Observabilité : les erreurs de rendu doivent se voir, comme sur Vercel.
   "observability": {
     "enabled": true,

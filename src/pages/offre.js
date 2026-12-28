@@ -13,6 +13,7 @@
 
 import { construire, configurerUrls } from './_offre-rendu.js';
 import { reecrireLiens } from '../maillage.js';
+import { CACHE_PAGE } from './listes.js';
 
 const SITE_URL_PAR_DEFAUT = 'https://claimyourjob.com/fr';
 
@@ -145,7 +146,7 @@ export async function rendreOffre(slug, env) {
         // Dix minutes de cache, puis une heure de service pendant la
         // revalidation. Mêmes valeurs que sur Vercel : c'est ce qui évite
         // que Google declenche 351 appels a l'API.
-        'cache-control': 'public, s-maxage=600, stale-while-revalidate=3600',
+        'cache-control': CACHE_PAGE,
       },
     });
   } catch (erreur) {

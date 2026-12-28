@@ -166,4 +166,4 @@ ${liste.length ? `<ul class="ob-stats">${chiffre(liste.length, 'entreprises et c
 }
 
 export const rendreEntreprises = (request, env, ctx) => servirEnCache(CHEMIN,
-  () => poserOffres(CHEMIN, OFFRES, construireEntreprises, request, env), request, ctx);
+  () => poserOffres(CHEMIN, OFFRES, construireEntreprises, request, env), request, ctx, env);

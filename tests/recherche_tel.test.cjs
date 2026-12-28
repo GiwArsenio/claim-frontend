@@ -116,8 +116,15 @@ test('recherche plein écran et réglages du lot', async (t) => {
         let modele;
         await avecPage(format, '/index.html', async (page) => { modele = await couleurs(page, '.lien--bouton'); });
         await avecPage(format, '/job-board.html', async (page) => { assert.deepEqual(await couleurs(page, '#load-more-btn'), modele); });
-        for (const [adresse, s] of [['/entreprises', '#en-plus'], ['/stage-actuariat', '#st-tout']]) {
+        for (const [adresse, s] of [['/entreprises', '#en-plus'], ['/stage-actuariat', '#st-tout'], ['/emploi-actuaire', '#st-tout'], ['/actuaire-paris', '#st-tout'],
+          ['/actuaire-junior', '#st-tout'], ['/charge-etudes-actuarielles', '#st-tout']]) {
           await avecPage(format, adresse, async (page) => { assert.deepEqual(await couleurs(page, s), modele, adresse); });
+        }
+        // Boutons pleins : même corail que « Rechercher » (CLAIM-195).
+        for (const adresse of ['/contact.html', '/a-propos.html']) {
+          await avecPage(format, adresse, async (page) => {
+            for (const c of await page.locator('.bouton').evaluateAll((l) => l.map((e) => getComputedStyle(e).backgroundColor))) assert.equal(c, 'rgb(176, 60, 23)', adresse);
+          });
         }
       });
     }

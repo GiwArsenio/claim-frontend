@@ -377,6 +377,10 @@ html[data-theme="nuit"] select.chip {
      jour, il s'assombrit en nuit, et le texte reste lisible. */
   .bblanc:hover { background: var(--teal-survol-element); color: var(--teal-texte);
                   transform: translateY(-1px); }
+  /* Contour corail, comme les autres « Voir toutes les offres » (CLAIM-195). */
+  .bouton { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.4rem; border: 1px solid var(--corail-vif);
+            border-radius: var(--r-m); background: var(--surface); color: var(--corail-vif); font-weight: 700; text-decoration: none; }
+  .bouton:hover { background: var(--corail-pale); }
   .bblanc:focus-visible { outline: 2px solid var(--blanc); outline-offset: 3px; }
 
   /* ── PIED ── */
