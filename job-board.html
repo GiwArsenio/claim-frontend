@@ -115,7 +115,7 @@ html, body { height: 100%; overflow: hidden; font-family: 'Inter', 'Inter Fallba
 .sbar { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--bord-carte); border-radius: var(--r-l); padding: .3rem; max-width: 50rem; box-shadow: var(--ombre-1); margin-bottom: 0; }
 .sf { flex: 1; display: flex; align-items: center; padding: 0 1rem; gap: .4rem; }
 .sf input { width: 100%; border: none; outline: none; background: transparent; font-family: inherit; font-size: .9375rem; color: var(--encre);
-           border-radius: var(--r-s); }
+           border-radius: var(--r-s); text-overflow: ellipsis; }
 /* Le focus se voit sur toute la barre, pas par un cadre autour du seul texte
    d'exemple (décision du propriétaire, 12/12/2026) : bordure verte et halo
    pâle. Au clavier comme au toucher, l'indicateur reste visible. */
@@ -131,7 +131,7 @@ html, body { height: 100%; overflow: hidden; font-family: 'Inter', 'Inter Fallba
 .sf input::placeholder { color: rgba(var(--gris-doux-rgb), .9); }
 .sdiv { width: 1px; height: 1.4rem; background: rgba(187,201,204,.35); flex-shrink: 0; }
 /* Corail, comme sur l'accueil et les autres boutons d'action (CLAIM-152, 22/12/2026). */
-.btn-srch { background: var(--corail-bouton); color: var(--blanc); border: none; cursor: pointer; padding: .5rem 1.5rem; border-radius: var(--r-m); font-weight: 700; font-size: .9375rem; white-space: nowrap;
+.btn-srch { background: var(--corail-bouton); color: var(--blanc); border: none; cursor: pointer; padding: .5rem 1.5rem; border-radius: var(--r-m); font-weight: 700; font-size: .9375rem; font-family: inherit; white-space: nowrap;
   transition: background .15s, box-shadow .15s; }
 .btn-srch:hover { background: var(--corail-bouton-survol); box-shadow: var(--ombre-2); }
 
@@ -289,6 +289,13 @@ html[data-theme="nuit"] select.chip {
 .pl::-webkit-scrollbar-thumb { background: var(--gris-pale); border-radius: var(--r-l); }
 .pl-hd { flex-shrink: 0; padding: .625rem 1.375rem .35rem; font-family: var(--police-titre); font-size: 1.05rem; font-weight: 700; color: var(--encre); background: var(--surface-liste); }
 .pl-hd b { background: linear-gradient(transparent 55%, var(--corail-pale) 55%); padding: 0 .15em; }
+/* Contour corail, comme « Voir toutes les offres » de l'accueil (CLAIM-194). */
+#load-more-btn { display: block; width: calc(100% - 1.75rem); min-height: 46px; margin: .5rem .875rem 1rem; padding: .55rem 1rem;
+  border: 1px solid var(--corail-vif); border-radius: var(--r-m); background: var(--surface); color: var(--corail-vif);
+  font: inherit; font-size: .9375rem; font-weight: 700; cursor: pointer; }
+#load-more-btn:hover { background: var(--corail-pale); }
+#load-more-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+#load-more-btn span { font-size: .8125rem; font-weight: 500; color: var(--gris); }
 .pl-type { font-family: 'Inter', 'Inter Fallback', sans-serif; font-size: .9rem; font-weight: 600; color: var(--teal-texte); white-space: nowrap; }
 .pl-type-retirer { appearance: none; cursor: pointer; border: 1px solid var(--teal-bord); background: var(--teal-clair); color: var(--teal-texte);
   border-radius: 50%; width: 1.4rem; height: 1.4rem; line-height: 1; font-size: 1rem; margin-left: .25rem; vertical-align: middle; }
@@ -1679,6 +1686,7 @@ html[data-theme="nuit"] body {
 </style>
 <link rel="stylesheet" href="/assets/theme.css">
 <link rel="stylesheet" href="/assets/suggestions.css">
+<link rel="stylesheet" href="/assets/recherche-tel.css">
 <script>(function(){try{var t=localStorage.getItem('claim-theme-v2');if(t==='nuit'){document.documentElement.setAttribute('data-theme','nuit');}}catch(e){}})();</script>
 <script src="/assets/theme.js" defer></script>
 <script src="/assets/releve.js" defer></script>
@@ -1763,12 +1771,12 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
            mesure lui-même que 20 px. Rien ne change à l'écran. -->
       <label class="sf">
         <svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="color:var(--gris-doux)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="q-input" type="text" data-clarity-mask="true" placeholder="Mots-clés (ex. Actuaire, Data Scientist)" aria-label="Mots-clés" enterkeyhint="search"/>
+        <input id="q-input" type="text" data-clarity-mask="true" placeholder="Métier, expertise, employeur" aria-label="Métier, expertise, employeur" enterkeyhint="search"/>
       </label>
       <div class="sdiv"></div>
       <label class="sf loc-field">
         <svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="color:var(--gris-doux)"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
-        <input id="city-input" type="text" data-clarity-mask="true" placeholder="Localisation" aria-label="Localisation" enterkeyhint="search"/>
+        <input id="city-input" type="text" data-clarity-mask="true" placeholder="Ville ou région" aria-label="Ville ou région" enterkeyhint="search"/>
       </label>
       <button class="btn-srch" onclick="applySearch()">Rechercher</button>
     </div>
@@ -1842,6 +1850,7 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
 <!-- Le lieu sans code pays brut : « Paris », « Casablanca (Maroc) ». -->
 <script src="/assets/lieu.js"></script>
 <script src="/assets/suggestions.js"></script>
+<script src="/assets/recherche-tel.js"></script>
 <script src="/assets/description-format.js"></script>
 <script>
 // ── Configuration ──────────────────────────────────────────────────────────
@@ -2207,7 +2216,7 @@ const LIEUX_PHRASE = {
   'autres-regions': 'hors Île-de-France', 'ile-de-france-non-precise': 'en Île-de-France, sans commune indiquée',
   'la-defense': 'à La Défense et alentours', 'saint-denis': 'à Saint-Denis', orleans: 'à Orléans', 'le-mans': 'au Mans',
 };
-const lieuDemande = (() => {
+let lieuDemande = (() => {
   const v = new URLSearchParams(window.location.search).get('lieu') || '';
   return /^[a-z0-9]+(-[a-z0-9]+){0,9}$/.test(v) && v.length <= 60 ? v : '';
 })();
@@ -2312,8 +2321,11 @@ function currentFilters() {
     days: document.getElementById('date-filter')?.value || '',
   };
 }
-function buildJobsUrl(page) {
-  const f = currentFilters();
+/* `autres` : compter une recherche pas encore appliquée (plein écran du téléphone). */
+function buildJobsUrl(page, autres) {
+  const f = autres ? autres.filtres : currentFilters();
+  const lieu = autres ? autres.lieu : lieuDemande;
+  const employeur = autres ? autres.employeur : employeurDemande;
   const qKey = f.q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[- ]/g, '_');
   const companySource = COMPANY_QUERY_ALIASES[f.q.toLowerCase()] || (KNOWN_SOURCES.has(qKey) ? qKey : '');
   const isSearch = f.q.length >= 2;
@@ -2328,8 +2340,8 @@ function buildJobsUrl(page) {
   if (f.branche) params.set('branche', f.branche);
   if (f.days) params.set('days', f.days);
   if (typeEmployeur) params.set('company_type', typeEmployeur);
-  if (lieuDemande) params.set('lieu', lieuDemande);
-  if (employeurDemande) params.set('company', employeurDemande);
+  if (lieu) params.set('lieu', lieu);
+  if (employeur) params.set('company', employeur);
   // Plus de filtre France côté navigateur : la portée géographique est
   // appliquée à la collecte (cabinets de conseil uniquement).
   if (!isSearch) params.set('order', 'desc');
@@ -2782,13 +2794,13 @@ function ecrirePiedFiltres(n) {
       : n === 1 ? 'Afficher 1 offre'
         : 'Afficher les ' + n.toLocaleString('fr-FR') + ' offres';
 }
-async function compterSelection() {
+async function compterSelection(autres) {
   // Recherche sur un employeur connu : la liste ne garde que ses offres,
   // parmi la page recue (voir loadJobs). On compte de la meme facon.
-  const q = currentFilters().q.toLowerCase();
+  const q = (autres ? autres.filtres : currentFilters()).q.toLowerCase();
   const qKey = q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[- ]/g, '_');
   const source = COMPANY_QUERY_ALIASES[q] || (KNOWN_SOURCES.has(qKey) ? qKey : '');
-  const url = new URL(buildJobsUrl(1), location.href);
+  const url = new URL(buildJobsUrl(1, autres), location.href);
   if (!source) { url.searchParams.set('per_page', '1'); url.searchParams.set('limit', '1'); }
   const cle = url.toString();
   if (cacheTotaux.has(cle)) return cacheTotaux.get(cle);
@@ -3005,17 +3017,14 @@ function placerChampVille() {
   const panneau = document.getElementById('filtres-panneau');
   if (!champ || !barre || !panneau) return;
 
-  // Sur une ligne etroite, « Mots-cles (ex. Actuaire, Data Scientist) » se
-  // coupait au milieu d'un mot. Le champ garde son nom accessible ; seul le
-  // texte d'invite s'adapte a la place disponible.
+  // Mêmes mots qu'à l'accueil (CLAIM-194). Sur telephone, la place manque : le
+  // texte s'arrete plus tot, et la fenetre plein ecran le montre en entier.
   const recherche = document.getElementById('q-input');
   if (recherche) {
     recherche.placeholder = isMobile()
-      ? 'Poste, mot-clé'
-      : 'Mots-clés (ex. Actuaire, Data Scientist)';
+      ? 'Métier, expertise…'
+      : 'Métier, expertise, employeur';
   }
-  const champVille = document.getElementById('city-input');
-  if (champVille) champVille.placeholder = isMobile() ? 'Ville' : 'Localisation';
 
   /* Le lieu ne quitte la barre que dans l'etat resserre : en haut de page, la
      barre est complete et il y a sa place. Le deplacer a chaque fois aurait
@@ -4017,17 +4026,7 @@ function renderFeed() {
     const remaining = TOTAL_SERVER - ALL_JOBS.length;
     const btn = document.createElement('button');
     btn.id        = 'load-more-btn';
-    btn.innerHTML = `<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="vertical-align:middle"><path d="m6 9 6 6 6-6"/></svg> Voir plus d'offres <span style="color:var(--gris-doux);font-size:12px;">(${remaining} restantes)</span>`;
-    btn.style.cssText = `
-      display:block; width:calc(100% - 1.75rem); margin:.5rem .875rem 1rem;
-      padding:.65rem 1rem; border-radius:var(--r-l);
-      background: var(--surface); border:1.5px solid rgba(0,104,118,.25);
-      color:var(--teal); font-weight:700; font-size:.8125rem;
-      cursor:pointer; font-family:inherit;
-      transition:background .15s, border-color .15s;
-    `;
-    btn.onmouseover = () => { btn.style.background='var(--teal-survol)'; btn.style.borderColor='var(--teal)'; };
-    btn.onmouseout  = () => { btn.style.background='var(--surface)'; btn.style.borderColor='rgba(0,104,118,.25)'; };
+    btn.innerHTML = `<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="vertical-align:middle"><path d="m6 9 6 6 6-6"/></svg> Voir plus d'offres <span>(${remaining} restantes)</span>`;
     btn.onclick = loadMore;
     feedEl.appendChild(btn);
   }
@@ -4461,6 +4460,44 @@ function brancherPropositions() {
     } });
 }
 brancherPropositions();
+
+// ── Recherche en plein écran sur téléphone (CLAIM-194) ─────────────────────
+const FILTRES_RECHERCHE = ['specialty', 'expertise', 'branche'];
+/* Les critères de la fenêtre, traduits dans ceux de la page. Contrat, expérience
+   et date restent tels quels : ils vivent dans « Filtres ». */
+function traduireRecherche({ choix, q, ville }) {
+  const un = (famille) => choix.find((p) => p.famille === famille)?.valeur || '';
+  const filtres = { ...currentFilters(), q, city: ville || un('city') };
+  FILTRES_RECHERCHE.forEach((f) => { filtres[f] = choix.filter((p) => p.famille === f).map((p) => p.valeur).join(','); });
+  return { filtres, lieu: ville ? '' : un('lieu'), employeur: un('employeur') };
+}
+window.RECHERCHE_TEL?.installer(document.querySelector('#hero .sbar'), {
+  api: API_BASE,
+  familles: FAMILLES_RECHERCHE,
+  actif: () => isMobile() && !panneauFiltresOuvert,
+  lire: () => {
+    const f = currentFilters();
+    const choix = FILTRES_RECHERCHE.flatMap((famille) => f[famille].split(',').filter(Boolean)
+      .map((valeur) => ({ famille, valeur, libelle: famille === 'specialty' ? (JEV_SPECIALTY_LABELS[valeur] || valeur) : valeur })));
+    if (employeurDemande) choix.push({ famille: 'employeur', valeur: employeurDemande, libelle: nomEmployeur || 'Cette entreprise' });
+    if (f.city) choix.push({ famille: 'city', valeur: f.city, libelle: f.city });
+    if (lieuDemande) choix.push({ famille: 'lieu', valeur: lieuDemande, libelle: phraseLieu(lieuDemande).replace(/^à /, '') });
+    return { choix, q: f.q };
+  },
+  compter: (etat) => compterSelection(traduireRecherche(etat)),
+  appliquer: (etat) => {
+    const { filtres, lieu, employeur } = traduireRecherche(etat);
+    document.getElementById('q-input').value = filtres.q;
+    document.getElementById('city-input').value = filtres.city;
+    FILTRES_RECHERCHE.forEach((f) => { document.getElementById(f + '-filter').value = filtres[f]; });
+    lieuDemande = lieu;
+    employeurDemande = employeur;
+    nomEmployeur = etat.choix.find((p) => p.famille === 'employeur')?.libelle || '';
+    rafraichirMultiSelects();
+    majBadgeFiltres();
+    applySearch();
+  },
+});
 
 // ── Search events ─────────────────────────────────────────────────────────
 // Sur téléphone il n'y a plus de bouton : Entrée valide et referme le clavier.

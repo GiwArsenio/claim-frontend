@@ -77,10 +77,11 @@ for (const o of liste) {
 for (const f of ['index.html', 'job-board.html', 'api/offre.js', 'src/pages/_offre-rendu.js']) {
   assert.ok(!/e\.g\./.test(lire(f)), f + ' contient encore « e.g. »');
 }
-assert.ok(lire('index.html').includes('placeholder="Mots-clés (ex. Actuaire, Data Scientist)"'));
+// Mêmes mots à l'accueil et sur la page des offres (CLAIM-194).
+assert.ok(lire('index.html').includes('placeholder="Métier, expertise, employeur"'));
 const board = lire('job-board.html');
-assert.ok(board.includes('placeholder="Mots-clés (ex. Actuaire, Data Scientist)"'), 'HTML du board');
-assert.ok(board.includes(": 'Mots-clés (ex. Actuaire, Data Scientist)';"), 'chaîne JS (logique responsive)');
+assert.ok(board.includes('placeholder="Métier, expertise, employeur"'), 'HTML du board');
+assert.ok(board.includes(": 'Métier, expertise, employeur';"), 'chaîne JS (logique responsive)');
 
 // ── C. Les trois surfaces appellent la fonction ────────────────────────────
 const accueil = lire('index.html');
