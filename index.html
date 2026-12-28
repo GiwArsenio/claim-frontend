@@ -984,6 +984,7 @@ html[data-theme="nuit"] body {
 </style>
 <link rel="stylesheet" href="/assets/pied.css">
 <link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/suggestions.css">
 <script>(function(){try{var t=localStorage.getItem('claim-theme-v2');if(t==='nuit'){document.documentElement.setAttribute('data-theme','nuit');}}catch(e){}})();</script>
 <script src="/assets/theme.js" defer></script>
 <script src="/assets/releve.js" defer></script>
@@ -1629,6 +1630,7 @@ html[data-theme="nuit"] body {
 <script src="/assets/casse-titre.js"></script>
 <!-- Le lieu sans code pays brut : « Paris », « Casablanca (Maroc) ». -->
 <script src="/assets/lieu.js"></script>
+<script src="/assets/suggestions.js"></script>
 <script src="/assets/nouvelles-offres.js"></script>
 <script type="application/ld+json">
 {
@@ -1655,6 +1657,57 @@ function prefMarche() {
 const API_BASE = (typeof CLAIM_API_BASE === 'string' && CLAIM_API_BASE)
   ? CLAIM_API_BASE
   : 'https://claim-api-production-06b3.up.railway.app/api/v1';
+
+/* Propositions pendant la frappe (CLAIM-193) : chaque choix devient un critère
+   vert dans le champ, et un paramètre de la page des offres. */
+(function () {
+  const q = document.getElementById('q');
+  const ville = document.getElementById('ville');
+  if (!q || !ville || !window.SUGGESTIONS) return;
+  const forme = q.form;
+  const PARAMETRE = { specialty: 'specialite', expertise: 'expertise', branche: 'branche', employeur: 'employeur' };
+  const invite = q.placeholder;
+  let choisis = [];
+  function dessiner() {
+    forme.querySelectorAll('.sugg-choix, input[type="hidden"]').forEach((e) => e.remove());
+    q.closest('.sf').classList.toggle('sugg-hote', choisis.length > 0);
+    q.placeholder = choisis.length ? 'Ajouter' : invite;
+    choisis.forEach((p) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sugg-choix';
+      b.textContent = p.libelle + ' ✕';
+      b.setAttribute('aria-label', 'Retirer ' + p.libelle);
+      b.addEventListener('click', () => { choisis = choisis.filter((x) => x !== p); dessiner(); q.focus(); });
+      q.before(b);
+    });
+    Object.keys(PARAMETRE).forEach((famille) => {
+      const valeurs = choisis.filter((p) => p.famille === famille).map((p) => p.valeur);
+      if (!valeurs.length) return;
+      const cache = document.createElement('input');
+      cache.type = 'hidden'; cache.name = PARAMETRE[famille]; cache.value = valeurs.join(',');
+      forme.append(cache);
+    });
+  }
+  const dejaPris = (p) => choisis.some((x) => x.famille === p.famille && x.valeur === p.valeur);
+  SUGGESTIONS.brancher(q, { api: API_BASE, familles: ['specialty', 'expertise', 'branche', 'employeur', 'city'],
+    ancre: q.closest('.sf'), sauf: dejaPris, texte: () => forme.requestSubmit(),
+    choisir: (choix) => {
+      choix.forEach((p) => {
+        if (p.famille === 'city') { ville.value = p.libelle; return; }
+        // Un seul employeur à la fois, comme sur la page des offres.
+        if (p.famille === 'employeur') choisis = choisis.filter((x) => x.famille !== 'employeur');
+        if (!dejaPris(p)) choisis.push(p);
+      });
+      q.value = '';
+      dessiner();
+    } });
+  SUGGESTIONS.brancher(ville, { api: API_BASE, familles: ['city'], ancre: ville.closest('.sf'),
+    choisir: (choix) => { ville.value = choix[0].libelle; } });
+  q.addEventListener('keydown', (e) => {
+    if (e.key === 'Backspace' && !q.value && choisis.length) { choisis.pop(); dessiner(); }
+  });
+})();
 
 const CONTRATS = { cdi: 'CDI', cdd: 'CDD', alternance: 'Alternance', stage: 'Stage',
                    freelance: 'Freelance', interim: 'Intérim', vie: 'V.I.E' };

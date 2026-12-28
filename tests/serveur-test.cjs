@@ -278,6 +278,29 @@ async function traiterAPI(req, res, url) {
     return;
   }
 
+  /* Propositions de la recherche (CLAIM-193) : le nombre est celui de /jobs. */
+  if (chemin === '/jobs/suggestions') {
+    const data = [];
+    const ajouter = (famille, param, valeur, libelle, mots) => {
+      const n = filtrer(new URLSearchParams({ [param]: valeur })).length;
+      if (n) data.push({ famille, valeur, libelle, nombre: n, mots: mots || [] });
+    };
+    ajouter('specialty', 'specialty', 'actuariat', 'Actuariat', ['actuaire', 'actuariel']);
+    ajouter('specialty', 'specialty', 'ia_data', 'IA / Data', ['big data']);
+    if (etat.expertises) {
+      ajouter('expertise', 'expertise', 'Tarification / Pricing', 'Tarification / Pricing', ['prix']);
+      ajouter('expertise', 'expertise', 'Réassurance', 'Réassurance', ['reinsurance']);
+      ajouter('expertise', 'expertise', 'Data scientist', 'Data scientist', ['data scientiste']);
+      ajouter('branche', 'branche', 'IARD', 'IARD', []);
+      ajouter('branche', 'branche', 'Santé-Prévoyance', 'Santé-Prévoyance', ['mutuelle']);
+    }
+    const societes = new Map(TOUTES.filter((o) => o.companies?.slug).map((o) => [o.companies.slug, o.companies.name]));
+    for (const [slug, nom] of societes) ajouter('employeur', 'company', slug, nom);
+    for (const ville of new Set(TOUTES.map((o) => o.city).filter(Boolean))) ajouter('city', 'city', ville, ville);
+    repondreJSON(res, 200, { data: data.sort((a, b) => b.nombre - a.nombre) });
+    return;
+  }
+
   /* Selection de l'accueil : une offre par employeur. */
   if (chemin === '/jobs/selection') {
     const limite = Number(q.get('limite') || 6);
