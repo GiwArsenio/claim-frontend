@@ -123,6 +123,7 @@ const FAMILLES = {
     'tests/pied_commun_navigateur.test.cjs',
     'tests/filtres_entrees.test.cjs',
     'tests/filtres_nombre_bouton.test.cjs',
+    'tests/filtres_compteurs_alerte.test.cjs',
     'tests/expertises_branches_navigateur.test.cjs',
     // CLAIM-178 : réponse lente d'une offre quittée, recherche dans l'adresse.
     'tests/adresse_recherche_navigateur.test.cjs',
