@@ -121,7 +121,7 @@
     menu.style.maxHeight = Math.max(120, Math.min(360, bas - r.bottom - 12)) + 'px';
   }
   function fermer() {
-    if (!actif) return;
+    if (!actif || !menu) return;
     actif.champ.setAttribute('aria-expanded', 'false');
     actif.champ.removeAttribute('aria-activedescendant');
     actif = null;
@@ -248,7 +248,7 @@
     }, true);
   }
 
-  const publique = { brancher, charger, chercher, preparer, nombre, fermer, FAMILLES };
+  const publique = { brancher, charger, chercher, preparer, nombre, fermer, libelleSurligne, FAMILLES };
   if (typeof module === 'object' && module.exports) module.exports = publique;
   else racine.SUGGESTIONS = publique;
 })(typeof window === 'object' ? window : globalThis);

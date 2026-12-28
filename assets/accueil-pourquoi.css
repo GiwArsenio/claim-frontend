@@ -209,13 +209,15 @@
   gap: 4px;
   height: 14px;
 }
+/* Les trois teintes du filet au bas de l'en-tête (assets/theme.css, .ligne-releve),
+   dans le même ordre (CLAIM-194). */
 .fr-part i {
-  background: var(--teal);
+  background: #9fdde2;
   border-radius: var(--r-s);
 }
-.fr-part .fr-p1 { opacity: .6; }
-html[data-theme="nuit"] .fr-part .fr-p0,
-html[data-theme="nuit"] .fr-part .fr-p1 { background: var(--teal-aplat-survol); }
+.fr-part .fr-p1 { background: #4fb0ba; }
+html[data-theme="nuit"] .fr-part .fr-p0 { background: #3f8f98; }
+html[data-theme="nuit"] .fr-part .fr-p1 { background: #2a6f78; }
 .fr-part .fr-p2 { background: var(--corail); }
 .fr-trois {
   display: grid;

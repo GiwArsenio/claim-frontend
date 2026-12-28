@@ -52,7 +52,8 @@ test('propositions dans les pages', async (t) => {
   await aide.demarrerNavigateur();
   try {
     for (const [nom, format] of [['téléphone', TELEPHONE], ['bureau', BUREAU]]) {
-      await t.test(`${nom} — offres : une proposition filtre, son nombre est celui de la liste`, () => avecPage(format, '/job-board.html', async (page) => {
+      // Au téléphone, toucher la barre ouvre le plein écran : tests/recherche_tel.test.cjs (CLAIM-194).
+      if (format === BUREAU) await t.test(`${nom} — offres : une proposition filtre, son nombre est celui de la liste`, () => avecPage(format, '/job-board.html', async (page) => {
         await ecrire(page, '#q-input', 'reass');
         const annonce = parseInt(await page.locator('.sugg-nombre').first().innerText(), 10);
         const boite = await page.locator('.sugg').boundingBox();

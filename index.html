@@ -138,7 +138,7 @@
   .sf { flex: 1; display: flex; align-items: center; padding: 0 1rem; gap: .4rem; min-width: 0; }
   .sf input { width: 100%; border: none; outline: none; background: transparent;
               font-family: inherit; font-size: .9375rem; color: var(--encre);
-              border-radius: var(--r-s); }
+              border-radius: var(--r-s); padding: 0; text-overflow: ellipsis; }
   /* Le focus se voit sur toute la barre, pas par un cadre autour du seul texte
      d'exemple (décision du propriétaire, 12/12/2026) : bordure verte et halo
      pâle. Au clavier comme au toucher, l'indicateur reste visible. */
@@ -1117,12 +1117,12 @@ html[data-theme="nuit"] body {
         <form class="sbar" action="/job-board.html" method="get">
       <div class="sf">
         <svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="color:var(--gris-doux)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="q" name="q" type="text" data-clarity-mask="true" placeholder="Mots-clés (ex. Actuaire, Data Scientist)" autocomplete="off" aria-label="Mots-clés"/>
+        <input id="q" name="q" type="text" data-clarity-mask="true" placeholder="Métier, expertise, employeur" autocomplete="off" aria-label="Métier, expertise, employeur"/>
       </div>
       <div class="sdiv"></div>
       <div class="sf loc-field">
         <svg class="ic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="color:var(--gris-doux)"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
-        <input id="ville" name="ville" type="text" placeholder="Localisation" autocomplete="off" aria-label="Localisation"/>
+        <input id="ville" name="ville" type="text" placeholder="Ville ou région" autocomplete="off" aria-label="Ville ou région"/>
       </div>
       <button class="btn-srch" type="submit">Rechercher</button>
     </form>
