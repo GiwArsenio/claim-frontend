@@ -13,6 +13,8 @@
         - un lien au milieu d'une phrase (exception WCAG 2.5.8) ;
         - les chips d'expertise de l'accueil (.rg-tag), limitées par l'écart
           entre leurs rangées : 39 px au moins (33,7 px avant) ;
+        - les liens de listes du pied du board (.ft-listes), resserrés à la
+          demande du propriétaire le 28/12/2026 : 36 px au moins ;
      2. les éléments de navigation et les boutons attendus sont bien mesurés
         (en-tête, bascule de thème, burger, pied) : un sélecteur qui ne
         trouverait plus rien ne doit pas rendre le test vert ;
@@ -122,9 +124,10 @@ test('CLAIM-73 — au téléphone, les éléments interactifs offrent 44 × 44 p
         }
 
         /* 1. 44 × 44 px, hors exceptions documentées. */
+        const listesPied = await page.locator('.ft-listes a').evaluateAll((l) => l.map((a) => a.textContent.trim()));
         const fautes = mesures.filter((m) => {
           if (m.exception) return false;
-          const minH = m.nom.includes('.rg-tag') ? 39 : 44;
+          const minH = m.nom.includes('.rg-tag') ? 39 : (m.nom === 'a' && listesPied.includes(m.txt)) ? 36 : 44;
           return m.w < 44 || m.h < minH;
         });
         assert.deepEqual(fautes.map((m) => `${m.nom} « ${m.txt} » ${m.w}×${m.h}`), [],

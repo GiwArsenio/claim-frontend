@@ -714,8 +714,8 @@ html[data-theme="nuit"] .clogo.fond-logo.logo-inversable img { filter: invert(1)
 #ft .ft-links { order: 2; }
 #ft .ft-copy { order: 3; flex-basis: 100%; margin-top: 0; }
 /* Liens vers les listes fixes (CLAIM-163, CLAIM-165), sur leur propre ligne. */
-#ft .ft-listes { order: 4; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; }
-#ft .ft-listes a { display: inline-flex; align-items: center; min-height: 44px; font-size: .8125rem; font-weight: 600; color: var(--blanc); }
+#ft .ft-listes { order: 4; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+#ft .ft-listes a { display: inline-flex; align-items: center; min-height: 28px; font-size: .8125rem; font-weight: 600; color: var(--blanc); }
 
 /* ── PIED SUR TELEPHONE ───────────────────────────────────────────────
    Le logo et les liens partagent une ligne ; la copie passe dessous.
@@ -737,6 +737,11 @@ html[data-theme="nuit"] .clogo.fond-logo.logo-inversable img { filter: invert(1)
   #ft .ft-logo { order: 1; }
   #ft .ft-links { order: 2; gap: .3rem; }
   #ft .ft-copy { order: 3; flex-basis: 100%; margin-top: 0; gap: .12rem; }
+  /* Pied resserre (28/12/2026). Ici les liens encadres font 35 px : 11,2 px
+     d'ecart suffisent a leurs zones de 44 px (theme.css en prevoit 14,4). */
+  footer#ft .ft-top .ft-links { row-gap: .7rem; }
+  #ft .ft-listes { column-gap: 1rem; }
+  #ft .ft-listes a { min-height: 37px; }
 }
 
 /* Sous 380 px, la copie tient sur deux lignes seulement a cette taille.
@@ -1042,18 +1047,9 @@ html[data-theme="nuit"] .clogo.fond-logo.logo-inversable img { filter: invert(1)
   /* Le panneau ouvert garde la priorite sur la regle ci-dessus. */
   body.barre-collee .chips.ouvert { display: flex; }
 
-  /* Pendant que le panneau est ouvert, la rangee s'efface — sans perdre sa
-     place (visibility, pas display) : le contenu ne saute pas, et le bouton
-     ne se retrouve jamais seul et recentre. Le panneau porte de toute facon
-     les memes filtres, ils sont donc accessibles la ou on les manipule. */
-  /* Seul le BOUTON s'efface : `visibility` s'herite, et masquer le
-     conteneur effacait aussi le panneau — il devenait invisible alors qu'il
-     etait ouvert. Le bouton garde sa place, donc rien ne saute. */
-  /* Le bouton porte la classe .filtre-entree et l'id #btn-filtres — plus
-     .btn-filtres — et le panneau n'est plus dans la rangée : l'ancien
-     sélecteur ne visait plus rien, le bouton restait visible. */
-  .rangee-filtres:has(~ .chips.ouvert) > #btn-filtres,
-  body:has(#filtres-panneau.ouvert) #btn-filtres { visibility: hidden; }
+  /* Panneau ouvert : le bouton « Filtres » reste affiche, comme ses voisins
+     (demande du proprietaire, 28/12/2026). Il etait masque : la rangee
+     semblait perdre un filtre quand on ouvrait « Metier » ou « Business ». */
 
   /* L'en-tete s'efface des qu'on fait defiler les offres : la barre de
      recherche remonte au bord haut de l'ecran et le logo libere la place.
@@ -1784,12 +1780,11 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
 <button class="filtre-entree" type="button" data-categorie="specialty-filter" aria-haspopup="dialog" aria-controls="filtres-panneau" aria-expanded="false" onclick="ouvrirFiltres('specialty-filter')">Métier</button>
 <button class="filtre-entree" type="button" data-categorie="branche-filter" aria-haspopup="dialog" aria-controls="filtres-panneau" aria-expanded="false" onclick="ouvrirFiltres('branche-filter')">Business</button>
 <button class="filtre-entree" type="button" data-categorie="date-filter" aria-haspopup="dialog" aria-controls="filtres-panneau" aria-expanded="false" onclick="ouvrirFiltres('date-filter')">Date de publication</button>
-<button class="filtre-entree" type="button" data-categorie="ats-filter" aria-haspopup="dialog" aria-controls="filtres-panneau" aria-expanded="false" onclick="ouvrirFiltres('ats-filter')">Plateforme</button>
       <!-- tabindex="-1" : le panneau peut recevoir le focus sans entrer dans
            l'ordre de tabulation. C'est lui qui s'annonce a l'ouverture, pas
            son premier champ. -->
       <div class="chips" id="filtres-panneau" hidden role="group" aria-label="Filtres de recherche" tabindex="-1">
-      <div class="fp-tete"><h2 id="fp-titre">Filtres</h2><button class="fp-fermer" type="button" onclick="fermerFiltres(true)" aria-label="Fermer les filtres"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div class="fp-corps"><section class="fp-groupe" data-filtre="contract-filter"><h3 class="fp-groupe-titre">Contrats</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="cdi" aria-pressed="false">CDI</button><button class="fp-puce" type="button" data-valeur="cdd" aria-pressed="false">CDD</button><button class="fp-puce" type="button" data-valeur="alternance" aria-pressed="false">Alternance</button><button class="fp-puce" type="button" data-valeur="stage" aria-pressed="false">Stage</button><button class="fp-puce" type="button" data-valeur="vie" aria-pressed="false">V.I.E</button><button class="fp-puce" type="button" data-valeur="freelance" aria-pressed="false">Freelance</button><button class="fp-puce" type="button" data-valeur="interim" aria-pressed="false">Intérim</button><button class="fp-puce" type="button" data-valeur="autre" aria-pressed="false">Autre</button></div></section><section class="fp-groupe" data-filtre="experience-filter"><h3 class="fp-groupe-titre">Expérience</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="junior" aria-pressed="false">Junior<small class="fp-ans">0 à 3 ans</small></button><button class="fp-puce" type="button" data-valeur="confirmed" aria-pressed="false">Confirmé<small class="fp-ans">3 à 5 ans</small></button><button class="fp-puce" type="button" data-valeur="senior" aria-pressed="false">Senior<small class="fp-ans">+ de 5 ans</small></button><button class="fp-puce" type="button" data-valeur="lead" aria-pressed="false">Lead<small class="fp-ans">Management</small></button></div></section><section class="fp-groupe" data-filtre="specialty-filter"><h3 class="fp-groupe-titre">Spécialité</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="actuariat" aria-pressed="false">Actuariat</button><button class="fp-puce" type="button" data-valeur="ia_data" aria-pressed="false">IA / Data</button><button class="fp-puce" type="button" data-valeur="autre" aria-pressed="false">Métiers voisins</button></div></section><section class="fp-groupe fp-api-absente" data-filtre="expertise-filter"><h3 class="fp-groupe-titre">Expertise</h3><div class="fp-sous" data-specialite="actuariat"><h4 class="fp-sous-titre">Actuariat</h4><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="Tarification / Pricing" aria-pressed="false">Tarification / Pricing</button><button class="fp-puce" type="button" data-valeur="Provisionnement / Réserves" aria-pressed="false">Provisionnement / Réserves</button><button class="fp-puce" type="button" data-valeur="ALM" aria-pressed="false">ALM</button><button class="fp-puce" type="button" data-valeur="Réassurance" aria-pressed="false">Réassurance</button><button class="fp-puce" type="button" data-valeur="Solvabilité II" aria-pressed="false">Solvabilité II</button><button class="fp-puce" type="button" data-valeur="IFRS 17 / IFRS 9" aria-pressed="false">IFRS 17 / IFRS 9</button><button class="fp-puce" type="button" data-valeur="Modélisation / Modèle interne" aria-pressed="false">Modélisation / Modèle interne</button><button class="fp-puce" type="button" data-valeur="ERM / Gestion des risques" aria-pressed="false">ERM / Gestion des risques</button><button class="fp-puce" type="button" data-valeur="Souscription technique" aria-pressed="false">Souscription technique</button><button class="fp-puce" type="button" data-valeur="Pilotage technique / rentabilité" aria-pressed="false">Pilotage technique / rentabilité</button><button class="fp-puce" type="button" data-valeur="Risques catastrophes / climat" aria-pressed="false">Risques catastrophes / climat</button><button class="fp-puce" type="button" data-valeur="Conception de produits" aria-pressed="false">Conception de produits</button><button class="fp-puce" type="button" data-valeur="Avantages sociaux" aria-pressed="false">Avantages sociaux</button></div></div><div class="fp-sous" data-specialite="ia_data"><h4 class="fp-sous-titre">IA / Data</h4><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="Data analyst / BI" aria-pressed="false">Data analyst / BI</button><button class="fp-puce" type="button" data-valeur="Data scientist" aria-pressed="false">Data scientist</button><button class="fp-puce" type="button" data-valeur="Data engineer" aria-pressed="false">Data engineer</button><button class="fp-puce" type="button" data-valeur="ML engineer / MLOps" aria-pressed="false">ML engineer / MLOps</button><button class="fp-puce" type="button" data-valeur="IA générative / LLM" aria-pressed="false">IA générative / LLM</button><button class="fp-puce" type="button" data-valeur="Gouvernance et qualité des données" aria-pressed="false">Gouvernance et qualité des données</button><button class="fp-puce" type="button" data-valeur="Architecture data" aria-pressed="false">Architecture data</button><button class="fp-puce" type="button" data-valeur="Développeur IA / data" aria-pressed="false">Développeur IA / data</button><button class="fp-puce" type="button" data-valeur="Stratégie et conseil data et IA" aria-pressed="false">Stratégie et conseil data et IA</button><button class="fp-puce" type="button" data-valeur="Chef de projet / Product Owner data" aria-pressed="false">Chef de projet / Product Owner data</button><button class="fp-puce" type="button" data-valeur="Quant / modélisation financière" aria-pressed="false">Quant / modélisation financière</button></div></div></section><section class="fp-groupe fp-api-absente" data-filtre="branche-filter"><h3 class="fp-groupe-titre">Business</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="Santé-Prévoyance" aria-pressed="false">Santé-Prévoyance</button><button class="fp-puce" type="button" data-valeur="Épargne-Retraite-Vie" aria-pressed="false">Épargne-Retraite-Vie</button><button class="fp-puce" type="button" data-valeur="IARD" aria-pressed="false">IARD</button></div></section><section class="fp-groupe" data-filtre="ats-filter"><h3 class="fp-groupe-titre">Plateforme</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="workday" aria-pressed="false">Workday</button><button class="fp-puce" type="button" data-valeur="smartrecruiters" aria-pressed="false">SmartRecruiters</button><button class="fp-puce" type="button" data-valeur="talentsoft" aria-pressed="false">TalentSoft</button><button class="fp-puce" type="button" data-valeur="custom" aria-pressed="false">Custom</button><button class="fp-puce" type="button" data-valeur="magnet" aria-pressed="false">Magnet</button><button class="fp-puce" type="button" data-valeur="greenhouse" aria-pressed="false">Greenhouse</button><button class="fp-puce" type="button" data-valeur="ashby" aria-pressed="false">Ashby</button><button class="fp-puce" type="button" data-valeur="successfactors" aria-pressed="false">SuccessFactors</button><button class="fp-puce" type="button" data-valeur="radancy" aria-pressed="false">Radancy</button><button class="fp-puce" type="button" data-valeur="groupama" aria-pressed="false">Groupama</button><button class="fp-puce" type="button" data-valeur="oracle_hcm" aria-pressed="false">Oracle HCM</button></div></section><section class="fp-groupe" data-filtre="date-filter" data-simple="true"><h3 class="fp-groupe-titre">Date de publication</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="1" aria-pressed="false">Moins de 24 h</button><button class="fp-puce" type="button" data-valeur="7" aria-pressed="false">7 derniers jours</button><button class="fp-puce" type="button" data-valeur="14" aria-pressed="false">14 derniers jours</button></div></section></div><div class="fp-pied"><button class="fp-tout-effacer" type="button" onclick="reinitialiserFiltresPanneau()">Tout effacer</button><button class="fp-afficher" type="button" onclick="appliquerFiltresPanneau()">Afficher les offres</button></div><input type="hidden" id="contract-filter" value=""><input type="hidden" id="specialty-filter" value=""><input type="hidden" id="expertise-filter" value=""><input type="hidden" id="branche-filter" value=""><input type="hidden" id="experience-filter" value=""><input type="hidden" id="ats-filter" value=""><input type="hidden" id="date-filter" value="">
+      <div class="fp-tete"><h2 id="fp-titre">Filtres</h2><button class="fp-fermer" type="button" onclick="fermerFiltres(true)" aria-label="Fermer les filtres"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div class="fp-corps"><section class="fp-groupe" data-filtre="contract-filter"><h3 class="fp-groupe-titre">Contrats</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="cdi" aria-pressed="false">CDI</button><button class="fp-puce" type="button" data-valeur="cdd" aria-pressed="false">CDD</button><button class="fp-puce" type="button" data-valeur="alternance" aria-pressed="false">Alternance</button><button class="fp-puce" type="button" data-valeur="stage" aria-pressed="false">Stage</button><button class="fp-puce" type="button" data-valeur="vie" aria-pressed="false">V.I.E</button><button class="fp-puce" type="button" data-valeur="freelance" aria-pressed="false">Freelance</button><button class="fp-puce" type="button" data-valeur="interim" aria-pressed="false">Intérim</button><button class="fp-puce" type="button" data-valeur="autre" aria-pressed="false">Autre</button></div></section><section class="fp-groupe" data-filtre="experience-filter"><h3 class="fp-groupe-titre">Expérience</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="junior" aria-pressed="false">Junior<small class="fp-ans">0 à 3 ans</small></button><button class="fp-puce" type="button" data-valeur="confirmed" aria-pressed="false">Confirmé<small class="fp-ans">3 à 5 ans</small></button><button class="fp-puce" type="button" data-valeur="senior" aria-pressed="false">Senior<small class="fp-ans">+ de 5 ans</small></button><button class="fp-puce" type="button" data-valeur="lead" aria-pressed="false">Lead<small class="fp-ans">Management</small></button></div></section><section class="fp-groupe" data-filtre="specialty-filter"><h3 class="fp-groupe-titre">Spécialité</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="actuariat" aria-pressed="false">Actuariat</button><button class="fp-puce" type="button" data-valeur="ia_data" aria-pressed="false">IA / Data</button><button class="fp-puce" type="button" data-valeur="autre" aria-pressed="false">Métiers voisins</button></div></section><section class="fp-groupe fp-api-absente" data-filtre="expertise-filter"><h3 class="fp-groupe-titre">Expertise</h3><div class="fp-sous" data-specialite="actuariat"><h4 class="fp-sous-titre">Actuariat</h4><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="Tarification / Pricing" aria-pressed="false">Tarification / Pricing</button><button class="fp-puce" type="button" data-valeur="Provisionnement / Réserves" aria-pressed="false">Provisionnement / Réserves</button><button class="fp-puce" type="button" data-valeur="ALM" aria-pressed="false">ALM</button><button class="fp-puce" type="button" data-valeur="Réassurance" aria-pressed="false">Réassurance</button><button class="fp-puce" type="button" data-valeur="Solvabilité II" aria-pressed="false">Solvabilité II</button><button class="fp-puce" type="button" data-valeur="IFRS 17 / IFRS 9" aria-pressed="false">IFRS 17 / IFRS 9</button><button class="fp-puce" type="button" data-valeur="Modélisation / Modèle interne" aria-pressed="false">Modélisation / Modèle interne</button><button class="fp-puce" type="button" data-valeur="ERM / Gestion des risques" aria-pressed="false">ERM / Gestion des risques</button><button class="fp-puce" type="button" data-valeur="Souscription technique" aria-pressed="false">Souscription technique</button><button class="fp-puce" type="button" data-valeur="Pilotage technique / rentabilité" aria-pressed="false">Pilotage technique / rentabilité</button><button class="fp-puce" type="button" data-valeur="Risques catastrophes / climat" aria-pressed="false">Risques catastrophes / climat</button><button class="fp-puce" type="button" data-valeur="Conception de produits" aria-pressed="false">Conception de produits</button><button class="fp-puce" type="button" data-valeur="Avantages sociaux" aria-pressed="false">Avantages sociaux</button></div></div><div class="fp-sous" data-specialite="ia_data"><h4 class="fp-sous-titre">IA / Data</h4><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="Data analyst / BI" aria-pressed="false">Data analyst / BI</button><button class="fp-puce" type="button" data-valeur="Data scientist" aria-pressed="false">Data scientist</button><button class="fp-puce" type="button" data-valeur="Data engineer" aria-pressed="false">Data engineer</button><button class="fp-puce" type="button" data-valeur="ML engineer / MLOps" aria-pressed="false">ML engineer / MLOps</button><button class="fp-puce" type="button" data-valeur="IA générative / LLM" aria-pressed="false">IA générative / LLM</button><button class="fp-puce" type="button" data-valeur="Gouvernance et qualité des données" aria-pressed="false">Gouvernance et qualité des données</button><button class="fp-puce" type="button" data-valeur="Architecture data" aria-pressed="false">Architecture data</button><button class="fp-puce" type="button" data-valeur="Développeur IA / data" aria-pressed="false">Développeur IA / data</button><button class="fp-puce" type="button" data-valeur="Stratégie et conseil data et IA" aria-pressed="false">Stratégie et conseil data et IA</button><button class="fp-puce" type="button" data-valeur="Chef de projet / Product Owner data" aria-pressed="false">Chef de projet / Product Owner data</button><button class="fp-puce" type="button" data-valeur="Quant / modélisation financière" aria-pressed="false">Quant / modélisation financière</button></div></div></section><section class="fp-groupe fp-api-absente" data-filtre="branche-filter"><h3 class="fp-groupe-titre">Business</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="Santé-Prévoyance" aria-pressed="false">Santé-Prévoyance</button><button class="fp-puce" type="button" data-valeur="Épargne-Retraite-Vie" aria-pressed="false">Épargne-Retraite-Vie</button><button class="fp-puce" type="button" data-valeur="IARD" aria-pressed="false">IARD</button></div></section><section class="fp-groupe" data-filtre="date-filter" data-simple="true"><h3 class="fp-groupe-titre">Date de publication</h3><div class="fp-choix"><button class="fp-puce" type="button" data-valeur="1" aria-pressed="false">Moins de 24 h</button><button class="fp-puce" type="button" data-valeur="7" aria-pressed="false">7 derniers jours</button><button class="fp-puce" type="button" data-valeur="14" aria-pressed="false">14 derniers jours</button></div></section></div><div class="fp-pied"><button class="fp-tout-effacer" type="button" onclick="reinitialiserFiltresPanneau()">Tout effacer</button><button class="fp-afficher" type="button" onclick="appliquerFiltresPanneau()">Afficher les offres</button></div><input type="hidden" id="contract-filter" value=""><input type="hidden" id="specialty-filter" value=""><input type="hidden" id="expertise-filter" value=""><input type="hidden" id="branche-filter" value=""><input type="hidden" id="experience-filter" value=""><input type="hidden" id="date-filter" value="">
       </div>
       </div>
     </div>
@@ -1823,7 +1818,7 @@ a.ctitle:focus-visible, button.ctitle:focus-visible { outline: 2px solid var(--t
         <a href="/mentions-legales.html">Mentions légales</a>
         <a href="/contact.html">Contact</a>
       </div>
-      <div class="ft-listes"><a href="/stage-actuariat">Tous les stages en actuariat</a><a href="/emploi-actuaire">Tous les emplois d'actuaire</a><a href="/charge-etudes-actuarielles">Chargé d'études actuarielles</a><a href="/actuaire-junior">Actuaire junior</a><a href="/actuaire-paris">Actuaire à Paris</a></div>
+      <div class="ft-listes"><a href="/emploi-actuaire">Tous les emplois d'actuaire</a><a href="/actuaire-junior">Actuaire junior</a><a href="/stage-actuariat">Tous les stages en actuariat</a><a href="/actuaire-paris">Actuaire à Paris</a><a href="/charge-etudes-actuarielles">Chargé d'études actuarielles</a></div>
     </div>
   </footer>
     </div>
@@ -2072,7 +2067,6 @@ function paramsFiltres(reinitialise) {
   if (f.contract)   p.filtre_contrat    = f.contract;
   if (f.specialty)  p.filtre_specialite = f.specialty;
   if (f.experience) p.filtre_experience = f.experience;
-  if (f.ats)        p.filtre_source     = f.ats;
   if (f.city)       p.filtre_ville      = f.city;
   if (reinitialise) p.filtres_reinitialises = true;
   return p;
@@ -2083,7 +2077,7 @@ function paramsFiltres(reinitialise) {
 // jamais la compter.
 function compteFiltres() {
   const f = currentFilters();
-  const actifs = [f.contract, f.specialty, f.experience, f.ats, f.city].filter(Boolean).length;
+  const actifs = [f.contract, f.specialty, f.experience, f.city].filter(Boolean).length;
   return { filters_count: actifs };
 }
 
@@ -2174,7 +2168,6 @@ const PARAMETRES_URL = {
   expertise: 'expertise-filter',
   branche: 'branche-filter',
   experience: 'experience-filter',
-  ats: 'ats-filter',
   days: 'date-filter', jours: 'date-filter',
 };
 
@@ -2266,7 +2259,7 @@ function remplirDepuisAdresse() {
 const CLES_ADRESSE = {
   'q-input': 'q', 'city-input': 'ville', 'contract-filter': 'contrat', 'specialty-filter': 'specialite',
   'expertise-filter': 'expertise', 'branche-filter': 'branche', 'experience-filter': 'experience',
-  'ats-filter': 'ats', 'date-filter': 'jours',
+  'date-filter': 'jours',
 };
 function lireCriteres() {
   const criteres = {};
@@ -2307,7 +2300,6 @@ function currentFilters() {
     contract: document.getElementById('contract-filter')?.value || '',
     specialty: document.getElementById('specialty-filter')?.value || '',
     experience: document.getElementById('experience-filter')?.value || '',
-    ats: document.getElementById('ats-filter')?.value || '',
     expertise: document.getElementById('expertise-filter')?.value || '',
     branche: document.getElementById('branche-filter')?.value || '',
     days: document.getElementById('date-filter')?.value || '',
@@ -2325,7 +2317,6 @@ function buildJobsUrl(page) {
   if (f.contract) params.set('contract', f.contract);
   if (f.specialty) params.set('specialty', f.specialty);
   if (f.experience) params.set('experience', f.experience);
-  if (f.ats) params.set('ats', f.ats);
   if (f.expertise) params.set('expertise', f.expertise);
   if (f.branche) params.set('branche', f.branche);
   if (f.days) params.set('days', f.days);
@@ -2372,7 +2363,7 @@ function applyFilters() {
 }
 function resetFilters() {
   mesureEnAttente = { nom: 'filter_apply', params: paramsFiltres(true) };
-  ['q-input','city-input','contract-filter','specialty-filter','experience-filter','ats-filter','expertise-filter','branche-filter','date-filter'].forEach(id => { const el=document.getElementById(id); if (el) el.value=''; });
+  ['q-input','city-input','contract-filter','specialty-filter','experience-filter','expertise-filter','branche-filter','date-filter'].forEach(id => { const el=document.getElementById(id); if (el) el.value=''; });
   // Les listes a cases lisent leur etat sur le champ cache : sans ce
   // rafraichissement, elles gardaient leurs coches et affichaient un choix
   // que la liste ne filtrait plus.
@@ -2390,7 +2381,7 @@ function resetFilters() {
 // offres » : la liste ne doit pas bouger sous le doigt pendant qu'on
 // compose sa recherche. Sur bureau, rien ne change — chaque changement part
 // tout de suite, comme avant.
-const IDS_FILTRES = ['contract-filter', 'specialty-filter', 'expertise-filter', 'branche-filter', 'experience-filter', 'ats-filter', 'date-filter'];
+const IDS_FILTRES = ['contract-filter', 'specialty-filter', 'expertise-filter', 'branche-filter', 'experience-filter', 'date-filter'];
 /* Sur telephone, le champ de localisation vit dans le panneau : il fait
    partie du brouillon qu'on annule, mais ce n'est pas un filtre — il ne
    compte pas dans le badge, et « Reinitialiser » ne le vide pas. */
@@ -2715,7 +2706,6 @@ const CHAMP_API = {
   'contract-filter': 'contract',
   'specialty-filter': 'specialty',
   'experience-filter': 'experience',
-  'ats-filter': 'ats',
   'date-filter': 'days',
 };
 async function compterValeur(filtre, valeur) {
@@ -3362,7 +3352,7 @@ function specialtyLabel(j) {
  * L'envoi appelle POST {API_BASE}/alertes (claim-api). Chaque critere est un
  * objet { libelle, cle, valeur } : le libelle est montre, la cle et la valeur
  * sont les filtres de la page des offres (q, city, contract, specialty,
- * experience, ats), ceux que l'API rejoue pour trouver les offres nouvelles.
+ * experience), ceux que l'API rejoue pour trouver les offres nouvelles.
  * L'alerte ne demarre qu'apres le clic dans l'e-mail de confirmation.
  *
  * Regle tenue ici : la confirmation n'apparait QUE sur une reponse 2xx.
@@ -3433,7 +3423,7 @@ function criteresRecherche() {
   // La date de publication n'a pas de sens pour une alerte : elle n'envoie
   // que les offres nouvelles.
   [['contract-filter', 'contract'], ['specialty-filter', 'specialty'],
-   ['experience-filter', 'experience'], ['ats-filter', 'ats']].forEach(function (paire) {
+   ['experience-filter', 'experience']].forEach(function (paire) {
     var id = paire[0];
     var champ = document.getElementById(id);
     String((champ && champ.value) || '').split(',').filter(Boolean).forEach(function (v) {
@@ -3516,7 +3506,9 @@ function adresseValide(v) {
    deja tous les criteres : l'ancre ne fait rien. */
 document.addEventListener('DOMContentLoaded', function () {
   if (!location.hash.startsWith('#filtres')) return;
-  const categorie = location.hash.startsWith('#filtres-') ? location.hash.slice(9) : null;
+  let categorie = location.hash.startsWith('#filtres-') ? location.hash.slice(9) : null;
+  // Ancien lien vers un filtre retire (Plateforme, 28/12/2026) : tous les filtres.
+  if (categorie && !document.querySelector('[data-categorie="' + CSS.escape(categorie) + '"]')) categorie = null;
   ouvrirFiltres(categorie);
 });
 

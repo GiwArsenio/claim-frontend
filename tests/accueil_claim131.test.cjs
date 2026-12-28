@@ -71,12 +71,12 @@ test('Pour débuter — 4 étapes, nombres de l\'API et liens', async () => {
       .every((e) => e.textContent.trim() !== '—'), null, { timeout: 15000 });
     const etapes = await page.evaluate(() => [...document.querySelectorAll('#pour-debuter .pd-etape')].map((a) => ({
       lien: a.getAttribute('href'), api: a.dataset.api,
-      pas: a.querySelector('.pd-pas').textContent.trim(),
       nom: a.querySelector('.pd-nom').textContent.replace(/\s+/g, ' ').trim(),
       nb: a.querySelector('.pd-nb').textContent.replace(/\s+/g, ' ').trim(),
       detail: a.querySelector('.pd-detail').textContent, repartition: !!a.dataset.repartition,
     })));
-    assert.deepEqual(etapes.map((e) => e.pas), ['1', '2', '3', '4']);
+    // Ni numéro sur les cartes, ni liens sous la section (28/12/2026).
+    assert.equal(await page.locator('#pour-debuter .pd-pas, #pour-debuter .pd-suite').count(), 0);
     assert.deepEqual(etapes.map((e) => e.lien), [
       '/job-board.html?contrat=stage', '/job-board.html?contrat=alternance',
       '/job-board.html?contrat=vie', '/job-board.html?experience=junior',
@@ -405,7 +405,7 @@ function mesurer() {
   return {
     contrastes: {
       pdTitre: min('#pour-debuter h2'), pdQuand: min('.pd-quand'), pdNom: min('.pd-nom'), pdNb: min('.pd-nb'),
-      pdDetail: min('.pd-detail'), pdPas: min('.pd-pas span'),
+      pdDetail: min('.pd-detail'),
       qrTitre: min('#qui-recrute h2'), qrSous: min('#qr-sous'), qrNom: min('.qr-nom'), qrEmp: min('.qr-emp'),
       qrN: min('.qr-n'), alTitre: min('.rg-alerte-texte b'), alResume: min('#rg-resume'),
       alCta: min('.rg-alerte-cta'), alChamp: min('.rg-alerte-champ'),
@@ -431,7 +431,7 @@ for (const [nom, format] of [['bureau 1440 px', BUREAU], ['téléphone 390 px', 
         const m = await page.evaluate(mesurer);
         for (const [cle, v] of Object.entries(m.contrastes)) {
           // Le détail et le numéro d'étape n'existent pas au téléphone (CLAIM-159).
-          if (format === PHONE && ['pdDetail', 'pdPas'].includes(cle)) { assert.equal(v, null, cle); continue; }
+          if (format === PHONE && cle === 'pdDetail') { assert.equal(v, null, cle); continue; }
           assert.ok(v !== null, `élément « ${cle} » introuvable`);
           assert.ok(v >= 4.5, `contraste « ${cle} » ${v}:1 sous 4,5:1 (${theme})`);
         }

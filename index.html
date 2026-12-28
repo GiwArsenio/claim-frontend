@@ -482,7 +482,7 @@ html[data-theme="nuit"] select.chip {
     /* « Type de contrat » est le libelle le plus long : il lui faut un peu
        plus de place, sinon le texte est coupe. */
     #acc-contrat { order: 3; flex-grow: 1.3; }
-    #acc-date, #acc-experience, #acc-ats, .chip-reset-accueil { display: none; }
+    #acc-date, #acc-experience, .chip-reset-accueil { display: none; }
 
     /* Le titre d'une carte tient sur DEUX lignes, comme sur le board. Sur
        une seule, un titre de poste etait coupe a la moitie de son premier
@@ -1133,7 +1133,6 @@ html[data-theme="nuit"] body {
 <a class="filtre-entree" data-categorie="specialty-filter" href="/job-board.html#filtres-specialty-filter" onclick="location.href=prefMarche()+'/job-board.html#filtres-specialty-filter';return false;">Métier</a>
 <a class="filtre-entree" data-categorie="branche-filter" href="/job-board.html#filtres-branche-filter" onclick="location.href=prefMarche()+'/job-board.html#filtres-branche-filter';return false;">Business</a>
 <a class="filtre-entree" href="/job-board.html#filtres-date-filter" onclick="location.href=prefMarche()+'/job-board.html#filtres-date-filter';return false;">Date de publication</a>
-<a class="filtre-entree" href="/job-board.html#filtres-ats-filter" onclick="location.href=prefMarche()+'/job-board.html#filtres-ats-filter';return false;">Plateforme</a>
     </div>
    </div>
 
@@ -1378,7 +1377,7 @@ html[data-theme="nuit"] body {
           <ol class="pd-parcours tickets-grille">
             <li><a class="ticket-etape pd-etape" href="/job-board.html?contrat=stage" data-api="contract=stage" data-repartition="oui">
               <div>
-                <div class="ticket-haut"><span class="pd-quand">Pendant les études</span><span class="pd-pas" aria-hidden="true"><span>1</span></span></div>
+                <div class="ticket-haut"><span class="pd-quand">Pendant les études</span></div>
                 <span class="pd-nom">Stages</span>
                 <span class="pd-nb"><span class="pd-n">—</span> offres</span>
               </div>
@@ -1386,7 +1385,7 @@ html[data-theme="nuit"] body {
             </a></li>
             <li><a class="ticket-etape pd-etape" href="/job-board.html?contrat=alternance" data-api="contract=alternance" data-repartition="oui" data-peu="La saison des alternances commence au printemps.">
               <div>
-                <div class="ticket-haut"><span class="pd-quand">En parallèle des cours</span><span class="pd-pas" aria-hidden="true"><span>2</span></span></div>
+                <div class="ticket-haut"><span class="pd-quand">En parallèle des cours</span></div>
                 <span class="pd-nom">Alternances</span>
                 <span class="pd-nb"><span class="pd-n">—</span> offres</span>
               </div>
@@ -1394,7 +1393,7 @@ html[data-theme="nuit"] body {
             </a></li>
             <li><a class="ticket-etape pd-etape" href="/job-board.html?contrat=vie" data-api="contract=vie">
               <div>
-                <div class="ticket-haut"><span class="pd-quand">Une expérience à l'étranger</span><span class="pd-pas" aria-hidden="true"><span>3</span></span></div>
+                <div class="ticket-haut"><span class="pd-quand">Une expérience à l'étranger</span></div>
                 <span class="pd-nom">VIE</span>
                 <span class="pd-nb"><span class="pd-n">—</span> offres</span>
               </div>
@@ -1402,14 +1401,13 @@ html[data-theme="nuit"] body {
             </a></li>
             <li><a class="ticket-etape pd-etape" href="/job-board.html?experience=junior" data-api="experience=junior" data-repartition="oui">
               <div>
-                <div class="ticket-haut"><span class="pd-quand">Diplôme en poche</span><span class="pd-pas" aria-hidden="true"><span>4</span></span></div>
+                <div class="ticket-haut"><span class="pd-quand">Diplôme en poche</span></div>
                 <span class="pd-nom">Premiers postes</span>
                 <span class="pd-nb"><span class="pd-n">—</span> offres</span>
               </div>
               <span class="pd-detail">Niveau junior, 0 à 3&nbsp;ans d'expérience.</span>
             </a></li>
           </ol>
-          <p class="pd-suite"><a href="/stage-actuariat">Tous les stages en actuariat</a> <a href="/emploi-actuaire">Tous les emplois d'actuaire</a> <a href="/charge-etudes-actuarielles">Chargé d'études actuarielles</a> <a href="/actuaire-junior">Actuaire junior</a> <a href="/actuaire-paris">Actuaire à Paris</a></p>
         </div>
       </div>
     </div>

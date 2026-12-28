@@ -228,8 +228,8 @@ test('M02 — le panneau montre tous les filtres, sans en appliquer aucun avant 
 
       const ouvert = await page.evaluate(() => {
         const p = document.querySelector('#filtres-panneau');
-        /* Quatre listes a choix multiples et un select : cinq filtres. */
-        /* Cinq groupes de filtres, tous rendus en pastilles. */
+        /* Quatre groupes de filtres, tous rendus en pastilles : contrat,
+           experience, specialite, date (Plateforme retire le 28/12/2026). */
         /* Expertise et Branche (CLAIM-59) n'apparaissent que si l'API les fournit :
            ce serveur de test joue l'ancienne API, ils sont masqués (voir
            tests/expertises_branches_navigateur.test.cjs). */
@@ -261,7 +261,7 @@ test('M02 — le panneau montre tous les filtres, sans en appliquer aucun avant 
       assert.equal(ouvert.role, 'dialog', 'le panneau n\'est pas annoncé comme une boîte de dialogue');
       assert.equal(ouvert.modal, 'true');
       assert.ok(ouvert.nomme, 'le panneau n\'a pas de nom accessible');
-      assert.equal(ouvert.nombre, 5, 'tous les filtres ne sont pas dans le panneau');
+      assert.equal(ouvert.nombre, 4, 'tous les filtres ne sont pas dans le panneau');
       assert.ok(ouvert.tousVisibles, 'un filtre reste masqué dans le panneau');
       assert.ok(ouvert.tousDansEcran, 'un filtre sort de l\'écran');
       assert.ok(ouvert.tousTactiles, 'un filtre est plus court que 44 px');
@@ -281,8 +281,8 @@ test('M02 — le panneau montre tous les filtres, sans en appliquer aucun avant 
       assert.equal(rienChoisi.enAvant, false, 'le premier filtre prend le focus à l\'ouverture');
       assert.equal(rienChoisi.contour, 'none', 'le premier filtre s\'entoure comme s\'il était choisi');
 
-      /* Le bouton ne doit pas se retrouver seul et recentré sous les yeux :
-         il s'efface pendant que le panneau est ouvert, et garde sa place. */
+      /* Le bouton reste affiché et garde sa place pendant que le panneau est
+         ouvert (demande du propriétaire, 28/12/2026 ; il était masqué avant). */
       const boutonPendant = await page.evaluate(() => {
         const b = document.querySelector('#btn-filtres');
         const avant = window.__avantOuverture;
@@ -291,10 +291,10 @@ test('M02 — le panneau montre tous les filtres, sans en appliquer aucun avant 
           place: Math.round(b.getBoundingClientRect().height),
         };
       });
-      assert.equal(boutonPendant.visible, 'hidden',
-        'le bouton reste visible pendant que le panneau est ouvert — il se recentre sous les yeux');
+      assert.equal(boutonPendant.visible, 'visible',
+        'le bouton Filtres disparaît pendant que le panneau est ouvert');
       assert.ok(boutonPendant.place > 20,
-        'le bouton masqué a perdu sa place : la rangée s\'est effondrée');
+        'le bouton a perdu sa place : la rangée s\'est effondrée');
       assert.equal(ouvert.listeFigee, 'hidden', 'la liste continue de défiler derrière le panneau');
 
       /* Un choix dans le panneau ne déclenche AUCUNE requête : la liste ne
