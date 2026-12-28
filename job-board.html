@@ -1311,11 +1311,10 @@ html[data-theme="nuit"] .clogo.fond-logo.logo-inversable img { filter: invert(1)
   font: inherit; font-size: .9375rem; font-weight: 500; line-height: 1.2;
   cursor: pointer; transition: background .12s, color .12s, border-color .12s; }
 .fp-puce:hover { border-color: var(--teal-bord); background: var(--surface-survol); }
-/* La pastille choisie se lit d'un coup d'oeil : aplat d'encre, texte clair.
+/* La pastille choisie se lit d'un coup d'oeil : aplat vert du site (28/12/2026).
    Un simple liseré teal se confondait avec le survol. */
-.fp-puce[aria-pressed="true"] { background: var(--encre); border-color: var(--encre);
+.fp-puce[aria-pressed="true"], .fp-puce[aria-pressed="true"]:hover { background: var(--teal); border-color: var(--teal);
   color: var(--surface); font-weight: 600; }
-.fp-puce[aria-pressed="true"]:hover { background: var(--encre); border-color: var(--encre); }
 .fp-puce:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 
 .fp-pied { display: flex; align-items: center; justify-content: space-between;
@@ -1324,10 +1323,10 @@ html[data-theme="nuit"] .clogo.fond-logo.logo-inversable img { filter: invert(1)
 .fp-tout-effacer { background: none; border: 0; padding: .5rem .25rem;
   font: inherit; font-size: .9375rem; color: var(--gris); cursor: pointer; }
 .fp-tout-effacer:hover { color: var(--encre); text-decoration: underline; }
-.fp-afficher { background: var(--encre); color: var(--surface); border: 0;
+.fp-afficher { background: var(--corail-bouton); color: var(--blanc); border: 0;
   border-radius: var(--r-m); padding: .7rem 1.35rem; font: inherit;
   font-size: .9375rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
-.fp-afficher:hover { background: var(--teal); }
+.fp-afficher:hover { background: var(--corail-bouton-survol); }
 
 /* Le corps defile, le pied ne bouge pas : le panneau doit etre une colonne. */
 .chips.ouvert { gap: 0; overflow: hidden; padding: 0; }
@@ -2695,9 +2694,6 @@ function majPuces() {
   majPiedFiltres();
 }
 
-/* Le pied annonce ce que la liste contiendra. On ne promet un nombre que
-   lorsqu'il est connu : le total affiche correspond a l'etat APPLIQUE, pas
-   au brouillon en cours de composition. */
 /* Nombre d'offres pour chaque valeur, lu sur l'API (pagination.total).
    Une seule requête par valeur, en parallèle, mises en cache le temps de
    la session : ouvrir et refermer le panneau ne refait pas les appels. */
@@ -2741,16 +2737,64 @@ async function afficherCompteurs() {
   await Promise.all(jobs);
 }
 
-function majPiedFiltres() {
+/* Le pied annonce ce que la liste contiendra, choix en cours compris
+   (demande du proprietaire, 28/12/2026). Le nombre vient de la meme adresse
+   que la liste (buildJobsUrl) : il est donc egal a celui qu'elle affichera.
+   Si l'API ne repond pas, le bouton dit
+   « Afficher les offres » : pas de chiffre plutot qu'un faux chiffre. */
+const cacheTotaux = new Map();
+let demandeTotal = 0;
+let attenteTotal = null;
+function ecrirePiedFiltres(n) {
   const bouton = document.querySelector('.fp-afficher');
   if (!bouton) return;
-  const total = (typeof TOTAL_SERVER === 'number') ? TOTAL_SERVER : 0;
+  bouton.textContent = n === null ? 'Afficher les offres'
+    : n === 0 ? 'Aucune offre'
+      : n === 1 ? 'Afficher 1 offre'
+        : 'Afficher les ' + n.toLocaleString('fr-FR') + ' offres';
+}
+async function compterSelection() {
+  // Recherche sur un employeur connu : la liste ne garde que ses offres,
+  // parmi la page recue (voir loadJobs). On compte de la meme facon.
+  const q = currentFilters().q.toLowerCase();
+  const qKey = q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[- ]/g, '_');
+  const source = COMPANY_QUERY_ALIASES[q] || (KNOWN_SOURCES.has(qKey) ? qKey : '');
+  const url = new URL(buildJobsUrl(1), location.href);
+  if (!source) { url.searchParams.set('per_page', '1'); url.searchParams.set('limit', '1'); }
+  const cle = url.toString();
+  if (cacheTotaux.has(cle)) return cacheTotaux.get(cle);
+  const r = await fetch(cle);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const d = await r.json();
+  const n = source ? (d.data || []).filter((j) => j.source === source).length : d.pagination?.total;
+  if (typeof n !== 'number') throw new Error('total absent');
+  cacheTotaux.set(cle, n);
+  return n;
+}
+function majPiedFiltres() {
+  const demande = ++demandeTotal; // une reponse plus ancienne est ignoree
+  clearTimeout(attenteTotal);
   const brouillon = lireFiltres();
   const modifie = filtresAppliques
     && Object.keys(brouillon).some((k) => brouillon[k] !== filtresAppliques[k]);
-  bouton.textContent = (total && !modifie)
-    ? 'Afficher les ' + total.toLocaleString('fr-FR') + ' offres'
-    : 'Afficher les offres';
+  if (!modifie || !panneauFiltresOuvert) {
+    // Liste en cours de chargement : son ancien total ne vaut plus.
+    const occupee = document.querySelector('.pl-hd')?.textContent === 'Chargement…';
+    ecrirePiedFiltres(occupee ? null : (TOTAL_SERVER || null));
+    return;
+  }
+  // L'API met une a deux secondes : les points disent que le nombre arrive.
+  const bouton = document.querySelector('.fp-afficher');
+  if (bouton) bouton.textContent = 'Afficher les … offres';
+  // Court delai : cocher trois valeurs de suite ne fait qu'une demande.
+  attenteTotal = setTimeout(() => {
+    compterSelection()
+      .then((n) => { if (demande === demandeTotal) ecrirePiedFiltres(n); })
+      .catch((e) => {
+        console.error('[filtres] nombre :', e.message);
+        if (demande === demandeTotal) ecrirePiedFiltres(null);
+      });
+  }, 200);
 }
 
 
@@ -3051,6 +3095,8 @@ async function loadJobs(forcedPage) {
         ` <button type="button" class="pl-type-retirer" data-retirer="lieu" aria-label="Retirer le filtre : ${escapeHtml(phraseLieu(lieuDemande))}">×</button></span>` : '') +
       (employeurDemande ? ` <span class="pl-type">chez ${escapeHtml(nomEmployeur)}` +
         ` <button type="button" class="pl-type-retirer" data-retirer="employeur" aria-label="Retirer le filtre : ${escapeHtml(nomEmployeur)}">×</button></span>` : '');
+    // Panneau ouvert pendant le chargement (lien venu de l'accueil) : le nombre arrive maintenant.
+    if (panneauFiltresOuvert) majPiedFiltres();
     document.querySelectorAll('.pl-type-retirer').forEach((bouton) => bouton.addEventListener('click',
       { lieu: retirerLieu, employeur: retirerEmployeur }[bouton.dataset.retirer] || retirerTypeEmployeur));
 
@@ -4261,6 +4307,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBurger(
 
 // ── Search events ─────────────────────────────────────────────────────────
 // Sur téléphone il n'y a plus de bouton : Entrée valide et referme le clavier.
+document.getElementById('city-input')?.addEventListener('input', () => { if (panneauFiltresOuvert) majPiedFiltres(); });
 ['q-input', 'city-input'].forEach(id => document.getElementById(id)?.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   applySearch();
