@@ -106,6 +106,7 @@ const FAMILLES = {
     'tests/lieu_format.test.cjs',
     'tests/description_format.test.cjs',
     'tests/identite_marque.test.cjs',
+    'tests/images_email.test.cjs',
     'tests/lieu_contrat_vides.test.cjs',
     // Bloc « Nouvelles offres sur les 7 derniers jours » : le calcul, sans navigateur.
     'tests/nouvelles_offres_calcul.test.cjs',
