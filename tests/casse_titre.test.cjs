@@ -98,6 +98,21 @@ test('A — la casse de titre suit la règle souple', () => {
   }
 });
 
+test("CLAIM-200 — l'écriture inclusive et les codes gardent leur casse", () => {
+  for (const [entree, attendu] of [
+    ["Chargé·e d'études Actuarielles H/F", "Chargé·e d'Études Actuarielles H/F"],
+    ['Alternance Data & IA : Chargé.e de la qualité des données H/F', 'Alternance Data & IA : Chargé.e de la Qualité des Données H/F'],
+    ['Consultant.e référent.e Tech & Data (H/F)', 'Consultant.e Référent.e Tech & Data (H/F)'],
+    ['CONSULTANT.E ACTUARIAT', 'Consultant.e Actuariat'],
+    ['Actuaire.s.es confirmé.e.s', 'Actuaire.s.es Confirmé.e.s'],
+    ['INGÉNIEUR IA4SDLC& DEVOPS - CDI - (H/F)', 'Ingénieur IA4SDLC& Devops - CDI - (H/F)'],
+    ['V.I.E Actuaire', 'V.I.E Actuaire'],
+  ]) {
+    assert.equal(enCasseDeTitre(entree), attendu);
+    assert.equal(enCasseDeTitre(attendu), attendu, 'stable au second passage');
+  }
+});
+
 test('A — la casse de titre est idempotente', () => {
   for (const [entree] of CAS) {
     const une = enCasseDeTitre(entree);
