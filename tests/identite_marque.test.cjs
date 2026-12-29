@@ -46,4 +46,11 @@ const og = lire('tools/og-image/og-image.html');
 assert.ok(og.includes('Fraunces') && og.includes('Relevé du jour'));
 assert.ok(!/\b\d{3}\s*offres/.test(og), 'aucun nombre d\'offres écrit dans l\'image');
 assert.ok(fs.existsSync(path.join(__dirname, '../tools/generer-og-image.cjs')));
+
+// Logo des e-mails d'alerte (CLAIM-202) : claim-api l'appelle par cette adresse
+// (URL_LOGO, api/alertes_visiteurs.py). Le renommer casserait les e-mails déjà reçus.
+const logo = fs.readFileSync(path.join(__dirname, '../assets/logo-email.png'));
+assert.strictEqual(logo.subarray(1, 4).toString(), 'PNG');
+assert.deepStrictEqual([logo.readUInt32BE(16), logo.readUInt32BE(20)], [336, 96], 'affiché en 112 × 32');
+assert.ok(logo.length < 10000, 'le logo des e-mails reste léger');
 console.log('identite_marque OK');
