@@ -85,10 +85,10 @@ const SOURCES_SALAIRES = {
 // dont le texte cite chaque mot, vérifié en contexte le 25/12/2026 (la « certification employeur » ou
 // les « 75 ans d'expérience » d'une entreprise ne comptent pas). L'expérience est le minimum demandé.
 export const METIER = {
-  date: '2026-12-24', total: 145,
+  date: '2026-12-24', corrige: '2026-12-29', total: 145,
   domaines: { solvabilite: 81, tarification: 76, provisionnement: 61, modelisation: 46, alm: 36, plusieurs: 114 },
   titres: { actuaire: 53, actuariat: 70, ni: 22 },
-  outils: [['Python', 61], ['Excel', 43], ['R', 37], ['SAS', 34], ['VBA', 25], ['Prophet', 14], ['SQL', 13]],
+  outils: [['Python', 61], ['Excel', 43], ['R', 37], ['SAS', 34], ['VBA', 25], ['Prophet', 14], ['SQL', 12]],
   programmation: 77,
   experience: [['Débutant ou première expérience', 26], ['2 ans', 9], ['3 ou 4 ans', 37], ['5 ans', 32], ['6 ans et plus', 21], ['Non précisée', 20]],
   formation: 117, titreActuaire: 22, anglais: 42, anglaisConseil: 22,
@@ -187,7 +187,8 @@ ${barres(m.experience, `Expérience minimum demandée, en nombre d'annonces. ${s
 <li><strong>L'anglais, selon le poste.</strong> ${m.anglais} annonces le mentionnent, soit près de trois sur dix. La moitié viennent de cabinets de conseil.</li></ul>
 <section class="ar-methode"><h2>Comment nous avons lu les annonces</h2>
 <p>Nous avons cherché ces mots dans le texte des ${m.total} annonces d'actuariat en CDI et CDD relevées par Claim! le ${dateLongue(m.date)}, sans les stages ni la souscription, puis vérifié les cas douteux.</p>
-<p>Trois limites : un outil absent de l'annonce peut être utilisé dans le poste ; les domaines viennent d'un classement automatique, qui peut se tromper ; quelques annonces concernent des métiers voisins. Une erreur ? <a href="/contact.html">Écrivez-nous</a> : elle sera corrigée et la correction datée.</p></section>`;
+<p>Trois limites : un outil absent de l'annonce peut être utilisé dans le poste ; les domaines viennent d'un classement automatique, qui peut se tromper ; quelques annonces concernent des métiers voisins. Une erreur ? <a href="/contact.html">Écrivez-nous</a> : elle sera corrigée et la correction datée.</p>
+<p>Correction du ${dateLongue(m.corrige)} : SQL est cité dans 12 annonces, et non 13.</p></section>`;
 }
 
 export const ARTICLES = {
@@ -221,7 +222,7 @@ export const ARTICLES = {
     titre: "Le métier d'actuaire vu par les offres",
     resume: `Que fait un actuaire ? Missions, outils, diplôme et expérience demandés dans ${METIER.total} offres d'emploi en actuariat, relevées le ${dateLongue(METIER.date)}.`,
     chapo: "Fixer des prix, mettre de l'argent de côté, vérifier que l'assureur tiendra : un actuaire chiffre des risques. Les offres demandent surtout Python et trois à cinq ans d'expérience, mais une sur six environ vise un débutant ou une première expérience.",
-    publie: METIER.date, modifie: METIER.date,
+    publie: METIER.date, modifie: METIER.corrige,
     date: `Offres relevées le ${dateLongue(METIER.date)}`,
     corps: () => metier(METIER),
     offres: [['/emploi-actuaire', "Tous les emplois d'actuaire"], ['/actuaire-junior', 'Actuaire junior'], ['/stage-actuariat', 'Stages en actuariat']],

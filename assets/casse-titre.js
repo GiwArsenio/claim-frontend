@@ -70,6 +70,18 @@
     return mot.replace(/[^\p{L}]/gu, '').length <= 4;
   }
 
+  /* Écriture inclusive : « Chargé·e », « Consultant.e », « Référent.e.s ». La
+     terminaison reste en minuscules (CLAIM-200). Elle ne compte qu'après un mot
+     d'au moins trois lettres : « V.I.E » et « S.E » n'en sont pas. */
+  const TERMINAISONS = new Set(['e', 'es', 's', 'ne', 'nes', 're', 'se', 'te', 've', 'trice', 'rice', 'euse']);
+  const estTerminaison = (segments, i) => (segments[i - 1] === '.' || segments[i - 1] === '·')
+    && TERMINAISONS.has(segments[i].toLocaleLowerCase('fr'))
+    && (/\p{L}{3,}/u.test(segments[i - 2] || '') || (i > 3 && estTerminaison(segments, i - 2)));
+
+  /* Un code où les chiffres sont au milieu des lettres, « IA4SDLC » : ses
+     capitales ne sont pas un cri. */
+  const EST_CODE = /^\p{Lu}+\d+\p{Lu}+$/u;
+
   /* « h/f » -> « H/F », « R&D » reste « R&D », « d'Actifs » garde son
      élision. Chaque segment prend une majuscule, sauf les sigles déjà
      corrects. */
@@ -88,8 +100,9 @@
          reste un mot, on ne coupe pas apres l'apostrophe. */
       return majusculeInitiale(hurle ? mot.toLocaleLowerCase('fr') : mot);
     }
-    return mot.split(/([-/&|·.])/).map((segment) => {
+    return mot.split(/([-/&|·.])/).map((segment, i, segments) => {
       if (!/\p{L}/u.test(segment)) return segment;
+      if (estTerminaison(segments, i)) return segment.toLocaleLowerCase('fr');
       if (!hurle && estSigle(segment)) return segment;
       return majusculeInitiale(hurle ? segment.toLocaleLowerCase('fr') : segment);
     }).join('');
@@ -129,7 +142,7 @@
         const bas = coeur.toLocaleLowerCase('fr');
         const estNombre = /^\d/.test(coeur);
 
-        if (estNombre) {
+        if (estNombre || EST_CODE.test(coeur)) {
           transforme = coeur;
         } else if (!apresSeparateur && LIAISON.has(bas)) {
           transforme = bas;                                   // « et », « de »

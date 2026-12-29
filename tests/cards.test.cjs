@@ -33,7 +33,11 @@ assert.ok(!html.includes("j.contract_type || 'cdi'"));
 assert.ok(!html.includes('const domainTags = extractDomainTags(j)'));
 assert.ok(!html.includes('specialty_tags'), 'les tags errones ne doivent plus etre affiches');
 const skillsBlock = html.match(/function skillsHtml\(j\)[\s\S]*?\n\}/)[0];
-assert.ok(skillsBlock.includes("Repérés dans le texte de l'offre"), 'le bloc doit rester prudent');
+assert.ok(skillsBlock.includes('Outils et réglementation cités'), 'le titre dit que ces mots sont cités, rien de plus');
+// CLAIM-200 : aucune note interne sur une fiche publique, ni dans le volet ni sur la page de l'offre.
+for (const fichier of ['job-board.html', 'api/offre.js', 'src/pages/_offre-rendu.js']) {
+  assert.ok(!/curation\.<|validées par la curation|dans le texte de l'offre/.test(fs.readFileSync(require('node:path').join(__dirname, '..', fichier), 'utf8')), `${fichier} : note interne visible`);
+}
 assert.ok(!/non pr(é|e)cis/i.test(html), 'aucun « Non précisé » dans le board');
 // Le filtre est desormais une liste a cases : on lit le bloc .msel et ses
 // valeurs de case, pas un <select> qui n'existe plus.

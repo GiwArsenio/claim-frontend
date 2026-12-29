@@ -66,8 +66,7 @@ function blocCompetences(job) {
         `<div class="comp-liste">${skills[f].map((label) => `<span class="comp-tag">${echapper(label)}</span>`).join('')}</div></div>`
     )
     .join('');
-  return `<section class="competences"><h2>Compétences citées</h2>${blocs}
-    <p class="comp-note">Repérées dans le texte de l'offre. Ce ne sont pas des valeurs validées par la curation.</p></section>`;
+  return `<section class="competences"><h2>Compétences citées</h2>${blocs}</section>`;
 }
 
 // « Souscription technique » n'est plus une spécialité (13/12/2026) : c'est une
@@ -493,7 +492,6 @@ ${societe.logo_url
  .comp-libelle { font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:var(--gris); min-width:9.5rem; }
  .comp-liste { display:flex; flex-wrap:wrap; gap:.35rem; }
  .comp-tag { display:inline-block; padding:2px 9px; border:1px solid var(--bord-carte); border-radius:var(--r-m); background:var(--surface-2); font-size:.75rem; font-weight:600; color:var(--encre-forte); }
- .comp-note { font-size:.75rem; color:var(--gris); margin:.7rem 0 0; }
  .pastille { display:inline-block !important; width:fit-content; max-width:100%; padding:3px 10px; border:1px solid var(--bord-carte); border-radius:var(--r-m); background:var(--surface-2); font-size:.75rem; font-weight:600; color:var(--encre-forte); overflow-wrap:anywhere; white-space:normal; line-height:1.4; }
  .pastille-ville { background:var(--teal-clair); border-color:var(--teal-bord); color:var(--teal-texte); }
  .pastille-salaire { background:var(--vert-clair); border-color:var(--vert-bord); color:var(--vert-texte); }
