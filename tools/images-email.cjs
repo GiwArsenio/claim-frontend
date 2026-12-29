@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const E = require('../assets/companies-data.js');
+const { bloquerMesure } = require('../tests/aide-mesure.cjs');
 const ICONES = require('../assets/icones.js').ICONES;
 
 const RACINE = path.join(__dirname, '..');
@@ -33,6 +34,7 @@ function adresse(url) {
   fs.mkdirSync(path.join(SORTIE, 'icones'), { recursive: true });
   const nav = await chromium.launch();
   const page = await nav.newPage({ viewport: { width: 200, height: 200 }, deviceScaleFactor: 3 });
+  await bloquerMesure(page);
   const photo = async (html, fichier, transparent) => {
     await page.setContent(`<style>body{margin:0}</style>${html}`);
     await page.locator('#x').screenshot({ path: path.join(SORTIE, fichier), omitBackground: transparent });
