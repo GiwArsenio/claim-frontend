@@ -23,7 +23,7 @@ assert.ok(accueil.includes('.hero h1 { font-family: var(--police-titre)'), 'le t
 assert.ok(accueil.includes('Fraunces-latin-variable.woff2" as="font"'), 'préchargée sur l\'accueil');
 // Le texte courant reste en Inter : la variable n'est posée que sur des titres
 const emplois = (accueil + lire('assets/accueil-pourquoi.css') + lire('assets/accueil-releve.css')).match(/font-family: var\(--police-titre\)/g) || [];
-// 9 depuis CLAIM-131 (16/12/2026) : une règle groupée pour « Pour débuter » et « Qui recrute ? ».
+// 9 depuis CLAIM-131 (16/12/2026) : une règle groupée pour « Carrière » et « Qui recrute ? ».
 assert.ok(emplois.length >= 4 && emplois.length <= 9, 'police de titrage sur peu de sélecteurs : ' + emplois.length);
 
 // Trait corail et pastille « Nouveau »

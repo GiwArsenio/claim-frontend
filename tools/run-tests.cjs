@@ -168,7 +168,7 @@ const FAMILLES = {
     'tests/faq_accueil.test.cjs',
     // CLAIM-130 : recherche guidée « Par métier et par business » de l'accueil.
     'tests/acces_metiers.test.cjs',
-    // CLAIM-131 : Pour débuter, Qui recrute ?, bandeau LinkedIn, compteurs d'expertise.
+    // CLAIM-131 et 203 : carrière, Qui recrute ?, bandeau LinkedIn, compteurs d'expertise.
     'tests/accueil_claim131.test.cjs',
     'tests/accueil_releve.test.cjs',
     'tests/accueil_bureau_claim150.test.cjs',

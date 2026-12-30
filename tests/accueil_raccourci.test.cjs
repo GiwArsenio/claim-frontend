@@ -2,7 +2,7 @@
    ACCUEIL RACCOURCI AU TÉLÉPHONE (CLAIM-159, décision du 24/12/2026)
 
    Au téléphone : trois offres, expertises et types d'employeurs repliés
-   derrière un bouton, étapes sur deux colonnes. Au bureau : tout reste affiché
+   derrière un bouton. Au bureau : tout reste affiché
    et aucun de ces boutons n'apparaît.
    ───────────────────────────────────────────────────────────────────────────── */
 'use strict';
@@ -26,15 +26,10 @@ async function ouvrir(format, theme) {
     d.by_company_type = TYPES.map((type, i) => ({ type, jobs: 80 - i, companies: [{ slug: 'axa', name: 'AXA', jobs: 80 - i }] }));
     await route.fulfill({ response: r, json: d });
   });
-  await page.route((u) => u.pathname.endsWith('/api/v1/jobs') && u.searchParams.get('contract') === 'vie', (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
-      body: JSON.stringify({ data: [], pagination: { total: 0 } }) }));
   await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#liste .oc', { timeout: 20000 });
   await page.waitForSelector('#qr-graphe:not([hidden])', { timeout: 20000 });
   await page.evaluate(() => { const b = document.querySelector('#claim-consentement'); if (b) b.remove(); });
-  await page.locator('#pour-debuter').scrollIntoViewIfNeeded();
-  await page.waitForSelector('.pd-vide', { timeout: 15000 });
   return { ctx, page };
 }
 
@@ -49,10 +44,7 @@ const lire = () => {
     compte: document.querySelector('#compte-offres').textContent,
     boutons: vus('.deplier').map((e) => e.textContent.trim()), hauteurs: vus('.deplier').map((e) => e.getBoundingClientRect().height),
     lienHaut: vus('#lien-board').length, expertises: vus('.rg-tag').length, types: vus('#qr-graphe li').length,
-    colonnes: new Set(vus('.pd-etape').map((e) => Math.round(e.getBoundingClientRect().left))).size,
-    details: vus('.pd-detail').length,
-    vie: document.querySelector('.pd-vide').textContent.replace(/\s+/g, ' ').trim(),
-    pire: Math.min(...vus('.deplier, .pd-vide, .nv-avant').map(ratio)),
+    pire: Math.min(...vus('.deplier, .nv-avant').map(ratio)),
     coraux: [...document.querySelectorAll('.deplier, .rg-bouton, #lien-board, #carte-france .lien')].every((e) => {
       const c = getComputedStyle(e); const [r, v, b] = rgb(c.color);
       return r > v && r > b && c.color === c.borderTopColor && c.borderTopStyle === 'solid'; }),
@@ -78,9 +70,6 @@ test('Accueil raccourci au téléphone', async (t) => {
           assert.ok(m.coraux, 'texte et cadre corail (CLAIM-161)');
           assert.equal(m.expertises, 0);
           assert.equal(m.types, 5);
-          assert.equal(m.colonnes, 2);
-          assert.equal(m.details, 0);
-          assert.equal(m.vie, 'Pas d\'offre en ce moment');
           assert.ok(m.pire >= 4.5, `contraste ${m.pire.toFixed(2)}:1`);
           assert.ok(m.deborde <= 1, `débordement de ${m.deborde} px`);
 
@@ -122,9 +111,6 @@ test('Accueil raccourci au téléphone', async (t) => {
         assert.ok(m.coraux, 'texte et cadre corail (CLAIM-161)');
         assert.equal(m.expertises, 13);
         assert.equal(m.types, 8);
-        assert.equal(m.colonnes, 4);
-        assert.equal(m.details, 4);
-        assert.equal(m.vie, 'Pas d\'offre en ce moment');
       } finally { await ctx.close(); }
     });
   } finally {

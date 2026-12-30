@@ -61,7 +61,7 @@ for (const [nom, format] of [['bureau', BUREAU], ['téléphone', PHONE]]) for (c
     const o = v.ordre.indexOf('observatoire');
     assert.equal(v.ordre[o - 1], 'carte-france');
     assert.equal(v.ordre[o + 1], 'faq');
-    // « Qui est derrière Claim! ? » suit la recherche par métier (CLAIM-181).
-    assert.equal(v.ordre[v.ordre.indexOf('titre-qui') - 1], 'acces-metiers');
+    // « Qui est derrière Claim! ? » suit « Ce qui change avec Claim! » (CLAIM-204, 30/12/2026).
+    assert.equal(v.ordre[v.ordre.indexOf('titre-qui') - 1], 'ce-qui-change');
   });
 }

@@ -1,17 +1,17 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   ACCUEIL — « POUR DÉBUTER », « QUI RECRUTE ? », BANDEAU LINKEDIN,
+   ACCUEIL — « CARRIÈRE », « QUI RECRUTE ? », BANDEAU LINKEDIN,
    COMPTEURS D'EXPERTISE ET FILTRE « TYPE D'EMPLOYEUR » (CLAIM-131)
 
    Décidés par le propriétaire sur maquettes, les 15 et 16/12/2026 :
-     • « Pour débuter » (médaillons N1) : 4 étapes (stages, alternances, VIE,
-       premiers postes), chacune avec le nombre que l'API répond et le bon lien ;
+     • « À chaque étape de votre carrière » (CLAIM-203, 30/12/2026) : 7 étapes, du
+       stage au management, avec le nombre que l'API répond et le bon lien ;
      • « Qui recrute ? » (D3) : colonnes au bureau, barres horizontales sur
        téléphone, un type par élément, le nombre d'offres et d'employeurs ;
        les offres sans employeur (job_board) n'y figurent pas ; la section
        reste cachée quand les statistiques ne répondent pas ;
      • le lien d'un type ouvre la page des offres filtrée (« chez les … »),
        et la croix retire le filtre ;
-     • retouches du 16/12/2026 : « Pour débuter » et « Qui recrute ? » dans une
+     • retouches du 16/12/2026 : « Qui recrute ? » dans une
        carte (marges comme « Nouvelles offres ») ; LinkedIn réduit à un logo
        dans le pied de page (clic : bulle « Bientôt ») ; formulaire d'alerte
        sous la recherche guidée, bouton corail, envoi à POST /alertes avec
@@ -63,71 +63,114 @@ async function avecPage(format, options, corps) {
   }
 }
 
-test('Pour débuter — 4 étapes, nombres de l\'API et liens', async () => {
-  await avecPage(BUREAU, {}, async (page) => {
-    await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
-    await page.locator('#pour-debuter').scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => [...document.querySelectorAll('#pour-debuter .pd-n')]
-      .every((e) => e.textContent.trim() !== '—'), null, { timeout: 15000 });
-    const etapes = await page.evaluate(() => [...document.querySelectorAll('#pour-debuter .pd-etape')].map((a) => ({
-      lien: a.getAttribute('href'), api: a.dataset.api,
-      nom: a.querySelector('.pd-nom').textContent.replace(/\s+/g, ' ').trim(),
-      nb: a.querySelector('.pd-nb').textContent.replace(/\s+/g, ' ').trim(),
-      detail: a.querySelector('.pd-detail').textContent, repartition: !!a.dataset.repartition,
-    })));
-    // Ni numéro sur les cartes, ni liens sous la section (28/12/2026).
-    assert.equal(await page.locator('#pour-debuter .pd-pas, #pour-debuter .pd-suite').count(), 0);
-    assert.deepEqual(etapes.map((e) => e.lien), [
-      '/job-board.html?contrat=stage', '/job-board.html?contrat=alternance',
-      '/job-board.html?contrat=vie', '/job-board.html?experience=junior',
-    ]);
-    for (const e of etapes) {
-      const n = await totalAPI(e.api);
-      assert.equal(e.nb, n ? `${enNombre(n)} ${n > 1 ? 'offres' : 'offre'}` : 'Pas d\'offre en ce moment', `nombre de l'étape « ${e.nom} »`);
-      // Le détail par métier atteint le total : « Métiers voisins » compte le reste (19/12/2026).
-      if (e.repartition && n >= 10) {
-        const a = await totalAPI(`${e.api}&specialty=actuariat`);
-        const i = await totalAPI(`${e.api}&specialty=ia_data`);
-        if (a + i === 0) continue;
-        const nb = '\u00a0';
-        const attendu = [`Actuariat${nb}${enNombre(a)}`, `IA${nb}/${nb}Data${nb}${enNombre(i)}`]
-          .concat(n - a - i > 0 ? [`Métiers${nb}voisins${nb}${enNombre(n - a - i)}`] : []).join(' · ');
-        assert.equal(e.detail, attendu, `détail de l'étape « ${e.nom} »`);
-      }
-    }
-  });
-});
+/* « À chaque étape de votre carrière » (CLAIM-203) remplace « Pour débuter ». */
+const ETAPES = [
+  ['Stage', 'contrat=stage'], ['Alternance', 'contrat=alternance'], ['VIE', 'contrat=vie'],
+  // Sans ce filtre de contrat, le niveau junior compte aussi les stages et les alternances.
+  ['Premier poste', 'experience=junior&contrat=cdi,cdd,freelance,autre'],
+  ['Poste confirmé', 'experience=confirmed'], ['Poste senior', 'experience=senior'], ['Management', 'experience=lead'],
+];
+const lireFiche = () => {
+  const f = document.querySelector('.ca-fiche:not([hidden])');
+  const vu = (e) => !!e && e.getClientRects().length > 0;
+  const texte = (e) => e.textContent.replace(/\s+/g, ' ').trim();
+  return {
+    api: f.dataset.api, nb: vu(f.querySelector('.ca-nb')) ? texte(f.querySelector('.ca-nb')) : null,
+    metiers: [...f.querySelectorAll('.ca-metiers a')].filter(vu).map((e) => [texte(e), e.getAttribute('href')]),
+    barres: [...f.querySelectorAll('.ca-barre i')].filter(vu).length,
+    note: vu(f.querySelector('.ca-note')) ? texte(f.querySelector('.ca-note')) : null,
+    lien: f.querySelector('.ca-voir').getAttribute('href'), bouton: vu(f.querySelector('.ca-voir')),
+    visibles: [...document.querySelectorAll('.ca-fiche')].filter((e) => getComputedStyle(e).visibility === 'visible').length,
+    appuyes: [...document.querySelectorAll('.ca-choix [aria-pressed="true"]')].map(texte),
+    hauteur: Math.round(document.querySelector('#carriere').getBoundingClientRect().height),
+  };
+};
+const attendreFiche = (page) => page.waitForSelector('.ca-fiche:not([hidden])[data-etat="pret"]', { timeout: 15000 });
 
-test('Pour débuter — le détail atteint le total : « Métiers voisins » compte le reste (19/12/2026)', async () => {
+for (const [format, nom] of [[BUREAU, 'bureau'], [PHONE, 'téléphone']]) {
+  test(`Carrière — 7 étapes, nombres de l'API, liens, hauteur fixe (${nom})`, async () => {
+    await avecPage(format, {}, async (page) => {
+      await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
+      await page.evaluate(() => { const b = document.querySelector('#claim-consentement'); if (b) b.remove(); });
+      await page.locator('#carriere').scrollIntoViewIfNeeded();
+      assert.deepEqual((await page.$$eval('.ca-choix button', (l) => l.map((e) => e.textContent.trim()))), ETAPES.map((e) => e[0]));
+      const hauteurs = [];
+      for (const [libelle, params] of ETAPES) {
+        await page.click(`.ca-choix button:text-is("${libelle}")`);
+        await attendreFiche(page);
+        const m = await page.evaluate(lireFiche);
+        assert.deepEqual(m.appuyes, [libelle]);
+        assert.equal(m.visibles, 1);
+        assert.equal(m.lien, `/job-board.html?${params}`);
+        assert.equal(m.api, params.replace('contrat=', 'contract='), 'le nombre et le lien demandent la même chose');
+        hauteurs.push(m.hauteur);
+        const n = await totalAPI(m.api);
+        if (n === 0) {
+          assert.equal(m.nb, null); assert.equal(m.bouton, false, 'pas de lien vers une page vide');
+          assert.match(m.note, /^Pas d'offre en ce moment\./);
+          continue;
+        }
+        assert.equal(norm(m.nb), norm(`${enNombre(n)} ${n > 1 ? 'offres' : 'offre'}`), libelle);
+        assert.equal(m.bouton, true);
+        const a = await totalAPI(`${m.api}&specialty=actuariat`);
+        const i = await totalAPI(`${m.api}&specialty=ia_data`);
+        const attendu = [['Actuariat', a, 'actuariat'], ['IA / Data', i, 'ia_data'], ['Métiers voisins', n - a - i, 'autre']]
+          .filter((x) => x[1] > 0).map(([l, v, s]) => [norm(`${l} ${enNombre(v)}`), `/job-board.html?${params}&specialite=${s}`]);
+        assert.deepEqual(m.metiers.map(([l, u]) => [norm(l), u]), attendu, `détail de « ${libelle} »`);
+        assert.equal(m.barres, attendu.length);
+      }
+      assert.ok(Math.max(...hauteurs) - Math.min(...hauteurs) <= 1, `la section change de hauteur : ${hauteurs}`);
+      const tailles = await page.evaluate(() => ['#titre-carriere', '.ca-question'].map((s) => parseFloat(getComputedStyle(document.querySelector(s)).fontSize)));
+      assert.ok(tailles[1] < tailles[0], 'la question est plus petite que le titre');
+      assert.ok(Math.min(...await page.$$eval('.ca-choix button, .ca-fiche:not([hidden]) a', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().height))) >= 44);
+    });
+  });
+}
+
+test('Carrière — réponses connues : détail égal au total, peu d\'offres, aucune offre', async () => {
   await avecPage(BUREAU, {}, async (page) => {
-    // Réponses simulées : 12 premiers postes, dont 5 en Actuariat et 4 en IA / Data ; 30 stages, 18 + 12.
-    const TOTAUX = { 'experience=junior': 12, 'experience=junior&specialty=actuariat': 5, 'experience=junior&specialty=ia_data': 4,
-      'contract=stage': 30, 'contract=stage&specialty=actuariat': 18, 'contract=stage&specialty=ia_data': 12 };
+    const demandes = [];
+    const TOTAUX = { 'contract=stage': [30, 18, 12], 'contract=alternance': [4, 1, 3], 'contract=vie': [0, 0, 0],
+      'experience=junior&contract=cdi,cdd,freelance,autre': [12, 5, 4] };
     await page.route((u) => u.pathname.endsWith('/api/v1/jobs') && u.searchParams.get('limit') === '1', (route) => {
       const q = new URL(route.request().url()).searchParams;
       ['limit', 'per_page', 'page'].forEach((k) => q.delete(k));
+      const sp = q.get('specialty'); q.delete('specialty');
       const cle = decodeURIComponent(q.toString());
+      if (/^(contract|experience)=/.test(cle)) demandes.push(cle);
       if (!(cle in TOTAUX)) return route.continue();
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [], pagination: { total: TOTAUX[cle] } }) });
+      route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({ data: [], pagination: { total: TOTAUX[cle][{ actuariat: 1, ia_data: 2 }[sp] || 0] } }) });
     });
     await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
-    await page.locator('#pour-debuter').scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => /Actuariat/.test(document.querySelector('#pour-debuter a[data-api="experience=junior"] .pd-detail').textContent), null, { timeout: 15000 });
-    const detail = (api) => page.$eval(`#pour-debuter a[data-api="${api}"] .pd-detail`, (e) => e.textContent);
-    const nb = '\u00a0';
-    assert.equal(await detail('experience=junior'), `Actuariat${nb}5 · IA${nb}/${nb}Data${nb}4 · Métiers${nb}voisins${nb}3`, 'premiers postes : 5 + 4 + 3 = 12');
-    // Quand tout est classé, pas de « Métiers voisins 0 ».
-    assert.equal(await detail('contract=stage'), `Actuariat${nb}18 · IA${nb}/${nb}Data${nb}12`, 'stages : 18 + 12 = 30, sans « Métiers voisins »');
+    await page.locator('#carriere').scrollIntoViewIfNeeded();
+    await attendreFiche(page);
+    assert.deepEqual([...new Set(demandes)], ['contract=stage'], 'seule l\'étape ouverte interroge l\'API');
+    const choisir = async (l) => { await page.click(`.ca-choix button:text-is("${l}")`); await attendreFiche(page); return page.evaluate(lireFiche); };
+    assert.deepEqual((await page.evaluate(lireFiche)).metiers.map((m) => m[0]), ['Actuariat 18', 'IA / Data 12'], 'pas de « Métiers voisins 0 »');
+    assert.deepEqual((await choisir('Premier poste')).metiers.map((m) => m[0]), ['Actuariat 5', 'IA / Data 4', 'Métiers voisins 3']);
+    assert.equal((await choisir('Alternance')).note, 'La saison des alternances commence au printemps.');
+    const vie = await choisir('VIE');
+    assert.equal(vie.note, 'Pas d\'offre en ce moment. Elles s\'afficheront ici dès qu\'un employeur en publie.');
+    assert.deepEqual([vie.nb, vie.bouton, vie.metiers.length], [null, false, 0]);
+    const avant = demandes.length;
+    await choisir('Stage');
+    assert.equal(demandes.length, avant, 'une étape déjà lue n\'est pas redemandée');
   });
 });
 
-test('Pour débuter — « — » quand l\'API tombe, jamais un faux chiffre', async () => {
+test('Carrière — « — » quand l\'API tombe, jamais un faux chiffre, puis nouvel essai', async () => {
   await avecPage(BUREAU, { controle: { pannes: ['/jobs'] } }, async (page) => {
     await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
-    await page.locator('#pour-debuter').scrollIntoViewIfNeeded();
+    await page.locator('#carriere').scrollIntoViewIfNeeded();
     await page.waitForTimeout(1500);
-    const nb = await page.$$eval('#pour-debuter .pd-n', (l) => l.map((e) => e.textContent.trim()));
-    assert.deepEqual(nb, ['—', '—', '—', '—']);
+    const m = await page.evaluate(lireFiche);
+    assert.equal(m.nb, '— offres');
+    assert.deepEqual(m.metiers.map((x) => x[0]), ['Actuariat —', 'IA / Data —', 'Métiers voisins —']);
+    await aide.controler({ reset: true });
+    await page.click('.ca-choix button:text-is("Stage")');
+    await attendreFiche(page);
+    assert.match((await page.evaluate(lireFiche)).nb, /^\d+ offres?$|^null$/);
   });
 });
 
@@ -261,7 +304,7 @@ test('Rythme — seuls les 3 modules outils/data utilisent .panneau, tous align�
         panneaux: [...document.querySelectorAll('main .panneau')].map((p) => p.closest('section')?.id),
         qr: bord('#qui-recrute .panneau'),
         am: bord('#acces-metiers > .env > .panneau'),
-        pq: bord('#pourquoi-et-debuter > .env'),
+        pq: bord('#ce-qui-change > .env'),
         cf: bord('#carte-france > .env'),
         faq: bord('#faq > .env'),
         page: document.documentElement.clientWidth,
@@ -404,8 +447,8 @@ function mesurer() {
   const barres = [...document.querySelectorAll('#qui-recrute .qr-barre')].filter((b) => b.getClientRects().length).map((b) => b.getBoundingClientRect());
   return {
     contrastes: {
-      pdTitre: min('#pour-debuter h2'), pdQuand: min('.pd-quand'), pdNom: min('.pd-nom'), pdNb: min('.pd-nb'),
-      pdDetail: min('.pd-detail'),
+      caTitre: min('#carriere h2'), caIntro: min('#carriere .marge-intro'), caQuestion: min('.ca-question'), caBoutons: min('.ca-choix button'),
+      caQuand: min('.ca-quand'), caN: min('.ca-n'), caMetiers: min('.ca-metiers a'), caVoir: min('.ca-voir'),
       qrTitre: min('#qui-recrute h2'), qrSous: min('#qr-sous'), qrNom: min('.qr-nom'), qrEmp: min('.qr-emp'),
       qrN: min('.qr-n'), alTitre: min('.rg-alerte-texte b'), alResume: min('#rg-resume'),
       alCta: min('.rg-alerte-cta'), alChamp: min('.rg-alerte-champ'),
@@ -424,14 +467,11 @@ for (const [nom, format] of [['bureau 1440 px', BUREAU], ['téléphone 390 px', 
       await avecPage(format, { theme }, async (page) => {
         await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
         await page.evaluate(() => { const b = document.querySelector('#claim-consentement'); if (b) b.remove(); });
-        await page.locator('#pour-debuter').scrollIntoViewIfNeeded();
+        await page.locator('#carriere').scrollIntoViewIfNeeded();
         await page.waitForSelector('#qui-recrute:not([hidden]) .qr-barre', { timeout: 15000 });
-        await page.waitForFunction(() => [...document.querySelectorAll('#pour-debuter .pd-n')]
-          .every((e) => e.textContent.trim() !== '—'), null, { timeout: 15000 });
+        await attendreFiche(page);
         const m = await page.evaluate(mesurer);
         for (const [cle, v] of Object.entries(m.contrastes)) {
-          // Le détail et le numéro d'étape n'existent pas au téléphone (CLAIM-159).
-          if (format === PHONE && cle === 'pdDetail') { assert.equal(v, null, cle); continue; }
           assert.ok(v !== null, `élément « ${cle} » introuvable`);
           assert.ok(v >= 4.5, `contraste « ${cle} » ${v}:1 sous 4,5:1 (${theme})`);
         }

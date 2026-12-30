@@ -1306,9 +1306,160 @@ html[data-theme="nuit"] body {
 </section>
 
 <!-- ═══════════════════════════════════════════════════════════════════════
+     À CHAQUE ÉTAPE DE VOTRE CARRIÈRE (CLAIM-203) : sept choix, du stage au
+     management. Les nombres viennent de l'API (brancherCarriere).
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="prop-carriere" id="carriere" aria-labelledby="titre-carriere">
+  <div class="env ca-grille">
+    <div>
+      <h2 class="marge-titre" id="titre-carriere"><span class="titre-trait">À chaque étape de votre carrière</span></h2>
+      <p class="marge-intro">Du premier stage au management d'une équipe, les offres du moment.</p>
+      <p class="ca-question" id="ca-question">Vous cherchez&nbsp;?</p>
+      <div class="ca-choix" role="group" aria-labelledby="ca-question">
+          <button type="button" aria-pressed="true" aria-controls="ca-1">Stage</button>
+          <button type="button" aria-pressed="false" aria-controls="ca-2">Alternance</button>
+          <button type="button" aria-pressed="false" aria-controls="ca-3">VIE</button>
+          <button type="button" aria-pressed="false" aria-controls="ca-4">Premier poste</button>
+          <button type="button" aria-pressed="false" aria-controls="ca-5">Poste confirmé</button>
+          <button type="button" aria-pressed="false" aria-controls="ca-6">Poste senior</button>
+          <button type="button" aria-pressed="false" aria-controls="ca-7">Management</button>
+      </div>
+    </div>
+    <div class="ca-fiches" aria-live="polite">
+        <div class="ca-fiche" id="ca-1" data-api="contract=stage">
+          <p class="ca-quand">Pendant les études</p>
+          <p class="ca-nb"><span class="ca-n">—</span> <span class="ca-mot">offres</span></p>
+          <div class="ca-barre" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="ca-metiers">
+            <a href="/job-board.html?contrat=stage&amp;specialite=actuariat" data-metier="actuariat">Actuariat <b>—</b></a>
+            <a href="/job-board.html?contrat=stage&amp;specialite=ia_data" data-metier="ia_data">IA / Data <b>—</b></a>
+            <a href="/job-board.html?contrat=stage&amp;specialite=autre" data-metier="autre">Métiers voisins <b>—</b></a>
+          </div>
+          <p class="ca-note" hidden></p>
+          <a class="btn-corail ca-voir" href="/job-board.html?contrat=stage">Voir les stages</a>
+        </div>
+        <div class="ca-fiche" id="ca-2" data-api="contract=alternance" data-peu="La saison des alternances commence au printemps." hidden>
+          <p class="ca-quand">En parallèle des cours</p>
+          <p class="ca-nb"><span class="ca-n">—</span> <span class="ca-mot">offres</span></p>
+          <div class="ca-barre" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="ca-metiers">
+            <a href="/job-board.html?contrat=alternance&amp;specialite=actuariat" data-metier="actuariat">Actuariat <b>—</b></a>
+            <a href="/job-board.html?contrat=alternance&amp;specialite=ia_data" data-metier="ia_data">IA / Data <b>—</b></a>
+            <a href="/job-board.html?contrat=alternance&amp;specialite=autre" data-metier="autre">Métiers voisins <b>—</b></a>
+          </div>
+          <p class="ca-note" hidden></p>
+          <a class="btn-corail ca-voir" href="/job-board.html?contrat=alternance">Voir les alternances</a>
+        </div>
+        <div class="ca-fiche" id="ca-3" data-api="contract=vie" hidden>
+          <p class="ca-quand">Volontariat international, de 6 à 24&nbsp;mois</p>
+          <p class="ca-nb"><span class="ca-n">—</span> <span class="ca-mot">offres</span></p>
+          <div class="ca-barre" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="ca-metiers">
+            <a href="/job-board.html?contrat=vie&amp;specialite=actuariat" data-metier="actuariat">Actuariat <b>—</b></a>
+            <a href="/job-board.html?contrat=vie&amp;specialite=ia_data" data-metier="ia_data">IA / Data <b>—</b></a>
+            <a href="/job-board.html?contrat=vie&amp;specialite=autre" data-metier="autre">Métiers voisins <b>—</b></a>
+          </div>
+          <p class="ca-note" hidden></p>
+          <a class="btn-corail ca-voir" href="/job-board.html?contrat=vie" hidden>Voir les VIE</a>
+        </div>
+        <div class="ca-fiche" id="ca-4" data-api="experience=junior&amp;contract=cdi,cdd,freelance,autre" hidden>
+          <p class="ca-quand">Diplôme en poche, 0 à 2&nbsp;ans d'expérience</p>
+          <p class="ca-nb"><span class="ca-n">—</span> <span class="ca-mot">offres</span></p>
+          <div class="ca-barre" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="ca-metiers">
+            <a href="/job-board.html?experience=junior&amp;contrat=cdi,cdd,freelance,autre&amp;specialite=actuariat" data-metier="actuariat">Actuariat <b>—</b></a>
+            <a href="/job-board.html?experience=junior&amp;contrat=cdi,cdd,freelance,autre&amp;specialite=ia_data" data-metier="ia_data">IA / Data <b>—</b></a>
+            <a href="/job-board.html?experience=junior&amp;contrat=cdi,cdd,freelance,autre&amp;specialite=autre" data-metier="autre">Métiers voisins <b>—</b></a>
+          </div>
+          <p class="ca-note" hidden></p>
+          <a class="btn-corail ca-voir" href="/job-board.html?experience=junior&amp;contrat=cdi,cdd,freelance,autre">Voir les premiers postes</a>
+        </div>
+        <div class="ca-fiche" id="ca-5" data-api="experience=confirmed" hidden>
+          <p class="ca-quand">3 ou 4&nbsp;ans d'expérience</p>
+          <p class="ca-nb"><span class="ca-n">—</span> <span class="ca-mot">offres</span></p>
+          <div class="ca-barre" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="ca-metiers">
+            <a href="/job-board.html?experience=confirmed&amp;specialite=actuariat" data-metier="actuariat">Actuariat <b>—</b></a>
+            <a href="/job-board.html?experience=confirmed&amp;specialite=ia_data" data-metier="ia_data">IA / Data <b>—</b></a>
+            <a href="/job-board.html?experience=confirmed&amp;specialite=autre" data-metier="autre">Métiers voisins <b>—</b></a>
+          </div>
+          <p class="ca-note" hidden></p>
+          <a class="btn-corail ca-voir" href="/job-board.html?experience=confirmed">Voir les postes confirmés</a>
+        </div>
+        <div class="ca-fiche" id="ca-6" data-api="experience=senior" hidden>
+          <p class="ca-quand">5&nbsp;ans d'expérience et plus</p>
+          <p class="ca-nb"><span class="ca-n">—</span> <span class="ca-mot">offres</span></p>
+          <div class="ca-barre" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="ca-metiers">
+            <a href="/job-board.html?experience=senior&amp;specialite=actuariat" data-metier="actuariat">Actuariat <b>—</b></a>
+            <a href="/job-board.html?experience=senior&amp;specialite=ia_data" data-metier="ia_data">IA / Data <b>—</b></a>
+            <a href="/job-board.html?experience=senior&amp;specialite=autre" data-metier="autre">Métiers voisins <b>—</b></a>
+          </div>
+          <p class="ca-note" hidden></p>
+          <a class="btn-corail ca-voir" href="/job-board.html?experience=senior">Voir les postes seniors</a>
+        </div>
+        <div class="ca-fiche" id="ca-7" data-api="experience=lead" hidden>
+          <p class="ca-quand">Encadrer une équipe</p>
+          <p class="ca-nb"><span class="ca-n">—</span> <span class="ca-mot">offres</span></p>
+          <div class="ca-barre" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="ca-metiers">
+            <a href="/job-board.html?experience=lead&amp;specialite=actuariat" data-metier="actuariat">Actuariat <b>—</b></a>
+            <a href="/job-board.html?experience=lead&amp;specialite=ia_data" data-metier="ia_data">IA / Data <b>—</b></a>
+            <a href="/job-board.html?experience=lead&amp;specialite=autre" data-metier="autre">Métiers voisins <b>—</b></a>
+          </div>
+          <p class="ca-note" hidden></p>
+          <a class="btn-corail ca-voir" href="/job-board.html?experience=lead">Voir les postes de management</a>
+        </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     CE QUI CHANGE AVEC CLAIM! (CLAIM-203) : quatre points, sans panneau blanc.
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="prop-marge" id="ce-qui-change" aria-labelledby="titre-change">
+  <div class="env">
+    <h2 class="marge-titre" id="titre-change"><span class="titre-trait">Ce qui change avec Claim!</span></h2>
+    <p class="marge-intro">Des offres prises à la source, sans compte à créer ni CV à déposer.</p>
+    <!-- Le nombre de sources vient de l'API (`sources_tracked`, même réponse que le Relevé du
+         jour) : il n'est jamais écrit en dur. Sans réponse, le tiret d'attente reste. -->
+    <div class="marge-chapitres">
+      <div class="pourquoi-chiffre chapitre-item">
+        <p class="pourquoi-n"><span id="pq-sources" class="attente">—</span></p>
+        <div>
+          <h3>sources relevées une par une</h3>
+          <p>Les sites des employeurs et des cabinets, même ceux que les agrégateurs laissent de côté.</p>
+        </div>
+      </div>
+      <div class="pourquoi-chiffre chapitre-item">
+        <p class="pourquoi-n">7 j/7</p>
+        <div>
+          <h3>un relevé chaque matin</h3>
+          <p>Une offre retirée par l'employeur quitte Claim! le lendemain.</p>
+        </div>
+      </div>
+      <div class="pourquoi-chiffre chapitre-item">
+        <p class="pourquoi-n">2</p>
+        <div>
+          <h3>spécialités, et leurs métiers voisins</h3>
+          <p>Actuariat et IA / Data. Le tri est déjà fait.</p>
+        </div>
+      </div>
+      <div class="pourquoi-chiffre chapitre-item">
+        <p class="pourquoi-n">0</p>
+        <div>
+          <h3>compte, CV ou candidature à nous confier</h3>
+          <p>Vous postulez directement chez l'employeur. Claim! ne reçoit rien de votre dossier.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
      RUPTURE 3A — BANDEAU « ENCRE » INVERSÉ (« Qui est derrière Claim! ? »)
-     Placé après la recherche par métier (CLAIM-181, 26/12/2026) : il coupe la
-     longue suite de sections claires du milieu de page.
+     Il coupe la suite de sections claires du milieu de page (CLAIM-181), après
+     « Ce qui change avec Claim! » depuis le 30/12/2026 (CLAIM-204).
      ═══════════════════════════════════════════════════════════════════════ -->
 <section class="prop-manifeste" aria-labelledby="titre-qui">
   <div class="env">
@@ -1324,92 +1475,6 @@ html[data-theme="nuit"] body {
         <p class="qui-signe">Bonne recherche à vous. Un confrère.</p>
         <p class="sig-role">Un actuaire, passé par la même recherche que vous. Quand vous écrivez, c'est moi qui vous lis et qui vous réponds.</p>
         <a class="sig-lien" href="#contact">Écrire à Claim! →</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════════════════════════════════════════════════════════════════
-     RUPTURE 1 — TITRE, TROIS CHIFFRES CÔTE À CÔTE + RUBAN DE TICKETS (ZÉRO PANNEAU BLANC)
-     Regroupe « Pourquoi Claim! » (#pq-sources) et « Pour débuter » (#pour-debuter)
-     directement sur le papier --champ.
-     ═══════════════════════════════════════════════════════════════════════ -->
-<section class="prop-marge" id="pourquoi-et-debuter" aria-labelledby="titre-pourquoi">
-  <div class="env">
-    <div class="marge-grille">
-      <aside class="marge-rail">
-        <h2 class="marge-titre" id="titre-pourquoi"><span class="titre-trait">Pourquoi Claim!</span></h2>
-        <p class="marge-intro">Tout le métier relevé à la source chaque matin, posé sans détour ni annonces parasites.</p>
-      </aside>
-
-      <div class="pourquoi-corps">
-        <!-- Le nombre vient de l'API (`sources_tracked`, même réponse que le Relevé du jour) :
-             il n'est jamais écrit en dur. Sans réponse, le tiret d'attente reste. -->
-        <div class="marge-chapitres pourquoi-chiffres">
-          <div class="pourquoi-chiffre chapitre-item">
-            <p class="pourquoi-n"><span id="pq-sources" class="attente">—</span></p>
-            <div>
-              <h3>sources relevées une par une</h3>
-              <p>Y compris les sites carrières que les agrégateurs laissent de côté. L'offre d'un assureur régional y figure comme celle d'un grand groupe.</p>
-            </div>
-          </div>
-          <div class="pourquoi-chiffre chapitre-item">
-            <p class="pourquoi-n">7 j/7</p>
-            <div>
-              <h3>un relevé chaque matin</h3>
-              <p>La collecte tourne avant l'ouverture. Une offre retirée par l'employeur quitte Claim! le lendemain, pas dans trois semaines.</p>
-            </div>
-          </div>
-          <div class="pourquoi-chiffre chapitre-item">
-            <p class="pourquoi-n">2</p>
-            <div>
-              <h3>spécialités, et leurs métiers voisins</h3>
-              <p>Actuariat et IA / Data, plus quelques offres en risque, finance et quantitatif. Le tri est fait à la collecte : vous n'avez pas à le refaire à la main.</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Pour débuter (CLAIM-131, ruban de tickets --teal-pale) -->
-        <div class="debuter-ruban" id="pour-debuter" aria-labelledby="titre-debuter">
-          <div class="debuter-entete">
-            <h2 class="titre-trait" id="titre-debuter">Pour débuter</h2>
-            <p>De l'école au premier poste&nbsp;: à chaque étape, les offres du moment.</p>
-          </div>
-          <ol class="pd-parcours tickets-grille">
-            <li><a class="ticket-etape pd-etape" href="/job-board.html?contrat=stage" data-api="contract=stage" data-repartition="oui">
-              <div>
-                <div class="ticket-haut"><span class="pd-quand">Pendant les études</span></div>
-                <span class="pd-nom">Stages</span>
-                <span class="pd-nb"><span class="pd-n">—</span> offres</span>
-              </div>
-              <span class="pd-detail">Stages en actuariat, data et IA.</span>
-            </a></li>
-            <li><a class="ticket-etape pd-etape" href="/job-board.html?contrat=alternance" data-api="contract=alternance" data-repartition="oui" data-peu="La saison des alternances commence au printemps.">
-              <div>
-                <div class="ticket-haut"><span class="pd-quand">En parallèle des cours</span></div>
-                <span class="pd-nom">Alternances</span>
-                <span class="pd-nb"><span class="pd-n">—</span> offres</span>
-              </div>
-              <span class="pd-detail">Apprentissage et contrats de professionnalisation.</span>
-            </a></li>
-            <li><a class="ticket-etape pd-etape" href="/job-board.html?contrat=vie" data-api="contract=vie">
-              <div>
-                <div class="ticket-haut"><span class="pd-quand">Une expérience à l'étranger</span></div>
-                <span class="pd-nom">VIE</span>
-                <span class="pd-nb"><span class="pd-n">—</span> offres</span>
-              </div>
-              <span class="pd-detail">Volontariat international en entreprise, de 6 à 24&nbsp;mois.</span>
-            </a></li>
-            <li><a class="ticket-etape pd-etape" href="/job-board.html?experience=junior" data-api="experience=junior" data-repartition="oui">
-              <div>
-                <div class="ticket-haut"><span class="pd-quand">Diplôme en poche</span></div>
-                <span class="pd-nom">Premiers postes</span>
-                <span class="pd-nb"><span class="pd-n">—</span> offres</span>
-              </div>
-              <span class="pd-detail">Niveau junior, 0 à 3&nbsp;ans d'expérience.</span>
-            </a></li>
-          </ol>
-        </div>
       </div>
     </div>
   </div>
@@ -2172,44 +2237,59 @@ async function chargerOffres(apresReessai) {
   }
 }
 
-// ── Pour débuter (CLAIM-131) ─────────────────────────────────────────────
-// Un appel /jobs?limit=1 par étape (et deux de plus pour la répartition par
-// métier), lancés quand la section approche de l'écran. « — » si l'API tombe.
-function brancherDebuter() {
-  const section = document.getElementById('pour-debuter');
+// ── À chaque étape de votre carrière (CLAIM-203) ─────────────────────────
+// Trois appels /jobs?limit=1 par étape (total, Actuariat, IA / Data), lancés quand la section
+// approche de l'écran pour la première, puis au premier choix des autres. « — » si l'API tombe.
+function brancherCarriere() {
+  const section = document.getElementById('carriere');
   if (!section) return;
   const total = (params) => fetch(`${API_BASE}/jobs?limit=1&per_page=1&page=1&${params}`)
     .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     .then((d) => (d && d.pagination && Number.isFinite(d.pagination.total) ? d.pagination.total : null))
-    .catch((e) => { console.error('[accueil] pour débuter :', e.message); return null; });
+    .catch((e) => { console.error('[accueil] carrière :', e.message); return null; });
   const fr = (n) => n.toLocaleString('fr-FR');
-  const charger = () => {
-    section.querySelectorAll('.pd-etape[data-api]').forEach(async (lien) => {
-      const n = await total(lien.dataset.api);
-      if (n === null) return;
-      // « 0 offre » se lit comme une panne : on le dit en toutes lettres (CLAIM-159).
-      lien.querySelector('.pd-n').textContent = n ? fr(n) : 'Pas d\'offre';
-      lien.querySelector('.pd-nb').lastChild.textContent = n ? (n > 1 ? ' offres' : ' offre') : ' en ce moment';
-      lien.querySelector('.pd-nb').classList.toggle('pd-vide', !n);
-      const detail = lien.querySelector('.pd-detail');
-      if (lien.dataset.peu && n < 10) { detail.textContent = lien.dataset.peu; return; }
-      if (!lien.dataset.repartition || n === 0) return;
-      const [a, i] = await Promise.all([total(`${lien.dataset.api}&specialty=actuariat`),
-                                        total(`${lien.dataset.api}&specialty=ia_data`)]);
-      if (a === null || i === null || a + i === 0) return;
-      // Le détail atteint le total (19/12/2026) : les offres ni Actuariat ni IA / Data sont
-      // comptées en « Métiers voisins ». Espaces insécables : un libellé ne se coupe pas en fin de ligne.
-      const autres = n - a - i;
-      const nb = '\u00a0';
-      detail.textContent = [`Actuariat${nb}${fr(a)}`, `IA${nb}/${nb}Data${nb}${fr(i)}`]
-        .concat(autres > 0 ? [`Métiers${nb}voisins${nb}${fr(autres)}`] : []).join(' · ');
+  const charger = async (fiche) => {
+    if (fiche.dataset.etat) return;
+    fiche.dataset.etat = 'en-cours';
+    const api = fiche.dataset.api;
+    const [n, a, i] = await Promise.all([total(api), total(`${api}&specialty=actuariat`), total(`${api}&specialty=ia_data`)]);
+    // Panne : les tirets restent, et le prochain clic réessaie.
+    if (n === null) { delete fiche.dataset.etat; return; }
+    fiche.dataset.etat = 'pret';
+    const note = fiche.querySelector('.ca-note');
+    fiche.querySelector('.ca-voir').hidden = n === 0;
+    fiche.classList.toggle('ca-vide', n === 0);
+    // « 0 offre » se lit comme une panne : on le dit en toutes lettres (CLAIM-159).
+    if (n === 0) {
+      note.textContent = 'Pas d\'offre en ce moment. Elles s\'afficheront ici dès qu\'un employeur en publie.';
+      note.hidden = false;
+      return;
+    }
+    fiche.querySelector('.ca-n').textContent = fr(n);
+    fiche.querySelector('.ca-mot').textContent = n > 1 ? 'offres' : 'offre';
+    if (fiche.dataset.peu && n < 10) { note.textContent = fiche.dataset.peu; note.hidden = false; }
+    if (a === null || i === null) return;
+    // Le détail atteint le total : les offres ni Actuariat ni IA / Data sont les « Métiers voisins ».
+    const parts = [a, i, Math.max(0, n - a - i)];
+    const liens = fiche.querySelectorAll('.ca-metiers a');
+    fiche.querySelectorAll('.ca-barre i').forEach((barre, k) => {
+      barre.style.flexGrow = parts[k];
+      barre.hidden = liens[k].hidden = parts[k] === 0;
+      liens[k].querySelector('b').textContent = fr(parts[k]);
     });
   };
-  if (!('IntersectionObserver' in window)) { charger(); return; }
+  const boutons = [...section.querySelectorAll('.ca-choix button')];
+  const fiches = boutons.map((b) => document.getElementById(b.getAttribute('aria-controls')));
+  boutons.forEach((bouton, k) => bouton.addEventListener('click', () => {
+    boutons.forEach((b) => b.setAttribute('aria-pressed', String(b === bouton)));
+    fiches.forEach((f, j) => { f.hidden = j !== k; });
+    charger(fiches[k]);
+  }));
+  if (!('IntersectionObserver' in window)) { charger(fiches[0]); return; }
   const obs = new IntersectionObserver((entrees) => {
     if (!entrees.some((e) => e.isIntersecting)) return;
     obs.disconnect();
-    charger();
+    charger(fiches[0]);
   }, { rootMargin: '400px 0px' });
   obs.observe(section);
 }
@@ -2537,7 +2617,7 @@ function brancherRecherche() {
 chargerOffres();
 chargerChiffres();
 brancherRecherche();
-brancherDebuter();
+brancherCarriere();
 brancherVilles();
 brancherAlerteRecherche();
 </script>

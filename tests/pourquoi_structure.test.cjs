@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   « POURQUOI CLAIM! » ET « POUR DÉBUTER » SUR TOUTE LA LARGEUR (CLAIM-158)
+   « CE QUI CHANGE AVEC CLAIM! » : QUATRE POINTS (CLAIM-203)
    ───────────────────────────────────────────────────────────────────────────── */
 'use strict';
 
@@ -10,13 +10,15 @@ const aide = require('./aide-parcours.cjs');
 const BUREAU = { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false };
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
-const TITRES = ['sources relevées une par une', 'un relevé chaque matin', 'spécialités, et leurs métiers voisins'];
+const TITRES = ['sources relevées une par une', 'un relevé chaque matin', 'spécialités, et leurs métiers voisins',
+  'compte, CV ou candidature à nous confier'];
 const TEXTES = [
-  'Y compris les sites carrières que les agrégateurs laissent de côté. L\'offre d\'un assureur régional y figure comme celle d\'un grand groupe.',
-  'La collecte tourne avant l\'ouverture. Une offre retirée par l\'employeur quitte Claim! le lendemain, pas dans trois semaines.',
-  'Actuariat et IA / Data, plus quelques offres en risque, finance et quantitatif. Le tri est fait à la collecte : vous n\'avez pas à le refaire à la main.',
+  'Les sites des employeurs et des cabinets, même ceux que les agrégateurs laissent de côté.',
+  'Une offre retirée par l\'employeur quitte Claim! le lendemain.',
+  'Actuariat et IA / Data. Le tri est déjà fait.',
+  'Vous postulez directement chez l\'employeur. Claim! ne reçoit rien de votre dossier.',
 ];
-const CHIFFRES = ['23', '7 j/7', '2'];
+const CHIFFRES = ['23', '7 j/7', '2', '0'];
 
 async function ouvrir(format, theme) {
   const { ctx, page } = await aide.ouvrirPage(format, { theme });
@@ -28,7 +30,7 @@ async function ouvrir(format, theme) {
 }
 
 function mesurer() {
-  const h2 = [...document.querySelectorAll('h2')].find((e) => e.textContent.trim() === 'Pourquoi Claim!');
+  const h2 = [...document.querySelectorAll('h2')].find((e) => e.textContent.trim() === 'Ce qui change avec Claim!');
   if (!h2) return null;
   const section = h2.closest('section');
   const norm = (t) => t.replace(/\s+/g, ' ').trim();
@@ -51,7 +53,7 @@ function mesurer() {
   };
   const h3 = [...section.querySelectorAll('h3')];
   const points = [...section.querySelectorAll('.pourquoi-chiffre')];
-  const rail = section.querySelector('.marge-rail').getBoundingClientRect();
+  const rail = section.querySelector('.marge-intro').getBoundingClientRect();
   const corps = section.querySelector('.marge-chapitres').getBoundingClientRect();
   return {
     aPanneau: !!section.querySelector('.panneau'),
@@ -59,9 +61,7 @@ function mesurer() {
     paragraphes: points.map((p) => norm(p.querySelector('p:not(.pourquoi-n)').textContent)),
     chiffres: points.map((p) => norm(p.querySelector('.pourquoi-n').textContent)),
     corpsSousRail: corps.top >= rail.bottom - 1,
-    largeur: [corps.width, section.querySelector('.env > .marge-grille').getBoundingClientRect().width].map(Math.round),
-    debuter: (() => { const e = section.querySelector('.debuter-entete'); const h = e.querySelector('h2').getBoundingClientRect();
-      const p = e.querySelector('p').getBoundingClientRect(); return { sous: p.top >= h.bottom - 1, texte: norm(e.querySelector('p').textContent) }; })(),
+    largeur: [corps.width, h2.getBoundingClientRect().width].map(Math.round),
     hauts: points.map((p) => Math.round(p.getBoundingClientRect().top)),
     deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
     contrastes: {
@@ -77,7 +77,7 @@ function mesurer() {
 
 for (const [nom, format] of [['bureau 1440 px', BUREAU], ['téléphone 390 px', PHONE]]) {
   for (const theme of ['jour', 'nuit']) {
-    test(`Pourquoi Claim! — ${nom}, ${theme} : titre puis trois chiffres, sans panneau blanc`, async () => {
+    test(`Ce qui change — ${nom}, ${theme} : titre puis quatre points, sans panneau blanc`, async () => {
       await aide.demarrerServeur();
       await aide.demarrerNavigateur();
       try {
@@ -86,18 +86,16 @@ for (const [nom, format] of [['bureau 1440 px', BUREAU], ['téléphone 390 px', 
           const m = await page.evaluate(mesurer);
           assert.ok(m, 'section introuvable');
           assert.ok(m.feuille, 'assets/accueil-pourquoi.css non chargée');
-          assert.equal(m.aPanneau, false, 'aucun .panneau blanc autour de Pourquoi Claim!');
+          assert.equal(m.aPanneau, false, 'aucun .panneau blanc autour de la section');
           assert.deepEqual(m.h3, TITRES);
           assert.deepEqual(m.paragraphes, TEXTES);
           assert.deepEqual(m.chiffres, CHIFFRES);
           assert.equal(await page.locator('.pourquoi-n .surligne').count(), 0, 'chiffres sans trait (CLAIM-161)');
           assert.equal(m.deborde, false);
-          assert.ok(m.corpsSousRail, 'le titre est au-dessus des trois chiffres');
+          assert.ok(m.corpsSousRail, 'le titre est au-dessus des quatre points');
           assert.equal(m.largeur[0], m.largeur[1], 'les chiffres prennent toute la largeur');
-          if (format === BUREAU) assert.equal(new Set(m.hauts).size, 1, 'trois chiffres côte à côte au bureau');
-          else assert.ok(m.hauts[0] < m.hauts[1] && m.hauts[1] < m.hauts[2], 'chiffres empilés sur téléphone');
-          assert.ok(m.debuter.sous, 'la phrase est sous le titre « Pour débuter »');
-          assert.equal(m.debuter.texte, "De l'école au premier poste : à chaque étape, les offres du moment.");
+          if (format === BUREAU) assert.equal(new Set(m.hauts).size, 1, 'quatre points côte à côte au bureau');
+          else assert.ok(m.hauts.every((h, i) => i === 0 || h > m.hauts[i - 1]), 'chiffres empilés sur téléphone');
           for (const [cle, v] of Object.entries(m.contrastes)) {
             assert.ok(v >= 4.5, `contraste « ${cle} » ${v}:1 sous 4,5:1 (${theme})`);
           }
