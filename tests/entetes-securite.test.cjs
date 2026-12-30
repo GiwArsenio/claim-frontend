@@ -1,10 +1,10 @@
 // CLAIM-72 : en-têtes de sécurité sur toutes les réponses du Worker.
-// CLAIM-135 : CSP en mode rapport seul (Report-Only), jamais bloquante.
+// CLAIM-135 : CSP bloquante depuis le 30/12/2026, HSTS de 6 mois.
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 
 const ATTENDUS = {
-  'strict-transport-security': 'max-age=86400',
+  'strict-transport-security': 'max-age=15552000',
   'x-content-type-options': 'nosniff',
   'x-frame-options': 'SAMEORIGIN',
   'referrer-policy': 'strict-origin-when-cross-origin',
@@ -14,30 +14,30 @@ function verifier(reponse, cas) {
   for (const [nom, valeur] of Object.entries(ATTENDUS)) {
     assert.equal(reponse.headers.get(nom), valeur, `${cas} : ${nom}`);
   }
-  assert.equal(reponse.headers.get('content-security-policy'), null, `${cas} : pas de CSP bloquante`);
-  verifierPolitique(reponse.headers.get('content-security-policy-report-only'), cas);
+  assert.equal(reponse.headers.get('content-security-policy-report-only'), null, `${cas} : plus de rapport seul`);
+  verifierPolitique(reponse.headers.get('content-security-policy'), cas);
 }
 
 // Contenu minimal de la politique : chaque directive porte au moins ces sources.
 const MINIMUM = {
   'default-src': ["'self'"],
-  'script-src': ["'self'", 'https://www.googletagmanager.com', 'https://www.clarity.ms'],
+  'script-src': ["'self'", 'https://www.googletagmanager.com', 'https://www.clarity.ms', 'https://static.cloudflareinsights.com'],
   'style-src': ["'self'"],
   'font-src': ["'self'"],
   'img-src': ["'self'", 'data:', 'https://logos.hunter.io', 'https://www.google.com', 'https://*.gstatic.com'],
-  'connect-src': ["'self'", 'https://claim-api-production-06b3.up.railway.app', 'https://*.google-analytics.com', 'https://*.clarity.ms'],
+  'connect-src': ["'self'", 'https://claim-api-production-06b3.up.railway.app', 'https://*.google-analytics.com', 'https://*.google.com', 'https://*.clarity.ms'],
   'object-src': ["'none'"],
   'frame-ancestors': ["'self'"],
 };
 
 function verifierPolitique(politique, cas) {
-  assert.ok(politique, `${cas} : Content-Security-Policy-Report-Only présente`);
+  assert.ok(politique, `${cas} : Content-Security-Policy présente`);
   const directives = Object.fromEntries(politique.split(';').map((d) => d.trim().split(/\s+/)).map(([n, ...v]) => [n, v]));
   for (const [nom, sources] of Object.entries(MINIMUM)) {
     assert.ok(directives[nom], `${cas} : directive ${nom}`);
     for (const source of sources) assert.ok(directives[nom].includes(source), `${cas} : ${nom} contient ${source}`);
   }
-  // Mode rapport seul sans envoi externe : ni report-uri ni report-to.
+  // Aucun envoi externe : ni report-uri ni report-to.
   assert.ok(!('report-uri' in directives) && !('report-to' in directives), `${cas} : aucun envoi de rapport`);
   // Aucun joker large : pas de « * » seul ni de « https: » seul.
   for (const [nom, sources] of Object.entries(directives)) {
@@ -64,9 +64,9 @@ test("un en-tête déjà posé par une page n'est pas écrasé", async () => {
   assert.equal(r.headers.get('x-frame-options'), 'DENY');
 });
 
-test('la CSP rapport seul ne remplace pas une politique posée par une page', async () => {
+test('la CSP ne remplace pas une politique posée par une page', async () => {
   const { avecEntetesSecurite } = await import('../src/index.js');
-  const r = avecEntetesSecurite(new Response('x', { headers: { 'Content-Security-Policy-Report-Only': "default-src 'none'" } }));
-  assert.equal(r.headers.get('content-security-policy-report-only'), "default-src 'none'");
-  assert.equal(r.headers.get('strict-transport-security'), 'max-age=86400', 'durée HSTS inchangée');
+  const r = avecEntetesSecurite(new Response('x', { headers: { 'Content-Security-Policy': "default-src 'none'" } }));
+  assert.equal(r.headers.get('content-security-policy'), "default-src 'none'");
+  assert.equal(r.headers.get('strict-transport-security'), 'max-age=15552000', 'durée HSTS inchangée');
 });
