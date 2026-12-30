@@ -303,16 +303,16 @@ html[data-theme="nuit"] select.chip {
   .card-fact-value { color: var(--encre-forte); font-size: 12px; font-weight: 600; line-height: 16px; min-width: 0;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card-fact .ic { flex: none; width: 14px; height: 14px; color: var(--gris-icone); }
-  /* Ligne 2 : la spécialité (teal, comme l'ancienne pastille du lieu) puis les compétences (gris), en pastilles. */
+  /* Ligne 2 : le métier (aplat de marque, CLAIM-205) puis les compétences (gris), en pastilles. */
   .etq { display: block; flex: 0 1 auto; min-width: 0; max-width: 100%; padding: 2px 8px; border: 1px solid transparent; border-radius: var(--r-s);
     font-size: 12px; font-weight: 600; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .etq[hidden] { display: none; }
   .etq--plus { flex: none; background: var(--surface); border-color: var(--bord-carte); color: var(--teal-texte); }
   .card-fact--plus .card-fact-value { color: var(--teal-texte); font-weight: 700; }
-  .etq--spec { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
+  .etq--spec { background: var(--pastille-metier); border-color: var(--pastille-metier); color: var(--blanc); }
   .etq--comp { background: var(--surface-2); border-color: var(--bord-carte); color: var(--encre-forte); }
-  /* Business : le vert clair des anciennes pastilles d'avantages (CLAIM-140, 18/12/2026). */
-  .etq--branche { background: var(--vert-clair); border-color: var(--vert-bord); color: var(--vert-texte); }
+  /* Business : la version claire de la couleur du métier (CLAIM-205, 30/12/2026). */
+  .etq--branche { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
   .oc .ctags { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
   .ctags-l { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
   /* Le pied : les étiquettes et la date. La date se range à droite des étiquettes
@@ -1105,13 +1105,11 @@ html[data-theme="nuit"] body {
 <div class="hero">
   <div class="env hero-grille">
    <div class="hero-texte">
-    <h1>Toutes les offres en <em>actuariat</em>, <em>data</em> et <em>IA</em> <span class="h1-fin">dans l'<span class="surligne">assurance.</span></span></h1>
+    <h1><span class="h1-debut"><span>Votre métier,</span> <span>et rien d'autre&nbsp;:</span></span> <em>actuariat</em>, <em>data</em> et <em>IA</em> <span class="h1-fin">dans l'<span class="surligne">assurance.</span></span></h1>
     <p class="sub">
-      Chaque matin, Claim! relève les offres directement sur les sites carrières de
-      <strong id="chiffre-sources"><span aria-hidden="true" style="visibility:hidden">00 </span>employeurs</strong>
-      (assureurs, mutuelles, réassureurs, cabinets de conseil…).
-      Vous n'avez rien à trier : tout ce qui est
-      ici relève de votre métier.
+      Fini les trente onglets. Créé par un actuaire, Claim! relève chaque matin
+      <strong id="chiffre-sources"><span aria-hidden="true" style="visibility:hidden">000&nbsp;</span>sources</strong>
+      et réunit les offres au même endroit.
     </p>
 
         <form class="sbar" action="/job-board.html" method="get">
@@ -1524,9 +1522,8 @@ html[data-theme="nuit"] body {
         <a class="fr-photo" id="fr-photo" href="/job-board.html?lieu=paris">
           <!-- Photo : Jacob Diehl, Unsplash (assets/villes/PROVENANCE.json). -->
           <img src="/assets/villes/paris.jpg" alt="" aria-hidden="true" width="1000" height="667" loading="lazy" decoding="async">
-          <span class="fr-photo-texte"><b class="fr-n" id="fr-paris-n"></b> <span id="fr-paris-mot"></span></span>
+          <span class="fr-photo-texte"><b class="fr-n" id="fr-paris-n"></b> <span id="fr-paris-mot"></span><span class="fr-eco" id="fr-paris-eco"></span></span>
         </a>
-        <p class="fr-eco" id="fr-paris-eco"></p>
       </div>
       <div class="fr-zone" id="fr-idf"></div>
       <div class="fr-zone fr-regions" id="fr-regions"></div>
@@ -2091,7 +2088,7 @@ async function chargerChiffres() {
   }
 
   if (stats.sources_tracked) {
-    document.getElementById('chiffre-sources').textContent = `${stats.sources_tracked} employeurs`;
+    document.getElementById('chiffre-sources').textContent = `${stats.sources_tracked}\u00a0sources`;
   }
 
 
@@ -2449,7 +2446,7 @@ function brancherVilles() {
       dessinerZone(document.getElementById('fr-idf'), d.ile_de_france, 'en Île-de-France, hors Paris', 'Autres communes');
       dessinerZone(document.getElementById('fr-regions'), d.regions, 'dans les autres régions', 'Autres villes');
       const n = Number(d.unlocated) || 0;
-      document.getElementById('fr-note').textContent = 'Les villes comptent aussi leurs communes voisines.'
+      document.getElementById('fr-note').innerHTML = '<b>À noter&nbsp;:</b> les villes comptent aussi leurs communes voisines.'
         + (n ? ` ${fr(n)} ${n > 1 ? "offres n'indiquent" : "offre n'indique"} pas de lieu précis.` : '');
       section.hidden = false;
     })

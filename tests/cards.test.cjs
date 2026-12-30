@@ -159,8 +159,8 @@ assert.ok(!html.includes('.card-fact::before { display: none; }') && !html.inclu
 assert.ok(html.includes('.cm-l { display: flex; flex-wrap: wrap;') && html.includes('.ctags-l { display: flex; flex-wrap: wrap;'), 'infos et pastilles : une rangee qui se replie (CLAIM-140)');
 // T05 : aucun texte lisible ne descend sous 11 px ; T10 : les anciennes étiquettes ne reviennent pas.
 assert.ok(html.includes('.etq { display: block;') && html.includes('font-size: 12px; font-weight: 600; line-height: 16px;'));
-assert.ok(html.includes('.etq--spec { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }') && html.includes('.etq--comp { background: var(--surface-2); border-color: var(--bord-carte);'));
-assert.ok(html.includes('.etq--branche { background: var(--vert-clair); border-color: var(--vert-bord); color: var(--vert-texte); }'), 'business : vert clair (CLAIM-140)');
+assert.ok(html.includes('.etq--spec { background: var(--pastille-metier); border-color: var(--pastille-metier); color: var(--blanc); }') && html.includes('.etq--comp { background: var(--surface-2); border-color: var(--bord-carte);'));
+assert.ok(html.includes('.etq--branche { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }'), 'business : la couleur du métier, en clair (CLAIM-205)');
 assert.ok(!/\.tag\s*\{/.test(html) && !/\.tm\s*\{/.test(html) && !/\.tn\s*\{/.test(html) && !/\.ccomp\s*\{/.test(html),
   'les anciennes etiquettes (.tag, .tm, .tn, .ccomp) ne reviennent pas');
 

@@ -70,7 +70,7 @@ test('Partout en France', async (t) => {
             autres: !!document.querySelector('#fr-idf li:nth-child(3) a'), part: document.querySelectorAll('#fr-part i').length,
             boutons: [...document.querySelectorAll('.fr-plus')].filter((b) => b.getClientRects().length).length };
         });
-        assert.equal(m.paris, '173 offres à Paris');
+        assert.equal(m.paris, '173 offres à Paris Sièges & Réassurance', 'la pastille est dans la photo (CLAIM-205)');
         assert.equal(m.eco, 'Sièges & Réassurance');
         assert.equal(m.idf, '193 offres en Île-de-France, hors Paris');
         assert.equal(m.reg, '94 offres dans les autres régions');
@@ -83,6 +83,7 @@ test('Partout en France', async (t) => {
         assert.equal(m.lyon, 'Lyon <b>Mutuelles</b> 19');
         assert.doesNotMatch(m.tout, /AXA|Covéa|SCOR|Groupama|Piège/, 'aucun nom d\'employeur (CLAIM-159)');
         assert.equal(m.injecte, 0, 'une pastille ne devient jamais du HTML');
+        assert.match(m.note, /^À noter : les villes comptent/);
         assert.match(m.note, /17 offres n'indiquent pas de lieu précis\.$/);
         assert.equal(m.part, 3);
         assert.equal(m.boutons, 0, 'au bureau, tout est affiché');
@@ -96,10 +97,12 @@ test('Partout en France', async (t) => {
       try {
         const m = await page.evaluate(() => {
           const r = (s) => document.querySelector(s).getBoundingClientRect();
-          return { h: r('#fr-photo').height, vide: r('.fr-trois').bottom - r('#fr-paris-eco').bottom };
+          return { h: r('#fr-photo').height, vide: r('.fr-trois').bottom - r('#fr-photo').bottom,
+            haut: r('#fr-paris-n').top - r('#fr-photo').top, gauche: r('#fr-paris-n').left - r('#fr-photo').left };
         });
         assert.ok(m.h > 640, `la liste d'essai doit être longue (photo de ${m.h} px)`);
         assert.ok(Math.abs(m.vide) <= 2, `vide de ${m.vide} px sous la photo`);
+        assert.ok(m.haut < 20 && Math.abs(m.gauche - 12) <= 1, `chiffre en haut de la photo, à 12 px du bord (${m.haut}, ${m.gauche})`);
       } finally { await ctx.close(); }
     });
 

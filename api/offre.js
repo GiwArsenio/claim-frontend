@@ -495,8 +495,8 @@ ${societe.logo_url
  .pastille { display:inline-block !important; width:fit-content; max-width:100%; padding:3px 10px; border:1px solid var(--bord-carte); border-radius:var(--r-m); background:var(--surface-2); font-size:.75rem; font-weight:600; color:var(--encre-forte); overflow-wrap:anywhere; white-space:normal; line-height:1.4; }
  .pastille-ville { background:var(--teal-clair); border-color:var(--teal-bord); color:var(--teal-texte); }
  .pastille-salaire { background:var(--vert-clair); border-color:var(--vert-bord); color:var(--vert-texte); }
- .pastille-specialite { background:var(--teal-clair); border-color:var(--teal-bord); color:var(--teal-texte); }
- .pastille-branche { background:var(--vert-clair); border-color:var(--vert-bord); color:var(--vert-texte); }
+ .pastille-specialite { background:var(--pastille-metier); border-color:var(--pastille-metier); color:var(--blanc); }
+ .pastille-branche { background:var(--teal-clair); border-color:var(--teal-bord); color:var(--teal-texte); }
  /* Haut de fiche (CLAIM-140) : lignes limitées (assets/cartes-lignes.js), le reste derrière « +X ». */
  .faits-offre > [hidden], .pastilles > [hidden] { display:none !important; }
  .plus-fait { appearance:none; border:0; background:none; cursor:pointer; font:inherit; font-size:.875rem; font-weight:700; color:var(--teal-texte); padding:0 .25rem; min-height:24px; }

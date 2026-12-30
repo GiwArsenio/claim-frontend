@@ -246,12 +246,13 @@ html[data-theme="nuit"] .fr-part .fr-p1 { background: #2a6f78; }
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(transparent 40%, rgba(0,0,0,.72));
+  /* Au bureau, le chiffre et sa pastille sont en haut de la photo (CLAIM-205). */
+  background: linear-gradient(rgba(0,0,0,.66), rgba(0,0,0,.45) 14%, transparent 36%);
 }
 .fr-photo-texte {
   position: absolute;
-  left: 1.2rem;
-  bottom: 1rem;
+  left: 12px;
+  top: 6px;
   z-index: 1;
   font-weight: 700;
 }
@@ -262,8 +263,8 @@ html[data-theme="nuit"] .fr-part .fr-p1 { background: #2a6f78; }
   line-height: 1.05;
   letter-spacing: -.02em;
 }
-.fr-photo .fr-n { margin-right: .4rem; }
-.fr-paris > .fr-eco { margin: .8rem 0 0; }
+.fr-photo .fr-n { display: inline-block; margin: 3px .4rem 0 0; }
+.fr-photo .fr-eco { margin-top: .2rem; }
 .fr-titre {
   margin: 0;
   font-size: 1rem;
@@ -608,6 +609,8 @@ html[data-theme="nuit"] .sig-lien {
   .pourquoi-n { font-size: 2rem; }
   .pourquoi-chiffre.chapitre-item h3 { margin-top: .2rem; }
   .fr-photo { flex: none; height: 170px; min-height: 0; }
+  .fr-photo-texte { top: auto; bottom: 12px; }
+  .fr-photo::after { background: linear-gradient(transparent 20%, rgba(0,0,0,.72) 75%); }
   .fr-pliee li:nth-child(n+4) { display: none; }
   .fr-plus { display: block; }
   .prop-registre .tete { flex-direction: column; align-items: flex-start; gap: .4rem; }
