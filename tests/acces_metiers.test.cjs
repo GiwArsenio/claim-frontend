@@ -3,7 +3,7 @@
 
    Décidée par le propriétaire sur maquette le 15/12/2026 (« amélioration 1 » :
    le résultat en haut, à côté de la phrase). Ce fichier tient :
-     • la place de la section (juste avant « Pour débuter », CLAIM-131) ;
+     • la place de la section (avant « Ce qui change avec Claim! », CLAIM-203) ;
      • les choix : 2 métiers, 4 business (dont « Tous »), et les expertises du
        métier choisi, identiques à celles du filtre de job-board.html ;
      • la phrase, le lien du bouton et le nombre d'offres suivent les choix ;

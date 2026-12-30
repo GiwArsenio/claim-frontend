@@ -5,10 +5,9 @@
    #acces-metiers, #qui-recrute) conservent leur conteneur .panneau blanc.
    Toutes les autres sections de contenu adoptent trois registres distincts :
 
-     1. La Marge Indexée + Tickets (#pourquoi-et-debuter) :
-        « Pourquoi Claim! » (filet haut encre + rail sticky numéroté) et
-        « Pour débuter » (ruban de 4 tickets teintés --teal-pale) posés
-        directement sur le papier --champ, sans .panneau.
+     1. « Ce qui change avec Claim! » (#ce-qui-change) : quatre points posés sur
+        le papier --champ ; « À chaque étape de votre carrière » (#carriere) :
+        sept choix sur une bande --corail-pale pleine largeur (CLAIM-203).
      2. Le Grand Registre Tabulaire (#carte-france) :
         bandeau pleine largeur sur --surface-liste avec filtres par branche
         et table de cotation des bassins d'assurance.
@@ -20,30 +19,21 @@
    Règles du dépôt tenues ici :
      • aucune couleur ni rayon en dur : uniquement les jetons de assets/theme.css ;
      • contraste >= 4,5:1 de jour comme de nuit ;
-     • préservation des hooks JS (#pq-sources, #pour-debuter .pd-etape[data-api], #contact).
+     • préservation des hooks JS (#pq-sources, #carriere .ca-fiche[data-api], #contact).
    ───────────────────────────────────────────────────────────────────────────── */
 
 /* Police de titrage regroupée (tests/identite_marque.test.cjs) */
-.marge-titre, .pourquoi-n, .debuter-entete h2,
-.ticket-etape .pd-nom, .ticket-etape .pd-nb,
+.marge-titre, .pourquoi-n, .ca-n,
 .manifeste-guillemet, .manifeste-texte h2, .manifeste-citation, .qui-signe,
 .colophon-contact h2 {
   font-family: var(--police-titre);
 }
 
-/* ── 1. LA MARGE INDEXÉE + RUBAN DE TICKETS (« Pourquoi Claim! » + « Pour débuter ») ── */
+/* ── 1. « CE QUI CHANGE AVEC CLAIM! » ET « À CHAQUE ÉTAPE DE VOTRE CARRIÈRE » ── */
 .prop-marge {
   background: var(--champ);
   padding: 2.75rem 0 3.25rem;
   border-top: 1px solid var(--bord);
-  border-bottom: 1px solid var(--bord);
-}
-.marge-grille {
-  border-top: 2px solid var(--encre);
-  padding-top: 2rem;
-}
-.marge-rail {
-  margin-bottom: 1.6rem;
 }
 .marge-titre {
   font-size: 1.375rem;
@@ -58,8 +48,9 @@
 }
 .marge-chapitres {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2.75rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.5rem;
+  margin-top: 1.6rem;
 }
 .pourquoi-chiffre.chapitre-item {
   background: transparent;
@@ -89,113 +80,115 @@
   max-width: 60ch;
 }
 
-/* Ruban « Pour débuter » en 4 tickets teintés --teal-pale */
-.debuter-ruban {
-  margin-top: 2.6rem;
+/* Bande « À chaque étape de votre carrière » */
+.prop-carriere {
+  background: var(--corail-pale);
+  padding: 2.75rem 0 3.25rem;
 }
-.debuter-entete {
-  margin-bottom: 1rem;
-}
-.debuter-entete h2 {
-  font-size: 1.25rem;
-  margin: 0;
-}
-.debuter-entete p {
-  margin: .35rem 0 0;
-  font-size: .9375rem;
-  color: var(--gris);
-}
-.pd-parcours.tickets-grille {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.ca-grille {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .65rem;
-  position: static;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 4.5rem;
+  align-items: center;
 }
-.pd-parcours.tickets-grille::before {
-  display: none;
+/* Le trait habituel se perdrait sur ce fond : même corail, plus soutenu. */
+.prop-carriere .titre-trait {
+  --corail-surligne: color-mix(in srgb, var(--corail) 42%, var(--corail-pale));
 }
-.pd-parcours.tickets-grille > li {
+.prop-carriere .marge-intro { color: var(--gris-texte); }
+.ca-question {
+  margin: 1.4rem 0 .6rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.ca-choix {
   display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
 }
-.ticket-etape.pd-etape {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  text-align: left;
-  justify-content: space-between;
-  width: 100%;
-  gap: .35rem;
-  padding: .9rem .95rem;
-  background: var(--teal-pale);
-  border: 1px solid var(--teal-bord);
-  border-left: 3px solid var(--teal);
+.ca-choix button {
+  appearance: none;
+  min-height: 46px;
+  padding: 0 1.05rem;
+  border: 1px solid color-mix(in srgb, var(--corail-vif) 60%, var(--corail-pale));
   border-radius: var(--r-m);
+  background: transparent;
   color: var(--encre);
-  text-decoration: none;
-  transition: background var(--duree) ease, border-color var(--duree) ease;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
 }
-.ticket-etape.pd-etape:hover {
-  background: var(--teal-survol-element);
+.ca-choix button:hover { background: color-mix(in srgb, var(--corail) 14%, var(--corail-pale)); }
+.ca-choix button[aria-pressed="true"] {
+  background: var(--teal-fond);
   border-color: var(--teal);
-  text-decoration: none;
+  color: var(--blanc);
 }
-.ticket-etape.pd-etape:focus-visible {
-  outline: 3px solid var(--teal-vif);
+.ca-choix button:focus-visible,
+.ca-metiers a:focus-visible {
+  outline: 3px solid var(--teal);
   outline-offset: 2px;
 }
-.ticket-haut {
-  display: flex;
+/* Les sept fiches occupent la même case : la page ne saute pas d'un choix à l'autre. */
+.ca-fiches {
+  display: grid;
+  min-height: 17.5rem;
   align-items: center;
-  justify-content: space-between;
-  gap: .4rem;
-  margin-bottom: .25rem;
 }
-.ticket-haut .pd-quand {
-  font-size: .75rem;
-  font-weight: 800;
-  letter-spacing: .05em;
-  text-transform: uppercase;
-  color: var(--teal-texte);
-}
-.ticket-etape .pd-nom {
+.ca-fiche { grid-area: 1 / 1; min-width: 0; }
+.ca-fiche[hidden] {
   display: block;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--encre-forte);
-  line-height: 1.25;
+  visibility: hidden;
 }
-.ticket-etape .pd-nb {
-  display: inline-block;
-  align-self: flex-start;
-  margin-top: .15rem;
-  padding: 0;
-  background: transparent;
-  border-radius: 0;
-  font-size: 1.5rem;
+.ca-quand { margin: 0; font-weight: 700; }
+.ca-nb { margin: 0 0 .7rem; font-weight: 700; }
+.ca-n {
+  font-size: 4.5rem;
   font-weight: 800;
-  color: var(--encre-forte);
-  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  letter-spacing: -.02em;
+  margin-right: .3rem;
+  color: var(--teal);
 }
-.ticket-etape .pd-detail {
-  margin-top: .35rem;
-  padding-top: .45rem;
-  border-top: 1px dashed var(--teal-bord);
-  font-size: .75rem;
-  line-height: 1.45;
-  color: var(--gris-texte);
+.ca-barre {
+  display: flex;
+  gap: 3px;
+  height: 14px;
+  background: var(--corail-bord);
 }
-
-.ticket-etape .pd-nb.pd-vide {
-  font-family: inherit;
-  font-size: .875rem;
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--gris-texte);
+.ca-fiche[data-etat="pret"] .ca-barre { background: none; }
+.ca-barre i { flex: 0 1 0; }
+.ca-fiche[data-etat="pret"] .ca-barre i { min-width: 5px; }
+.ca-barre i[hidden], .ca-metiers a[hidden], .ca-note[hidden], .btn-corail.ca-voir[hidden] { display: none; }
+.ca-barre i:nth-child(1), .ca-metiers a:nth-child(1)::before { background: var(--teal); }
+.ca-barre i:nth-child(2), .ca-metiers a:nth-child(2)::before { background: var(--corail); }
+.ca-barre i:nth-child(3), .ca-metiers a:nth-child(3)::before { background: var(--gris-doux); }
+.ca-metiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: .3rem 0 .8rem;
 }
+.ca-metiers a {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  color: var(--encre);
+  text-decoration: none;
+}
+.ca-metiers a:hover { text-decoration: underline; }
+.ca-metiers a::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+}
+.ca-note { margin: 0 0 .9rem; color: var(--gris-texte); }
+.btn-corail.ca-voir { justify-content: center; min-height: 46px; font-size: 1rem; }
+.ca-vide .ca-nb, .ca-vide .ca-barre, .ca-vide .ca-metiers { display: none; }
+.ca-vide .ca-note { margin: .5rem 0 0; }
 
 /* ── 2. « PARTOUT EN FRANCE » (CLAIM-158) : Paris, Île-de-France, autres régions ── */
 .prop-registre {
@@ -602,27 +595,30 @@ html[data-theme="nuit"] .sig-lien {
     gap: 1.6rem;
   }
   /* Téléphone (CLAIM-159) : le chiffre à gauche, son texte à droite. */
-  .marge-chapitres { gap: 1rem; }
+  .marge-chapitres { gap: .75rem; margin-top: 1.2rem; }
   .pourquoi-chiffre.chapitre-item {
     display: grid;
     grid-template-columns: 6.4rem minmax(0, 1fr);
     column-gap: .9rem;
     align-items: start;
-    padding-bottom: 1rem;
+    padding-bottom: .75rem;
     border-bottom: 1px solid var(--bord-fort);
   }
+  .pourquoi-chiffre.chapitre-item:last-child { padding-bottom: 0; border-bottom: 0; }
   .pourquoi-n { font-size: 2rem; }
   .pourquoi-chiffre.chapitre-item h3 { margin-top: .2rem; }
   .fr-photo { flex: none; height: 170px; min-height: 0; }
   .fr-pliee li:nth-child(n+4) { display: none; }
   .fr-plus { display: block; }
   .prop-registre .tete { flex-direction: column; align-items: flex-start; gap: .4rem; }
-  .pd-parcours.tickets-grille {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .ticket-etape.pd-etape { padding: .7rem .75rem; }
-  .ticket-etape .pd-detail { display: none; }
-  .ticket-etape .pd-nb:not(.pd-vide) { font-size: 1.25rem; }
+  .prop-marge, .prop-carriere { padding: 2.25rem 0 2rem; }
+  .ca-grille { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+  .ca-fiches { align-items: start; min-height: 18rem; }
+  .ca-choix { gap: .5rem; }
+  .ca-choix button { flex: 1 1 auto; padding: 0 .7rem; }
+  .ca-n { font-size: 3.5rem; }
+  .ca-metiers { gap: 0 1.1rem; font-size: .9375rem; }
+  .btn-corail.ca-voir:not([hidden]) { display: flex; }
   .manifeste-grille {
     grid-template-columns: 1fr;
     gap: 1.2rem;
@@ -655,7 +651,6 @@ html[data-theme="nuit"] .sig-lien {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ticket-etape.pd-etape,
   .btn-corail {
     transition: none;
   }
