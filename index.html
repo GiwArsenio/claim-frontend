@@ -1306,72 +1306,6 @@ html[data-theme="nuit"] body {
 </section>
 
 <!-- ═══════════════════════════════════════════════════════════════════════
-     RUPTURE 3A — BANDEAU « ENCRE » INVERSÉ (« Qui est derrière Claim! ? »)
-     Placé après la recherche par métier (CLAIM-181, 26/12/2026) : il coupe la
-     longue suite de sections claires du milieu de page.
-     ═══════════════════════════════════════════════════════════════════════ -->
-<section class="prop-manifeste" aria-labelledby="titre-qui">
-  <div class="env">
-    <div class="manifeste-grille">
-      <div class="manifeste-guillemet" aria-hidden="true">«</div>
-      <div class="manifeste-texte">
-        <h2 id="titre-qui">Qui est derrière Claim! ?</h2>
-        <p class="manifeste-citation">Je suis actuaire. Chercher un poste dans notre métier, c'était ouvrir trente onglets&nbsp;: un site carrières par assureur, des sites généralistes où l'actuariat se perd entre deux annonces de développeur, et des offres encore affichées des semaines après avoir été pourvues.</p>
-        <p class="manifeste-suite">J'ai fini par construire le relevé que j'aurais voulu trouver&nbsp;: tout le métier, rien que le métier, remis à jour chaque matin.</p>
-      </div>
-      <div class="manifeste-signature">
-        <div class="qui-avatar" aria-hidden="true"><span class="logo-c">C!</span></div>
-        <p class="qui-signe">Bonne recherche à vous. Un confrère.</p>
-        <p class="sig-role">Un actuaire, passé par la même recherche que vous. Quand vous écrivez, c'est moi qui vous lis et qui vous réponds.</p>
-        <a class="sig-lien" href="#contact">Écrire à Claim! →</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════════════════════════════════════════════════════════════════
-     CE QUI CHANGE AVEC CLAIM! (CLAIM-203) : quatre points, sans panneau blanc.
-     ═══════════════════════════════════════════════════════════════════════ -->
-<section class="prop-marge" id="ce-qui-change" aria-labelledby="titre-change">
-  <div class="env">
-    <h2 class="marge-titre" id="titre-change"><span class="titre-trait">Ce qui change avec Claim!</span></h2>
-    <p class="marge-intro">Des offres prises à la source, sans compte à créer ni CV à déposer.</p>
-    <!-- Le nombre de sources vient de l'API (`sources_tracked`, même réponse que le Relevé du
-         jour) : il n'est jamais écrit en dur. Sans réponse, le tiret d'attente reste. -->
-    <div class="marge-chapitres">
-      <div class="pourquoi-chiffre chapitre-item">
-        <p class="pourquoi-n"><span id="pq-sources" class="attente">—</span></p>
-        <div>
-          <h3>sources relevées une par une</h3>
-          <p>Les sites des employeurs et des cabinets, même ceux que les agrégateurs laissent de côté.</p>
-        </div>
-      </div>
-      <div class="pourquoi-chiffre chapitre-item">
-        <p class="pourquoi-n">7 j/7</p>
-        <div>
-          <h3>un relevé chaque matin</h3>
-          <p>Une offre retirée par l'employeur quitte Claim! le lendemain.</p>
-        </div>
-      </div>
-      <div class="pourquoi-chiffre chapitre-item">
-        <p class="pourquoi-n">2</p>
-        <div>
-          <h3>spécialités, et leurs métiers voisins</h3>
-          <p>Actuariat et IA / Data. Le tri est déjà fait.</p>
-        </div>
-      </div>
-      <div class="pourquoi-chiffre chapitre-item">
-        <p class="pourquoi-n">0</p>
-        <div>
-          <h3>compte, CV ou candidature à nous confier</h3>
-          <p>Vous postulez directement chez l'employeur. Claim! ne reçoit rien de votre dossier.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════════════════════════════════════════════════════════════════
      À CHAQUE ÉTAPE DE VOTRE CARRIÈRE (CLAIM-203) : sept choix, du stage au
      management. Les nombres viennent de l'API (brancherCarriere).
      ═══════════════════════════════════════════════════════════════════════ -->
@@ -1476,6 +1410,72 @@ html[data-theme="nuit"] body {
           <p class="ca-note" hidden></p>
           <a class="btn-corail ca-voir" href="/job-board.html?experience=lead">Voir les postes de management</a>
         </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     CE QUI CHANGE AVEC CLAIM! (CLAIM-203) : quatre points, sans panneau blanc.
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="prop-marge" id="ce-qui-change" aria-labelledby="titre-change">
+  <div class="env">
+    <h2 class="marge-titre" id="titre-change"><span class="titre-trait">Ce qui change avec Claim!</span></h2>
+    <p class="marge-intro">Des offres prises à la source, sans compte à créer ni CV à déposer.</p>
+    <!-- Le nombre de sources vient de l'API (`sources_tracked`, même réponse que le Relevé du
+         jour) : il n'est jamais écrit en dur. Sans réponse, le tiret d'attente reste. -->
+    <div class="marge-chapitres">
+      <div class="pourquoi-chiffre chapitre-item">
+        <p class="pourquoi-n"><span id="pq-sources" class="attente">—</span></p>
+        <div>
+          <h3>sources relevées une par une</h3>
+          <p>Les sites des employeurs et des cabinets, même ceux que les agrégateurs laissent de côté.</p>
+        </div>
+      </div>
+      <div class="pourquoi-chiffre chapitre-item">
+        <p class="pourquoi-n">7 j/7</p>
+        <div>
+          <h3>un relevé chaque matin</h3>
+          <p>Une offre retirée par l'employeur quitte Claim! le lendemain.</p>
+        </div>
+      </div>
+      <div class="pourquoi-chiffre chapitre-item">
+        <p class="pourquoi-n">2</p>
+        <div>
+          <h3>spécialités, et leurs métiers voisins</h3>
+          <p>Actuariat et IA / Data. Le tri est déjà fait.</p>
+        </div>
+      </div>
+      <div class="pourquoi-chiffre chapitre-item">
+        <p class="pourquoi-n">0</p>
+        <div>
+          <h3>compte, CV ou candidature à nous confier</h3>
+          <p>Vous postulez directement chez l'employeur. Claim! ne reçoit rien de votre dossier.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     RUPTURE 3A — BANDEAU « ENCRE » INVERSÉ (« Qui est derrière Claim! ? »)
+     Il coupe la suite de sections claires du milieu de page (CLAIM-181), après
+     « Ce qui change avec Claim! » depuis le 30/12/2026 (CLAIM-204).
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="prop-manifeste" aria-labelledby="titre-qui">
+  <div class="env">
+    <div class="manifeste-grille">
+      <div class="manifeste-guillemet" aria-hidden="true">«</div>
+      <div class="manifeste-texte">
+        <h2 id="titre-qui">Qui est derrière Claim! ?</h2>
+        <p class="manifeste-citation">Je suis actuaire. Chercher un poste dans notre métier, c'était ouvrir trente onglets&nbsp;: un site carrières par assureur, des sites généralistes où l'actuariat se perd entre deux annonces de développeur, et des offres encore affichées des semaines après avoir été pourvues.</p>
+        <p class="manifeste-suite">J'ai fini par construire le relevé que j'aurais voulu trouver&nbsp;: tout le métier, rien que le métier, remis à jour chaque matin.</p>
+      </div>
+      <div class="manifeste-signature">
+        <div class="qui-avatar" aria-hidden="true"><span class="logo-c">C!</span></div>
+        <p class="qui-signe">Bonne recherche à vous. Un confrère.</p>
+        <p class="sig-role">Un actuaire, passé par la même recherche que vous. Quand vous écrivez, c'est moi qui vous lis et qui vous réponds.</p>
+        <a class="sig-lien" href="#contact">Écrire à Claim! →</a>
+      </div>
     </div>
   </div>
 </section>
