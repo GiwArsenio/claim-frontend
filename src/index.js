@@ -15,30 +15,36 @@ export const ORIGINE_MARCHE = 'https://claimyourjob.com';
 const redirect = (path, search = '') => Response.redirect(`${ORIGINE_MARCHE}${path}${search}`, 301);
 const sansMarche = path => path === '/fr' ? '/' : path.startsWith('/fr/') ? path.slice(3) : path;
 
-// Politique de contenu en mode RAPPORT SEUL (CLAIM-135, 17/12/2026) : le
-// navigateur signale dans la console ce qu'elle bloquerait, sans rien bloquer.
-// Pas de report-uri : aucun envoi vers un service externe. Liste établie en
-// recensant ce que chargent les pages (*.html, assets/, src/pages/) :
+// Politique de contenu BLOQUANTE (CLAIM-135, 30/12/2026 ; en rapport seul depuis
+// le 17/12/2026) : le navigateur refuse tout contenu venu d'une adresse absente
+// de cette liste. Avant d'ajouter un service, un logo ou un script externe au
+// site, ajouter son adresse ici : sinon il ne se charge pas.
+// Pas de report-uri : aucun envoi vers un service externe. La liste recense ce
+// que chargent les pages (*.html, assets/, src/pages/) :
 //  - API Claim! (Railway) : connect-src ;
-//  - Google Analytics 4 (gtag, après accord) : googletagmanager + google-analytics ;
+//  - Google Analytics 4 : liste de Google « sans fonctions publicitaires »
+//    (developers.google.com/tag-platform/security/guides/csp) ;
 //  - Microsoft Clarity (après accord) : *.clarity.ms, c.bing.com ;
+//  - Cloudflare Web Analytics : script que Cloudflare ajoute lui-même aux pages
+//    (absent du dépôt) ; ses mesures partent vers /cdn-cgi/rum, donc 'self' ;
 //  - logos : logos.hunter.io, favicons Google (www.google.com/s2 redirige vers
 //    *.gstatic.com), un logo fourni par mutuelledesmotards.fr, logos/ local ;
 //  - polices auto-hébergées (assets/polices) : font-src 'self'.
-// DETTE : 'unsafe-inline' pour les scripts (blocs <script> et attributs
-// onclick… dans les pages) et pour les styles (balises <style>, attributs
-// style=). Le retirer demande de sortir ces scripts dans des fichiers ou de
-// poser des empreintes (hash) ; à faire avant de rendre la politique bloquante.
+// DETTE : 'unsafe-inline' reste permis pour les scripts (blocs <script> et
+// attributs onclick… dans les pages) et pour les styles. La politique n'arrête
+// donc pas un script écrit directement dans la page ; elle l'empêche de charger
+// un fichier ou d'envoyer des données (fetch, image, formulaire) ailleurs.
 export const POLITIQUE_CONTENU = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms"
+    + ' https://static.cloudflareinsights.com',
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
   "img-src 'self' data: https://logos.hunter.io https://www.google.com https://*.gstatic.com"
     + ' https://www.mutuelledesmotards.fr https://www.googletagmanager.com https://*.google-analytics.com'
     + ' https://*.clarity.ms https://c.bing.com',
   "connect-src 'self' https://claim-api-production-06b3.up.railway.app https://*.google-analytics.com"
-    + ' https://*.analytics.google.com https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com',
+    + ' https://*.google.com https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com',
   "frame-src 'none'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -47,15 +53,15 @@ export const POLITIQUE_CONTENU = [
 ].join('; ');
 
 // En-têtes de sécurité ajoutés à toutes les réponses (CLAIM-72, 17/12/2026).
-// HSTS d'abord court (1 jour), sans sous-domaines ni préchargement : on
-// l'allonge une fois vérifié. La CSP n'est posée qu'en mode rapport seul
-// (CLAIM-135) : aucune ressource n'est bloquée.
+// HSTS : 6 mois (CLAIM-135, 30/12/2026), après deux semaines à 1 jour. Sans
+// sous-domaines ni préchargement. Pour revenir en arrière, servir max-age=0 :
+// chaque navigateur l'oublie à sa visite suivante.
 export const ENTETES_SECURITE = {
-  'Strict-Transport-Security': 'max-age=86400',
+  'Strict-Transport-Security': 'max-age=15552000',
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'SAMEORIGIN',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Content-Security-Policy-Report-Only': POLITIQUE_CONTENU,
+  'Content-Security-Policy': POLITIQUE_CONTENU,
 };
 
 export function avecEntetesSecurite(reponse) {

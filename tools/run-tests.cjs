@@ -132,6 +132,8 @@ const FAMILLES = {
     'tests/adresse_recherche_navigateur.test.cjs',
     'tests/accessibilite-a02.test.cjs',
     'tests/migration-navigateur.test.cjs',
+    // CLAIM-135 : la politique de contenu bloque l'imprévu sans rien casser.
+    'tests/politique_contenu_navigateur.test.cjs',
     'tests/affichage-a05.test.cjs',
     'tests/captures-a06.test.cjs',
     'tests/chrome-a08.test.cjs',
