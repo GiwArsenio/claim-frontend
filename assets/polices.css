@@ -77,3 +77,30 @@
   font-display: swap;
   src: url('/assets/polices/Fraunces-latin-variable.woff2') format('woff2');
 }
+
+/* Police d'attente aux proportions de Fraunces (CLAIM-205), comme pour Inter.
+   Sans elle, le titre de l'accueil s'affichait un instant sur 4 lignes au lieu
+   de 3 et la page sautait. Times New Roman gras est présent sur Windows, macOS
+   et iOS ; Liberation Serif, sous Linux, a les mêmes largeurs. Valeurs mesurées
+   sur les titres du site : Fraunces est 14 % plus large en graisse 700, 16 % en
+   800 ; hauteurs de Fraunces (0,978 et 0,255) divisées par ce rapport. */
+@font-face {
+  font-family: 'Fraunces Fallback';
+  font-style: normal;
+  font-weight: 600 700;
+  src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT'), local('Liberation Serif Bold');
+  size-adjust: 114%;
+  ascent-override: 85.8%;
+  descent-override: 22.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Fraunces Fallback';
+  font-style: normal;
+  font-weight: 800 900;
+  src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT'), local('Liberation Serif Bold');
+  size-adjust: 116%;
+  ascent-override: 84.3%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}

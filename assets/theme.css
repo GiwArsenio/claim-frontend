@@ -144,7 +144,7 @@
      de la courbe des nouvelles offres (--corail-vif). Décision du propriétaire
      du 08/12/2026 ; nuance #d9542f choisie sur maquette. */
   --corail: #d9542f;          /* aplat décoratif, jamais porteur de texte seul */
-  --police-titre: 'Fraunces', 'Iowan Old Style', Georgia, 'Times New Roman', serif; /* grands titres seulement */
+  --police-titre: 'Fraunces', 'Fraunces Fallback', 'Iowan Old Style', Georgia, 'Times New Roman', serif; /* grands titres seulement */
   --corail-surligne: #ffc9b8; /* trait de surlignage derrière un mot sombre */
   --corail-pale: #ffe6dc;     /* fond d'étiquette */
   --corail-bord: #f3c3b1;
