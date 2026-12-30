@@ -416,16 +416,16 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 .card-fact-value { color: var(--encre-forte); font-size: 12px; font-weight: 600; line-height: 16px; min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-fact .ic { flex: none; width: 14px; height: 14px; color: var(--gris-icone); }
-/* Ligne 2 : la spécialité (teal, comme l'ancienne pastille du lieu) puis les compétences (gris), en pastilles. */
+/* Ligne 2 : le métier (aplat de marque, CLAIM-205) puis les compétences (gris), en pastilles. */
 .etq { display: block; flex: 0 1 auto; min-width: 0; max-width: 100%; padding: 2px 8px; border: 1px solid transparent; border-radius: var(--r-s);
   font-size: 12px; font-weight: 600; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .etq[hidden] { display: none; }
 .etq--plus { flex: none; background: var(--surface); border-color: var(--bord-carte); color: var(--teal-texte); }
 .card-fact--plus .card-fact-value { color: var(--teal-texte); font-weight: 700; }
-.etq--spec { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
+.etq--spec { background: var(--pastille-metier); border-color: var(--pastille-metier); color: var(--blanc); }
 .etq--comp { background: var(--surface-2); border-color: var(--bord-carte); color: var(--encre-forte); }
-/* Business : le vert clair des anciennes pastilles d'avantages (CLAIM-140, 18/12/2026). */
-.etq--branche { background: var(--vert-clair); border-color: var(--vert-bord); color: var(--vert-texte); }
+/* Business : la version claire de la couleur du métier (CLAIM-205, 30/12/2026). */
+.etq--branche { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
 .cmi { display: flex; align-items: center; gap: 3px; font-size: .75rem; color: var(--gris); font-weight: 600; }
 .ctags { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 .ctags-l { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
@@ -594,8 +594,8 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
   overflow-wrap: anywhere; white-space: normal; line-height: 1.4; }
 .pastille-ville { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
 .pastille-salaire { background: var(--vert-clair); border-color: var(--vert-bord); color: var(--vert-texte); }
-.pastille-specialite { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
-.pastille-branche { background: var(--vert-clair); border-color: var(--vert-bord); color: var(--vert-texte); }
+.pastille-specialite { background: var(--pastille-metier); border-color: var(--pastille-metier); color: var(--blanc); }
+.pastille-branche { background: var(--teal-clair); border-color: var(--teal-bord); color: var(--teal-texte); }
 /* Haut de fiche (CLAIM-140) : lignes limitées (assets/cartes-lignes.js), le reste derrière « +X »,
    un bouton qui montre tout. */
 .faits-offre > [hidden], .pastilles > [hidden] { display: none !important; }

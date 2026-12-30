@@ -17,7 +17,11 @@
 }
 html[data-theme="nuit"] .hero { --plan-fond: #06303a; }
 
-.hero h1 { color: var(--blanc); font-size: clamp(2.1rem, 4.3vw, 3.5rem); }
+.hero h1 { color: var(--blanc); font-size: clamp(2.1rem, 4vw, 3.25rem); }
+/* « Votre métier, et rien d'autre : » tient sur sa ligne, ou se coupe après la
+   virgule, jamais entre « rien » et « d'autre » (CLAIM-205). */
+.hero h1 .h1-debut, .hero h1 .h1-fin { display: block; }
+.hero h1 .h1-debut span { white-space: nowrap; }
 .hero h1 em { color: var(--plan-clair); }
 .hero h1 .surligne::before { background: var(--corail); }
 .hero .sub { color: #e2f0f3; }
@@ -60,4 +64,5 @@ html[data-theme="nuit"] .hero { --plan-fond: #06303a; }
 @media (max-width: 768px) {
   .hero { padding: 2.2rem 0 2rem; }
   .hero h1 { font-size: 2.05rem; }
+  .hero h1 .h1-debut span { display: block; }
 }

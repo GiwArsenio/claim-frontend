@@ -172,7 +172,7 @@ test('grille 5 — accueil : phrase d\'introduction courte et bouton d\'appel au
         sbar: getComputedStyle(document.querySelector('.hero .sbar')).display,
         cta: cta.textContent.trim(), href: cta.getAttribute('href'), h: r.height, l: r.left, r: r.right, vw: innerWidth };
     });
-    assert.ok(/mutuelles/.test(t.texte) && /Chaque matin, Claim! relève les offres directement sur les sites carrières de/.test(t.texte) && /relève de votre métier\.$/.test(t.texte), `phrase complète attendue (${t.texte})`);
+    assert.ok(/^Fini les trente onglets\. Créé par un actuaire, Claim! relève chaque matin/.test(t.texte) && /sources et réunit les offres au même endroit\.$/.test(t.texte), `phrase complète attendue (${t.texte})`);
     assert.equal(t.sbar, 'none', 'pas de barre de recherche au téléphone');
     assert.equal(t.cta, 'Découvrez les offres du jour');
     assert.match(t.href, /job-board\.html$/);
@@ -184,7 +184,7 @@ test('grille 5 — accueil : phrase d\'introduction courte et bouton d\'appel au
       long: document.querySelector('.hero .sub').innerText,
       sbar: getComputedStyle(document.querySelector('.hero .sbar')).display,
       cta: getComputedStyle(document.querySelector('#cta-offres')).display }));
-    assert.ok(/mutuelles/.test(b.long), 'au bureau, le texte complet reste');
+    assert.ok(/au même endroit/.test(b.long), 'au bureau, le texte complet reste');
     assert.notEqual(b.sbar, 'none', 'au bureau, la barre de recherche reste');
     assert.equal(b.cta, 'none', 'pas de bouton d\'appel au bureau');
     await bureau.ctx.close();

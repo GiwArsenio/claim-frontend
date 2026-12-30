@@ -4,7 +4,7 @@
    Une carte (accueil `.oc`, board `.jc`) a deux blocs (assets/cartes-lignes.js) :
      • les INFOS, sans pastille : lieu, contrat, expérience, salaire, télétravail,
        puis chaque avantage (un élément par avantage) ;
-     • les PASTILLES : le métier (teal), le business (vert clair), les expertises
+     • les PASTILLES : le métier (aplat teal), le business (teal clair), les expertises
        (gris). Plus de « +Package », plus d'outils repérés dans le texte.
    Lignes au plus : téléphone (≤ 768 px) 2 d'infos et 2 de pastilles ; ordinateur
    1 d'infos et 2 de pastilles. Le reste est dans « +X » (en dernier), dont le titre
@@ -73,9 +73,8 @@ function lireCartes(sel) {
     trait: jeton('background-color', 'var(--bord-carte)'),
     bordGris: jeton('border-top-color', 'var(--bord-carte)'),
     rayon: jeton('border-top-left-radius', 'var(--r-s)'),
-    vert: jeton('background-color', 'var(--vert-clair)'),
-    vertBord: jeton('border-top-color', 'var(--vert-bord)'),
-    vertTexte: jeton('color', 'var(--vert-texte)'),
+    metier: jeton('background-color', 'var(--pastille-metier)'),
+    metierTexte: jeton('color', 'var(--blanc)'),
     surface: jeton('background-color', 'var(--surface)'),
   };
   // Lignes occupées par des éléments (centres verticaux groupés).
@@ -281,7 +280,7 @@ function verifier(quoi, lecture, largeur) {
       vu.traits++;
     });
 
-    // ── PASTILLES : métier (teal), business (vert), expertises (gris), puis « +X » ──
+    // ── PASTILLES : métier (aplat teal), business (teal clair), expertises (gris), puis « +X » ──
     const spec = c.pastilles.filter((p) => /etq--spec/.test(p.classe));
     const plus = c.pastilles.filter((p) => /etq--plus/.test(p.classe));
     const genre = (p) => (/etq--spec/.test(p.classe) ? 0 : /etq--branche/.test(p.classe) ? 1 : /etq--expertise/.test(p.classe) ? 2 : /etq--plus/.test(p.classe) ? 3 : -1);
@@ -310,13 +309,13 @@ function verifier(quoi, lecture, largeur) {
       assert.equal(p.icones, 0, `${t} : pas d'icône dans une pastille`);
       const g = genre(p);
       if (g === 0) {
-        assert.equal(p.fond, ref.teal, `${t} : métier sur fond teal`);
+        assert.equal(p.fond, ref.metier, `${t} : métier sur l'aplat de marque`);
+        assert.equal(p.bordureCouleur, ref.metier, `${t} : bordure du même ton`);
+        assert.equal(p.couleur, ref.metierTexte, `${t} : texte blanc`);
+      } else if (g === 1) {
+        assert.equal(p.fond, ref.teal, `${t} : business sur fond teal clair`);
         assert.equal(p.bordureCouleur, ref.tealBord, `${t} : bordure teal`);
         assert.equal(p.couleur, ref.tealTexte, `${t} : texte teal`);
-      } else if (g === 1) {
-        assert.equal(p.fond, ref.vert, `${t} : business sur fond vert clair`);
-        assert.equal(p.bordureCouleur, ref.vertBord, `${t} : bordure verte`);
-        assert.equal(p.couleur, ref.vertTexte, `${t} : texte vert`);
         vu.branche++;
       } else if (g === 2) {
         assert.equal(p.fond, ref.gris, `${t} : expertise sur fond gris`);

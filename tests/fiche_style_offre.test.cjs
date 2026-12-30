@@ -21,6 +21,7 @@ const VARIABLES = {
   '--surface-liste': '#e9eef1', '--bord-carte': '#d5dfe3', '--champ': '#f3f4f5',
   '--encre-forte': '#24363d', '--gris-doux': '#6c797c', '--gris-icone': '#65747c',
   '--vert-clair': '#f2f8f2', '--vert-bord': '#cfe6cf', '--vert-texte': '#2d5a2d',
+  '--pastille-metier': '#006876', '--blanc': '#fff',
   '--cyan-clair': '#a1efff', '--cyan-texte': '#004e59',
   '--orange-clair': '#ffdcc2', '--orange-texte': '#6d3a00',
   // Grandeurs : la comparaison porte aussi sur la largeur de la colonne.
@@ -56,7 +57,7 @@ function proprietes(source, selecteur) {
 }
 
 // ── Pastilles : mêmes valeurs des deux côtés ──
-for (const selecteur of ['.pastille', '.pastille-ville', '.pastille-salaire', '.pastille-specialite']) {
+for (const selecteur of ['.pastille', '.pastille-ville', '.pastille-salaire', '.pastille-specialite', '.pastille-branche']) {
   const attendues = proprietes(modele, selecteur);
   assert.ok(attendues.length >= 3, `${selecteur} doit déclarer au moins ses couleurs`);
   for (const propriete of attendues) {

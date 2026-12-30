@@ -108,6 +108,7 @@
   /* ── Marque ── */
   --teal: #006876;           /* texte de marque : liens, accents */
   --teal-fond: #006876;      /* aplat de marque : en-têtes, boutons pleins */
+  --pastille-metier: #006876; /* pastille du métier, texte blanc (CLAIM-205) */
   --teal-fonce: #005a66;     /* survol d'un aplat */
   /* Le survol d'un aplat de marque reste un APLAT : il s'eclaircit, mais
      ne devient jamais clair au point de porter du texte blanc
@@ -309,6 +310,7 @@ html[data-theme="nuit"] {
   --teal: #4fb3c2;
   --teal-fond: #0b2f36;
   --teal-fonce: #14454e;
+  --pastille-metier: #14454e;
   /* Un aplat de marque reste un aplat. Le survol eclaircit la surface,
      il ne la transforme pas en aplat clair : du texte blanc sur
      #7fd4e0 ne se lisait plus du tout. */

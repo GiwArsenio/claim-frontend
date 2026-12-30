@@ -117,7 +117,7 @@ for (const theme of ['jour', 'nuit']) {
                    theme: document.documentElement.getAttribute('data-theme') };
         });
         if (theme === 'nuit') assert.equal(h1.theme, 'nuit', 'le thème nuit n\'est pas appliqué');
-        assert.equal(h1.texte, "Toutes les offres en actuariat, data et IA dans l'assurance.");
+        assert.equal(h1.texte.replace(/\s+/g, ' '), "Votre métier, et rien d'autre : actuariat, data et IA dans l'assurance.");
         assert.deepEqual(h1.mots.map((m) => m.texte), ['actuariat', 'data', 'IA']);
         for (const m of h1.mots) {
           assert.equal(m.couleur, h1.teal, `« ${m.texte} » n'est pas en bleu clair (${theme})`);
@@ -189,7 +189,7 @@ test('T12 — le panneau montre les valeurs de /stats/published, sans prendre la
       assert.deepEqual(ids, [], 'des identifiants du bandeau ont disparu');
 
       /* Et le texte d'introduction reprend le nombre d'employeurs. */
-      assert.match(await page.locator('#chiffre-sources').innerText(), /^\d+ employeurs$/);
+      assert.match(await page.locator('#chiffre-sources').innerText(), /^\d+\ssources$/);
     } finally {
       await ctx.close();
     }
@@ -425,7 +425,7 @@ test('T12 — au chargement normal, le hero ne bouge pas quand les chiffres arri
         }));
         assert.equal(r.offres, String(TOTAL), 'les chiffres ne sont pas arrivés');
         assert.ok(r.premiere, 'aucune mesure avant l\'arrivée des chiffres');
-        assert.ok(!/^00 /.test(r.texte) && /^\d+ employeurs$/.test(r.texte), `le sous-titre n'a pas reçu son chiffre (${r.texte})`);
+        assert.ok(!/^000/.test(r.texte) && /^\d+\ssources$/.test(r.texte), `le sous-titre n'a pas reçu son chiffre (${r.texte})`);
         for (const nom of Object.keys(r.premiere)) {
           const d = r.fin[nom].haut - r.premiere[nom].haut;
           const h = r.fin[nom].hauteur - r.premiere[nom].hauteur;
