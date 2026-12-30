@@ -66,3 +66,9 @@ html[data-theme="nuit"] .hero { --plan-fond: #06303a; }
   .hero h1 { font-size: 2.05rem; }
   .hero h1 .h1-debut span { display: block; }
 }
+@media (max-width: 392px) {
+  /* Le texte fait 4 lignes en Inter, mais 3 avec certaines polices d'attente
+     (« actuaire, » tient à 2 px près) : sa hauteur est réservée, la page ne
+     saute pas (CLAIM-205, 0,174 mesuré en CI). */
+  .hero .sub { min-height: 4lh; }
+}
