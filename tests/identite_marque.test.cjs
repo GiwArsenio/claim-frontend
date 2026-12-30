@@ -18,6 +18,9 @@ assert.ok(fs.statSync(path.join(__dirname, '../assets/polices/Fraunces-latin-var
 assert.ok(fs.existsSync(path.join(__dirname, '../assets/polices/Fraunces-LICENSE.txt')), 'licence');
 assert.ok(lire('assets/polices.css').includes("font-family: 'Fraunces'"));
 assert.ok(lire('assets/theme.css').includes('--police-titre:'));
+// Police d'attente aux mêmes proportions : le titre ne change pas de nombre de lignes (CLAIM-205)
+assert.match(lire('assets/theme.css'), /--police-titre: 'Fraunces', 'Fraunces Fallback'/);
+assert.equal((lire('assets/polices.css').match(/font-family: 'Fraunces Fallback';[^}]*size-adjust: 11[46]%/g) || []).length, 2);
 const accueil = lire('index.html');
 assert.ok(accueil.includes('.hero h1 { font-family: var(--police-titre)'), 'le titre de l\'accueil est en Fraunces');
 assert.ok(accueil.includes('Fraunces-latin-variable.woff2" as="font"'), 'préchargée sur l\'accueil');

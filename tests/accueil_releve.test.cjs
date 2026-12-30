@@ -475,7 +475,7 @@ test('T12 — le remplacement de la police de secours par Inter décale le hero 
           inter: document.fonts.check('16px Inter'),
         }));
         assert.ok(fin.inter, 'Inter devrait être arrivée (le test attend 2,5 s, la police est retardée de 0,8 s)');
-        assert.ok(fin.decalages < 0.1, `décalage du hero au remplacement de la police : ${fin.decalages}`);
+        assert.ok(fin.decalages < 0.1, `décalage du hero au remplacement de la police : ${fin.decalages} (${format.viewport.width} px)`);
       } finally {
         await ctx.close();
       }
