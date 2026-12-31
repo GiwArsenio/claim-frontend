@@ -111,7 +111,7 @@ test('CLAIM-149 — boutons de l\'offre au téléphone', async (t) => {
         } finally { await ctx.close(); }
       });
 
-      for (const largeur of [769, 959, 960, 1199, 1200, 1280, 1920]) {
+      for (const largeur of [769, 979, 980, 1199, 1200, 1280, 1920]) {
         const aCote = e.nom === 'page' || largeur >= 1200;
         await t.test(`${e.nom}, ordinateur ${largeur} px : ${aCote ? 'Postuler au-dessus d\'Alerte et Partager' : 'sous les pastilles'} (CLAIM-206)`, async () => {
           const { ctx, page } = await ouvrir(e, largeur);
@@ -131,14 +131,16 @@ test('CLAIM-149 — boutons de l\'offre au téléphone', async (t) => {
               return { titre: r('.dtitle, .tete-offre h1'), pastilles: r('.fiche-haut .pastilles') };
             });
             if (aCote) {
-              assert.ok(Math.abs(postuler.l - 184) < 1 && Math.abs(postuler.x - alerte.x) < 1 && Math.abs(postuler.droite - m.partage.droite) < 1, 'les deux boutons du bas font la largeur de Postuler');
+              /* 184 px ; davantage seulement si la police du système l'exige. */
+              assert.ok(postuler.l > 183 && postuler.l < 230, `largeur du bloc : ${postuler.l}`);
+              assert.ok(Math.abs(postuler.x - alerte.x) < 1 && Math.abs(postuler.droite - m.partage.droite) < 1, 'les deux boutons du bas font la largeur de Postuler');
               assert.ok(alerte.y >= postuler.bas, 'Postuler au-dessus');
               assert.ok(p.titre.droite <= postuler.x, 'le titre ne passe pas sous les boutons');
               assert.ok(p.pastilles.y >= alerte.bas, 'les pastilles sous les boutons');
               assert.ok(Math.abs(p.pastilles.droite - postuler.droite) < 1, 'les pastilles ont toute la largeur');
             } else {
-              assert.ok(Math.abs(postuler.l - 184) < 1, 'Postuler garde sa largeur');
-              assert.equal(Math.abs(postuler.y - alerte.y) < 1, largeur >= 960, 'sur une ligne dès que les trois tiennent');
+              assert.ok(postuler.l > 160 && postuler.l < 230, `largeur de Postuler : ${postuler.l}`);
+              assert.equal(Math.abs(postuler.y - alerte.y) < 1, largeur >= 980, 'sur une ligne dès que les trois tiennent');
               assert.ok(postuler.y >= p.pastilles.bas, 'sous les pastilles');
               assert.ok(m.partage.droite <= p.pastilles.droite + 1, 'dans la fiche');
             }
@@ -174,6 +176,29 @@ test('CLAIM-149 — boutons de l\'offre au téléphone', async (t) => {
           tout.lignes.slice(0, -1).forEach((l, i) => assert.ok(l.droite + tout.ecart + tout.lignes[i + 1].premiere > tout.bord, `ligne ${i + 1} pas remplie : ${JSON.stringify(tout)}`));
         } finally { await ctx.close(); }
       });
+    }
+
+    /* Les boutons s'écrivent dans la police du système : chez GitHub (31/12/2026), plus
+       large, Alerte et Partager n'avaient plus la même largeur. DejaVu Sans rejoue ce cas partout. */
+    for (const e of ENDROITS) {
+      for (const largeur of e.nom === 'page' ? [769, 1280] : [769, 980, 1199, 1200]) {
+        await t.test(`${e.nom}, ordinateur ${largeur} px : une police système large agrandit les boutons (CLAIM-206)`, async () => {
+          const { ctx, page } = await ouvrir(e, largeur);
+          try {
+            const r = await page.evaluate(() => {
+              const f = new CSSStyleSheet(); f.replaceSync('.bap, .bsh { font-family: "DejaVu Sans", Verdana, sans-serif !important; }');
+              document.adoptedStyleSheets = [...document.adoptedStyleSheets, f];
+              const b = (x) => document.querySelector(x).getBoundingClientRect();
+              return { deborde: [...document.querySelectorAll('.dact-zone .bap, .dact-zone .bsh')].filter((x) => x.scrollWidth > x.clientWidth).map((x) => x.textContent.trim()),
+                alerte: b('.bal').width, partage: b('.dact-zone > .bsh').width, droite: b('.dact-zone > .bsh').right,
+                bord: b('.d-entete, .tete-offre').right };
+            });
+            assert.deepEqual(r.deborde, [], JSON.stringify(r));
+            assert.ok(Math.abs(r.partage - r.alerte) < 1, `parts égales : ${JSON.stringify(r)}`);
+            assert.ok(r.droite <= r.bord, `dans la fiche : ${JSON.stringify(r)}`);
+          } finally { await ctx.close(); }
+        });
+      }
     }
 
     await t.test('les boutons flottants gardent leurs gestes et leur mesure', async () => {
