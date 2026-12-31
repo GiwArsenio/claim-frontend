@@ -1,5 +1,5 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   BOUTONS D'UNE OFFRE AU TÉLÉPHONE (CLAIM-149, décision du 22/12/2026)
+   BOUTONS D'UNE OFFRE (CLAIM-149, 22/12/2026 ; ordinateur : CLAIM-206, 31/12/2026)
 
    Même source pour les deux endroits où une offre se lit : la page /offre/{slug}
    (api/offre.js) et le volet de la page des offres (job-board.html).
@@ -10,17 +10,45 @@
        « flotte », posée par assets/boutons-offre.js). Ce sont les MÊMES boutons,
        déplacés : jamais de doublon, et la mesure des clics ne change pas ;
      - Partager est un symbole en haut à droite de la fiche.
-   Sur ordinateur, les trois boutons gardent leur place et leur libellé.
+   Sur ordinateur (CLAIM-206) :
+     - un bloc de 184 px à droite du titre : Postuler sur toute la largeur, Alerte
+       et Partager dessous, à parts égales ;
+     - les pastilles passent sous le bloc, sur toute la largeur de la fiche : elles
+       remplissent chaque ligne avant de passer à la suivante ;
+     - volet de la page des offres sous 1200 px : la place manque à côté du titre,
+       les boutons passent sous les pastilles.
    ───────────────────────────────────────────────────────────────────────────── */
 .dact-zone { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1.6rem; }
-.dact-zone > .bsh .ic { display: none; }
 .bal .lib-tel { display: none; }
 
 @media (min-width: 769px) {
-  .dact-zone .dact { display: contents; }
-  .d-entete .dact-zone { flex-shrink: 0; flex-wrap: nowrap; margin-bottom: 0; }
-  .enveloppe > .dact-zone { margin-top: -.4rem; }
-  .enveloppe .bal .ic { display: none; }
+  /* « contents » : dans le volet, titre, employeur, infos et pastilles deviennent les
+     cases de la grille du bloc figé, comme ils le sont déjà sur la page /offre.
+     La 4e rangée absorbe le surplus de hauteur des boutons : le texte garde son pas. */
+  .d-entete, .tete-offre { display: grid; grid-template-columns: minmax(0, 1fr) 184px;
+    grid-template-rows: auto auto auto 1fr auto; gap: 0 1.5rem; }
+  .d-entete-corps, .dact-zone .dact { display: contents; }
+  .fiche-haut .pastilles { grid-column: 1 / -1; grid-row: 5; }
+
+  .dact-zone { grid-column: 2; grid-row: 1 / 5; align-self: start; margin-bottom: .8rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .dact-zone .bap { grid-column: 1 / -1; }
+  .dact-zone .bap, .dact-zone .bsh { box-sizing: border-box; height: 40px; min-height: 0;
+    padding: 0 .25rem; justify-content: center; }
+  .dact-zone .bsh { gap: .3rem; font-size: .8125rem; }
+  .dact-zone .bsh .ic { flex: none; width: 14px; height: 14px; }
+}
+/* Volet étroit : les boutons passent sous les pastilles ; sur une ligne dès que les
+   trois y tiennent (960 px), sinon dans le même bloc empilé. */
+@media (min-width: 769px) and (max-width: 1199px) {
+  .d-entete { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .d-entete .pastilles, .d-entete .dact-zone { grid-column: 1; grid-row: auto; }
+  .d-entete .pastilles { margin-bottom: .9rem; }
+  .d-entete .dact-zone { grid-template-columns: 89px 89px; }
+}
+@media (min-width: 960px) and (max-width: 1199px) {
+  .d-entete .dact-zone { grid-template-columns: 184px 89px 89px; }
+  .d-entete .dact-zone .bap { grid-column: auto; }
 }
 
 @media (max-width: 768px) {

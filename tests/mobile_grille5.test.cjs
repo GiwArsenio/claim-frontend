@@ -172,7 +172,7 @@ test('grille 5 — accueil : phrase d\'introduction courte et bouton d\'appel au
         sbar: getComputedStyle(document.querySelector('.hero .sbar')).display,
         cta: cta.textContent.trim(), href: cta.getAttribute('href'), h: r.height, l: r.left, r: r.right, vw: innerWidth };
     });
-    assert.ok(/^Fini les trente onglets\. Créé par un actuaire, Claim! relève chaque matin/.test(t.texte) && /sources et réunit les offres au même endroit\.$/.test(t.texte), `phrase complète attendue (${t.texte})`);
+    assert.ok(/^Fini les trente onglets\. Créé par un actuaire, Claim! relève chaque matin/.test(t.texte) && /sources et réunit les offres d'emploi au même endroit\.$/.test(t.texte), `phrase complète attendue (${t.texte})`);
     assert.equal(t.sbar, 'none', 'pas de barre de recherche au téléphone');
     assert.equal(t.cta, 'Découvrez les offres du jour');
     assert.match(t.href, /job-board\.html$/);
