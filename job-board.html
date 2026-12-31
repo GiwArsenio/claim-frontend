@@ -1227,14 +1227,8 @@ html[data-theme="nuit"] .clogo.fond-logo.logo-inversable img { filter: invert(1)
     padding: .35rem 1.25rem .5rem;
     background: var(--surface);
     transition: box-shadow .2s ease;
-    /* Les gestes se placent à droite du sujet : le titre garde la main. */
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
+    /* La place du titre, des pastilles et des boutons : assets/boutons-offre.css. */
   }
-  .d-entete-corps { flex: 1; min-width: 0; }
-  .d-entete .dact { flex-shrink: 0; margin-bottom: 0; }
   /* Une fois collé, le bloc se détache du texte qui passe dessous : sans
      cette démarcation, il se fond dans la page (relevé à l'inspection). */
   body.entete-collee .d-entete { box-shadow: 0 8px 12px -10px rgba(0,0,0,.28); }

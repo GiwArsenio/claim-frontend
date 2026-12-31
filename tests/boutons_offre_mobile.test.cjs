@@ -1,7 +1,9 @@
 /* CLAIM-149 (22/12/2026) — Postuler et Créer une alerte au téléphone.
    Aux deux endroits où une offre se lit (page /offre/{slug}, volet du board) :
    côte à côte en haut, flottants quand ils sortent par le haut, jamais en
-   double ; Partager en symbole en haut ; ordinateur inchangé. */
+   double ; Partager en symbole en haut.
+   Ordinateur (CLAIM-206, 31/12/2026) : Postuler au-dessus d'Alerte et Partager,
+   pastilles sur toute la largeur. */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -109,18 +111,94 @@ test('CLAIM-149 — boutons de l\'offre au téléphone', async (t) => {
         } finally { await ctx.close(); }
       });
 
-      await t.test(`${e.nom}, ordinateur : trois boutons, rien ne flotte`, async () => {
+      for (const largeur of [769, 979, 980, 1199, 1200, 1280, 1920]) {
+        const aCote = e.nom === 'page' || largeur >= 1200;
+        await t.test(`${e.nom}, ordinateur ${largeur} px : ${aCote ? 'Postuler au-dessus d\'Alerte et Partager' : 'sous les pastilles'} (CLAIM-206)`, async () => {
+          const { ctx, page } = await ouvrir(e, largeur);
+          try {
+            /* Les offres de test n'ont pas toutes des pastilles. */
+            await page.evaluate(() => { document.querySelector('.fiche-haut .pastilles').innerHTML = '<span class="pastille">Actuariat</span><span class="pastille">IARD</span>'; });
+            const m = await mesurer(page);
+            await photo(page, `${e.nom}_${largeur}`);
+            const [postuler, alerte] = m.boutons;
+            assert.deepEqual([postuler.texte, alerte.texte, m.partage.texte], ['Postuler', 'Alerte', 'Partager']);
+            assert.ok(m.icone, 'Partager porte son symbole');
+            assert.ok(Math.abs(alerte.l - m.partage.l) < 1 && Math.abs(alerte.y - m.partage.y) < 1, 'Alerte et Partager : même largeur, même ligne');
+            for (const x of [postuler, alerte, m.partage]) assert.ok(Math.abs(x.h - 40) < 1, `40 px de haut : ${JSON.stringify(x)}`);
+            assert.ok(await page.evaluate(() => [...document.querySelectorAll('.dact-zone .bap, .dact-zone .bsh')].every((x) => x.scrollWidth <= x.clientWidth)), 'aucun texte ne déborde de son bouton');
+            const p = await page.evaluate(() => {
+              const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return { x: b.x, y: b.y, l: b.width, bas: b.bottom, droite: b.right }; };
+              return { titre: r('.dtitle, .tete-offre h1'), pastilles: r('.fiche-haut .pastilles') };
+            });
+            if (aCote) {
+              /* 184 px ; davantage seulement si la police du système l'exige. */
+              assert.ok(postuler.l > 183 && postuler.l < 230, `largeur du bloc : ${postuler.l}`);
+              assert.ok(Math.abs(postuler.x - alerte.x) < 1 && Math.abs(postuler.droite - m.partage.droite) < 1, 'les deux boutons du bas font la largeur de Postuler');
+              assert.ok(alerte.y >= postuler.bas, 'Postuler au-dessus');
+              assert.ok(p.titre.droite <= postuler.x, 'le titre ne passe pas sous les boutons');
+              assert.ok(p.pastilles.y >= alerte.bas, 'les pastilles sous les boutons');
+              assert.ok(Math.abs(p.pastilles.droite - postuler.droite) < 1, 'les pastilles ont toute la largeur');
+            } else {
+              assert.ok(postuler.l > 160 && postuler.l < 230, `largeur de Postuler : ${postuler.l}`);
+              assert.equal(Math.abs(postuler.y - alerte.y) < 1, largeur >= 980, 'sur une ligne dès que les trois tiennent');
+              assert.ok(postuler.y >= p.pastilles.bas, 'sous les pastilles');
+              assert.ok(m.partage.droite <= p.pastilles.droite + 1, 'dans la fiche');
+            }
+            await defiler(page, e, 900);
+            assert.ok(await page.evaluate(() => getComputedStyle(document.querySelector('.dact')).position !== 'fixed'), 'rien ne flotte');
+          } finally { await ctx.close(); }
+        });
+      }
+
+      await t.test(`${e.nom}, ordinateur : une ligne de pastilles se remplit avant la suivante (CLAIM-206)`, async () => {
         const { ctx, page } = await ouvrir(e, 1280);
         try {
-          await defiler(page, e, 900);
-          const m = await mesurer(page);
-          await photo(page, `${e.nom}_1280`);
-          assert.deepEqual([...m.boutons.map((x) => x.texte), m.partage.texte], ['Postuler', 'Alerte', 'Partager']);
-          assert.ok(!m.icone);
-          assert.ok(Math.abs(m.partage.y - m.boutons[0].y) < 2, 'les trois sur la même ligne');
-          assert.ok(await page.evaluate(() => getComputedStyle(document.querySelector('.dact')).position !== 'fixed'));
+          const lire = () => page.evaluate(() => {
+            const c = document.querySelector('.fiche-haut .pastilles');
+            const lignes = [];
+            for (const x of [...c.children].filter((k) => k.getClientRects().length)) {
+              const r = x.getBoundingClientRect(); const d = lignes[lignes.length - 1];
+              if (d && Math.abs(d.y - r.y) < 2) d.droite = r.right; else lignes.push({ y: r.y, premiere: r.width, droite: r.right });
+            }
+            return { lignes, bord: c.getBoundingClientRect().right, ecart: parseFloat(getComputedStyle(c).columnGap), plus: !!c.querySelector('.plus-pastille') };
+          });
+          await page.evaluate(() => {
+            const c = document.querySelector('.fiche-haut .pastilles');
+            c.innerHTML = Array.from({ length: 24 }, (_, i) => `<span class="pastille">Expertise ${i % 3 ? 'numéro ' : ''}${i}</span>`).join('');
+            if (window.CARTES_LIGNES) CARTES_LIGNES.ajusterFiche(document.querySelector('.fiche-haut')); else dispatchEvent(new Event('resize'));
+          });
+          await aide.attendre(page, 400);
+          const plie = await lire();
+          assert.ok(plie.plus && plie.lignes.length === 2, `deux lignes et « +X » avant de dérouler : ${JSON.stringify(plie)}`);
+          await page.locator('.fiche-haut .plus-pastille').click();
+          const tout = await lire();
+          assert.ok(tout.lignes.length > 2 && !tout.plus);
+          tout.lignes.slice(0, -1).forEach((l, i) => assert.ok(l.droite + tout.ecart + tout.lignes[i + 1].premiere > tout.bord, `ligne ${i + 1} pas remplie : ${JSON.stringify(tout)}`));
         } finally { await ctx.close(); }
       });
+    }
+
+    /* Les boutons s'écrivent dans la police du système : chez GitHub (31/12/2026), plus
+       large, Alerte et Partager n'avaient plus la même largeur. DejaVu Sans rejoue ce cas partout. */
+    for (const e of ENDROITS) {
+      for (const largeur of e.nom === 'page' ? [769, 1280] : [769, 980, 1199, 1200]) {
+        await t.test(`${e.nom}, ordinateur ${largeur} px : une police système large agrandit les boutons (CLAIM-206)`, async () => {
+          const { ctx, page } = await ouvrir(e, largeur);
+          try {
+            const r = await page.evaluate(() => {
+              const f = new CSSStyleSheet(); f.replaceSync('.bap, .bsh { font-family: "DejaVu Sans", Verdana, sans-serif !important; }');
+              document.adoptedStyleSheets = [...document.adoptedStyleSheets, f];
+              const b = (x) => document.querySelector(x).getBoundingClientRect();
+              return { deborde: [...document.querySelectorAll('.dact-zone .bap, .dact-zone .bsh')].filter((x) => x.scrollWidth > x.clientWidth).map((x) => x.textContent.trim()),
+                alerte: b('.bal').width, partage: b('.dact-zone > .bsh').width, droite: b('.dact-zone > .bsh').right,
+                bord: b('.d-entete, .tete-offre').right };
+            });
+            assert.deepEqual(r.deborde, [], JSON.stringify(r));
+            assert.ok(Math.abs(r.partage - r.alerte) < 1, `parts égales : ${JSON.stringify(r)}`);
+            assert.ok(r.droite <= r.bord, `dans la fiche : ${JSON.stringify(r)}`);
+          } finally { await ctx.close(); }
+        });
+      }
     }
 
     await t.test('les boutons flottants gardent leurs gestes et leur mesure', async () => {
