@@ -18,10 +18,8 @@
 html[data-theme="nuit"] .hero { --plan-fond: #06303a; }
 
 .hero h1 { color: var(--blanc); font-size: clamp(2.1rem, 4vw, 3.25rem); }
-/* « Votre métier, et rien d'autre : » tient sur sa ligne, ou se coupe après la
-   virgule, jamais entre « rien » et « d'autre » (CLAIM-205). */
+/* Trois lignes : « Toutes les offres en », les métiers, « dans l'assurance. » (CLAIM-208). */
 .hero h1 .h1-debut, .hero h1 .h1-fin { display: block; width: fit-content; }
-.hero h1 .h1-debut span { white-space: nowrap; }
 .hero h1 em { color: var(--plan-clair); }
 .hero h1 .surligne::before { background: var(--corail); }
 .hero .sub { color: #e2f0f3; }
@@ -64,11 +62,15 @@ html[data-theme="nuit"] .hero { --plan-fond: #06303a; }
 @media (max-width: 768px) {
   .hero { padding: 2.2rem 0 2rem; }
   .hero h1 { font-size: 2.05rem; }
-  .hero h1 .h1-debut span { display: block; }
 }
 @media (max-width: 392px) {
-  /* Le texte fait 4 lignes en Inter, mais 3 avec certaines polices d'attente
-     (« actuaire, » tient à 2 px près) : sa hauteur est réservée, la page ne
-     saute pas (CLAIM-205, 0,174 mesuré en CI). */
-  .hero .sub { min-height: 4lh; }
+  /* Hauteur réservée : avec une police d'attente plus étroite, le texte perdrait
+     une ligne et la page sauterait (CLAIM-205 ; 3 lignes depuis CLAIM-208). */
+  .hero .sub { min-height: 3lh; }
+  /* « Découvrez les offres du jour » sur une ligne dès 360 px (CLAIM-208). */
+  .hero .cta-offres { padding: 0 .75rem; gap: .5rem; font-size: 1.0625rem; }
+}
+@media (max-width: 350px) {
+  /* Écran très étroit : « en » reste avec « actuariat ». */
+  .hero h1 .h1-debut { display: inline; }
 }

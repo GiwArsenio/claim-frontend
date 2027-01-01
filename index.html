@@ -1105,11 +1105,10 @@ html[data-theme="nuit"] body {
 <div class="hero">
   <div class="env hero-grille">
    <div class="hero-texte">
-    <h1><span class="h1-debut"><span>Votre métier,</span> <span>et rien d'autre&nbsp;:</span></span> <em>actuariat</em>, <em>data</em> et <em>IA</em> <span class="h1-fin">dans l'<span class="surligne">assurance.</span></span></h1>
+    <h1><span class="h1-debut">Toutes les offres en</span> <em>actuariat</em>, <em>data</em> et <em>IA</em> <span class="h1-fin">dans l'<span class="surligne">assurance.</span></span></h1>
     <p class="sub">
-      Fini les trente onglets. Créé par un actuaire, Claim! relève chaque matin
-      <strong id="chiffre-sources"><span aria-hidden="true" style="visibility:hidden">000&nbsp;</span>sources</strong>
-      et réunit les offres d'emploi au même endroit.
+      <strong id="chiffre-sources"><span aria-hidden="true" style="visibility:hidden">000&nbsp;</span>sources</strong>, un seul onglet.
+      Créé par un actuaire, Claim! fait chaque matin le tour des employeurs en France.
     </p>
 
         <form class="sbar" action="/job-board.html" method="get">
@@ -1962,6 +1961,8 @@ async function chargerChiffres() {
       const el = document.getElementById(id);
       if (el) el.textContent = '—';
     });
+    // Le sous-titre commence par ce chiffre : sans lui, la phrase reste entière.
+    document.getElementById('chiffre-sources').textContent = 'Nos\u00a0sources';
     // Les « — » restent en place (la hauteur du panneau ne bouge pas) et une
     // seule ligne, déjà réservée, dit pourquoi.
     if (etat) etat.textContent = 'Chiffres momentanément indisponibles';
