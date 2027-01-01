@@ -49,6 +49,9 @@ const og = lire('tools/og-image/og-image.html');
 assert.ok(og.includes('Fraunces') && og.includes('Relevé du jour'));
 assert.ok(!/\b\d{3}\s*offres/.test(og), 'aucun nombre d\'offres écrit dans l\'image');
 assert.ok(fs.existsSync(path.join(__dirname, '../tools/generer-og-image.cjs')));
+// L'arc a trois parts, comme le relevé de l'accueil ; plus de part blanche (01/01/2027)
+const parts = [...og.matchAll(/<path d="[^"]+" stroke="([^"]+)"/g)].map((m) => m[1]);
+assert.deepStrictEqual(parts, ['rgba(255,255,255,.55)', 'rgba(255,255,255,.32)', '#ffc9b8']);
 
 // Logo des e-mails d'alerte (CLAIM-202) : claim-api l'appelle par cette adresse
 // (URL_LOGO, api/alertes_visiteurs.py). Le renommer casserait les e-mails déjà reçus.

@@ -165,7 +165,7 @@ const FAMILLES = {
     'tests/board_etat_erreur.test.cjs',
     // CLAIM-128 : section « Questions fréquentes » de l'accueil.
     'tests/faq_accueil.test.cjs',
-    // CLAIM-130 : recherche guidée « Par métier et par business » de l'accueil.
+    // CLAIM-130 : recherche guidée « Votre métier, votre branche » de l'accueil.
     'tests/acces_metiers.test.cjs',
     // CLAIM-131 et 203 : carrière, Qui recrute ?, bandeau LinkedIn, compteurs d'expertise.
     'tests/accueil_claim131.test.cjs',
