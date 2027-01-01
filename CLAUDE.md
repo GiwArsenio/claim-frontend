@@ -8,7 +8,7 @@ par un Worker Cloudflare (`src/index.js`). Réponds en français, simplement. Le
   `scripts/prepare-assets.sh` : ne l'édite pas. Le Worker rend `/offre/{slug}`, `/sitemap.xml`, `/robots.txt` (voir `README.md`).
 - Tests : `node tools/run-tests.cjs --famille=statique|navigateur|production` ou `--fichier=tests/x.test.cjs`.
   Les tests navigateur utilisent Playwright (Chromium).
-- La CI (`.github/workflows/deploy.yml`, sur `main`) enchaîne : contrôles statiques → tests navigateur en 4 morceaux →
+- La CI (`.github/workflows/deploy.yml`, sur `main`) enchaîne : contrôles statiques → tests navigateur en 10 morceaux →
   déploiement Cloudflare. Les jobs « Contrôles de production » et « Rendu visuel (indicatif) » ne bloquent pas le
   déploiement ; le rendu visuel échoue tant que `captures/reference/*.png` n'est pas régénéré.
 - Les polices de la CI sont un peu plus larges que celles de l'environnement de l'agent : une mesure de largeur
