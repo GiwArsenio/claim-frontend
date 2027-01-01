@@ -118,7 +118,7 @@ test('Recherche guidée — choix, phrase, lien et nombre suivent le visiteur', 
       let m = await page.evaluate(lire);
       // Quatre actes : voir, trouver, comprendre le marché, finir de convaincre (CLAIM-209, 01/01/2027).
       assert.deepEqual(m.ordre.slice(m.ordre.indexOf('dernieres-offres')), ['dernieres-offres', 'acces-metiers', 'carriere',
-        'ce-qui-change', 'qui-recrute', 'nouvelles-offres', 'observatoire', 'carte-france', 'titre-qui', 'faq'], 'ordre des sections de l\'accueil');
+        'qui-recrute', 'nouvelles-offres', 'observatoire', 'carte-france', 'titre-qui', 'faq'], 'ordre des sections de l\'accueil');
       assert.equal(m.titre, 'Par métier et par business');
       assert.equal(m.phrase, 'Je cherche un poste en Actuariat, branche IARD.');
       assert.equal(m.lien, '/job-board.html?specialite=actuariat&branche=IARD');
