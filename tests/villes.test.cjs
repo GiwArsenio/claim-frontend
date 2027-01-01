@@ -93,7 +93,7 @@ test('Partout en France', async (t) => {
     await t.test('bureau : la photo de Paris descend jusqu\'en bas de la section (CLAIM-162)', async () => {
       const ligne = (i) => lieu(`Ville ${i}`, 5, 'Mutuelles', 'AXA France');
       const { ctx, page } = await ouvrir(BUREAU, { reponse: { ...COMPLET,
-        regions: { ...COMPLET.regions, places: Array.from({ length: 13 }, (_, i) => ligne(i)) } } });
+        regions: { ...COMPLET.regions, places: Array.from({ length: 17 }, (_, i) => ligne(i)) } } });
       try {
         const m = await page.evaluate(() => {
           const r = (s) => document.querySelector(s).getBoundingClientRect();
