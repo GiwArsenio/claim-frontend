@@ -5,8 +5,7 @@
    #acces-metiers, #qui-recrute) conservent leur conteneur .panneau blanc.
    Toutes les autres sections de contenu adoptent trois registres distincts :
 
-     1. « Ce qui change avec Claim! » (#ce-qui-change) : quatre points posés sur
-        le papier --champ ; « À chaque étape de votre carrière » (#carriere) :
+     1. « À chaque étape de votre carrière » (#carriere) :
         sept choix sur une bande --corail-pale pleine largeur (CLAIM-203).
      2. Le Grand Registre Tabulaire (#carte-france) :
         bandeau pleine largeur sur --surface-liste avec filtres par branche
@@ -19,22 +18,17 @@
    Règles du dépôt tenues ici :
      • aucune couleur ni rayon en dur : uniquement les jetons de assets/theme.css ;
      • contraste >= 4,5:1 de jour comme de nuit ;
-     • préservation des hooks JS (#pq-sources, #carriere .ca-fiche[data-api], #contact).
+     • préservation des hooks JS (#carriere .ca-fiche[data-api], #contact).
    ───────────────────────────────────────────────────────────────────────────── */
 
 /* Police de titrage regroupée (tests/identite_marque.test.cjs) */
-.marge-titre, .pourquoi-n, .ca-n,
+.marge-titre, .ca-n,
 .manifeste-guillemet, .manifeste-texte h2, .manifeste-citation, .qui-signe,
 .colophon-contact h2 {
   font-family: var(--police-titre);
 }
 
-/* ── 1. « CE QUI CHANGE AVEC CLAIM! » ET « À CHAQUE ÉTAPE DE VOTRE CARRIÈRE » ── */
-.prop-marge {
-  background: var(--champ);
-  padding: 2.75rem 0 3.25rem;
-  border-top: 1px solid var(--bord);
-}
+/* ── 1. « À CHAQUE ÉTAPE DE VOTRE CARRIÈRE » ── */
 .marge-titre {
   font-size: 1.375rem;
   line-height: 1.15;
@@ -46,40 +40,6 @@
   margin: 0;
   line-height: 1.55;
 }
-.marge-chapitres {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2.5rem;
-  margin-top: 1.6rem;
-}
-.pourquoi-chiffre.chapitre-item {
-  background: transparent;
-}
-.pourquoi-n {
-  margin: 0;
-  font-size: 2.75rem;
-  font-weight: 800;
-  letter-spacing: -.02em;
-  line-height: 1.05;
-  color: var(--teal);
-}
-.pourquoi-n .attente { color: var(--gris-doux); }
-.pourquoi-chiffre.chapitre-item h3 {
-  margin: .8rem 0 .35rem;
-  font-size: 1.0625rem;
-  font-weight: 800;
-  letter-spacing: -.015em;
-  line-height: 1.3;
-  color: var(--encre);
-}
-.pourquoi-chiffre.chapitre-item p:not(.pourquoi-n) {
-  margin: 0;
-  font-size: .9375rem;
-  line-height: 1.6;
-  color: var(--gris-texte);
-  max-width: 60ch;
-}
-
 /* Bande « À chaque étape de votre carrière » */
 .prop-carriere {
   background: var(--corail-pale);
@@ -601,31 +561,17 @@ html[data-theme="nuit"] .sig-lien {
 
 /* ── RESPONSIVE ── */
 @media (max-width: 768px) {
-  .marge-chapitres,
   .fr-trois {
     grid-template-columns: 1fr;
     gap: 1.6rem;
   }
-  /* Téléphone (CLAIM-159) : le chiffre à gauche, son texte à droite. */
-  .marge-chapitres { gap: .75rem; margin-top: 1.2rem; }
-  .pourquoi-chiffre.chapitre-item {
-    display: grid;
-    grid-template-columns: 6.4rem minmax(0, 1fr);
-    column-gap: .9rem;
-    align-items: start;
-    padding-bottom: .75rem;
-    border-bottom: 1px solid var(--bord-fort);
-  }
-  .pourquoi-chiffre.chapitre-item:last-child { padding-bottom: 0; border-bottom: 0; }
-  .pourquoi-n { font-size: 2rem; }
-  .pourquoi-chiffre.chapitre-item h3 { margin-top: .2rem; }
   .fr-photo { flex: none; height: 170px; min-height: 0; }
   .fr-photo-texte { top: auto; bottom: 12px; }
   .fr-photo::after { background: linear-gradient(transparent 20%, rgba(0,0,0,.72) 75%); }
   .fr-pliee li:nth-child(n+4) { display: none; }
   .fr-plus { display: block; }
   .prop-registre .tete { flex-direction: column; align-items: flex-start; gap: .4rem; }
-  .prop-marge, .prop-carriere { padding: 2.25rem 0 2rem; }
+  .prop-carriere { padding: 2.25rem 0 2rem; }
   .ca-grille { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
   .ca-fiches { align-items: start; min-height: 18rem; }
   .ca-choix { gap: .5rem; }

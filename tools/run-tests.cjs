@@ -163,7 +163,6 @@ const FAMILLES = {
     'tests/fiche_menu.test.cjs',
     'tests/mobile_grille5.test.cjs',
     'tests/board_etat_erreur.test.cjs',
-    'tests/pourquoi_structure.test.cjs',
     // CLAIM-128 : section « Questions fréquentes » de l'accueil.
     'tests/faq_accueil.test.cjs',
     // CLAIM-130 : recherche guidée « Par métier et par business » de l'accueil.

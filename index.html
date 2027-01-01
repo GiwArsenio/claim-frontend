@@ -218,7 +218,7 @@ html[data-theme="nuit"] select.chip {
      comptent au lieu de s'enchaîner. */
   .surface { background: var(--champ); border-top: 1px solid var(--bord);
              border-bottom: 1px solid var(--bord); padding: 2.25rem 0; }
-  /* Entre deux bandes grises, un fond bleu-gris : les sections se distinguent (CLAIM-209). */
+  /* Fond bleu-gris : la section se distingue de la bande grise qui suit (CLAIM-209). */
   #qui-recrute { background: var(--surface-liste); }
   /* Le rayon des panneaux suit celui de la barre de recherche : .625rem.
      A 1rem, l'accueil parlait une autre langue graphique que le board. */
@@ -1398,48 +1398,6 @@ html[data-theme="nuit"] body {
 </section>
 
 <!-- ═══════════════════════════════════════════════════════════════════════
-     CE QUI CHANGE AVEC CLAIM! (CLAIM-203) : quatre points, sans panneau blanc.
-     ═══════════════════════════════════════════════════════════════════════ -->
-<section class="prop-marge" id="ce-qui-change" aria-labelledby="titre-change">
-  <div class="env">
-    <h2 class="marge-titre" id="titre-change"><span class="titre-trait">Ce qui change avec Claim!</span></h2>
-    <p class="marge-intro">Des offres prises à la source, sans compte à créer ni CV à déposer.</p>
-    <!-- Le nombre de sources vient de l'API (`sources_tracked`, même réponse que le Relevé du
-         jour) : il n'est jamais écrit en dur. Sans réponse, le tiret d'attente reste. -->
-    <div class="marge-chapitres">
-      <div class="pourquoi-chiffre chapitre-item">
-        <p class="pourquoi-n"><span id="pq-sources" class="attente">—</span></p>
-        <div>
-          <h3>sources relevées une par une</h3>
-          <p>Les sites des employeurs et des cabinets, même ceux que les agrégateurs laissent de côté.</p>
-        </div>
-      </div>
-      <div class="pourquoi-chiffre chapitre-item">
-        <p class="pourquoi-n">7 j/7</p>
-        <div>
-          <h3>un relevé chaque matin</h3>
-          <p>Une offre retirée par l'employeur quitte Claim! le lendemain.</p>
-        </div>
-      </div>
-      <div class="pourquoi-chiffre chapitre-item">
-        <p class="pourquoi-n">2</p>
-        <div>
-          <h3>spécialités, et leurs métiers voisins</h3>
-          <p>Actuariat et IA / Data. Le tri est déjà fait.</p>
-        </div>
-      </div>
-      <div class="pourquoi-chiffre chapitre-item">
-        <p class="pourquoi-n">0</p>
-        <div>
-          <h3>compte, CV ou candidature à nous confier</h3>
-          <p>Vous postulez directement chez l'employeur. Claim! ne reçoit rien de votre dossier.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════════════════════════════════════════════════════════════════
      PANNEAU BLANC CONSERVÉ #3 : QUI RECRUTE ? (CLAIM-131, maquette D3)
      ═══════════════════════════════════════════════════════════════════════ -->
 <section class="surface" id="qui-recrute" aria-labelledby="titre-qui-recrute" hidden>
@@ -1962,7 +1920,7 @@ async function chargerChiffres() {
     // Panne : le tiret d'attente reste, écrit explicitement. Ni vide, ni 0 —
     // un zéro laisserait croire que le site est vide. Les cases gardent leur
     // taille, la mise en page ne bouge pas quand les chiffres reviennent.
-    ['f-offres', 'f-sources', 'f-employeurs', 'f-releve', 'pq-sources'].forEach((id) => {
+    ['f-offres', 'f-sources', 'f-employeurs', 'f-releve'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.textContent = '—';
     });
@@ -2013,7 +1971,6 @@ async function chargerChiffres() {
   poser(document.getElementById('f-employeurs'), nombre(stats.companies_hiring));
   if (stats.sources_tracked) {
     poser(document.getElementById('f-sources'), nombre(stats.sources_tracked));
-    poser(document.getElementById('pq-sources'), nombre(stats.sources_tracked));
   }
 
   // Le relevé se dit en français, dans l'heure de Paris : « 03 h 04 ».
