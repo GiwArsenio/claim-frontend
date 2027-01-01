@@ -87,23 +87,6 @@ export function corpsNormalise(normalized) {
   return sections.length ? sections.join('') : null;
 }
 
-export function texteOriginal(original) {
-  if (!original || original.available !== true || typeof original.content !== 'string' || !original.content.trim()) {
-    return '';
-  }
-  const kind = original.kind === 'description_html_safe' ? 'html-safe' : 'text';
-  return `<details class="texte-original" data-original-kind="${kind}"><summary>Consulter le texte original</summary><div class="original-sure">${kind === 'html-safe' ? original.content : paragraphes(original.content)}</div></details>`;
-}
-
-function paragraphes(texte) {
-  return String(texte || '')
-    .split(/\n+/)
-    .map((p) => echapper(p).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())
-    .filter(Boolean)
-    .map((p) => `<p>${p}</p>`)
-    .join('');
-}
-
 export function construireCorps(job, ancienCorps) {
   const normalise = corpsNormalise(job && job.normalized);
   if (normalise) return normalise;

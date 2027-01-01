@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { corpsNormalise, texteOriginal, construireCorps } = require('../src/pages/_offre-normalise.js');
+const { corpsNormalise, construireCorps } = require('../src/pages/_offre-normalise.js');
 
 test('corpsNormalise utilise les sections prêtes et conserve les blocs', () => {
   const html = corpsNormalise({
@@ -24,13 +24,16 @@ test('corpsNormalise rejette une référence inconnue et laisse le repli intact'
   assert.equal(construireCorps({ normalized: { status: 'fallback' } }, '<p>Legacy</p>'), '<p>Legacy</p>');
 });
 
-test('texteOriginal échappe le texte et garde le HTML sûr tel quel', () => {
-  const texte = texteOriginal({ available: true, kind: 'description_raw', content: '<script>alert(1)</script>\nMission' });
-  assert.doesNotMatch(texte, /<script>/);
-  assert.match(texte, /&lt;script&gt;/);
-  assert.match(texte, /Consulter le texte original/);
-  const safe = texteOriginal({ available: true, kind: 'description_html_safe', content: '<p>Texte sûr</p>' });
-  assert.match(safe, /<p>Texte sûr<\/p>/);
+test('la fiche ne répète pas l\'annonce dans un bloc « texte original » (CLAIM-207)', async () => {
+  const { construire } = await import('../src/pages/_offre-rendu.js');
+  const html = await construire({
+    title: 'Actuaire', slug: 'actuaire', source: 'test', companies: { name: 'Test' },
+    description_raw: 'Tarifer les risques du portefeuille.',
+    original: { available: true, kind: 'description_raw', content: 'Tarifer les risques du portefeuille.' },
+  }, 'https://claimyourjob.com/fr/offre/actuaire');
+  const page = typeof html === 'string' ? html : html.html || JSON.stringify(html);
+  assert.match(page, /Tarifer les risques du portefeuille/);
+  assert.doesNotMatch(page, /texte original|texte-original|original-sure/i);
 });
 
 test('contrat legacy conservé sans normalized', () => {

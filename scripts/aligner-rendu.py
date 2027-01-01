@@ -61,7 +61,7 @@ constantes = src[src.find("const LABELS_CONTRAT"):m.start()].rstrip() + "\n"
 # Le require() CJS de _offre-normalise.js devient un import ESM dans le Worker.
 # Toute autre forme de require est refusée pour ne pas laisser passer un module
 # incompatible avec le bundler ESM de Cloudflare.
-_REQUIRE_NORMALISE = "const { construireCorps, texteOriginal } = require('../src/pages/_offre-normalise.js');"
+_REQUIRE_NORMALISE = "const { construireCorps } = require('../src/pages/_offre-normalise.js');"
 if _REQUIRE_NORMALISE in constantes:
     constantes = constantes.replace(_REQUIRE_NORMALISE, "").strip() + "\n"
 
@@ -124,7 +124,7 @@ import ANNUAIRE_CJS from '../../assets/companies-data.js';
 import casseTitre from '../../assets/casse-titre.js';
 import formaterLieu from '../../assets/lieu.js';
 import FORMAT_DESCRIPTION from '../../assets/description-format.js';
-import { construireCorps, texteOriginal } from './_offre-normalise.js';
+import { construireCorps } from './_offre-normalise.js';
 import { SKILLS_FAMILIES } from './_competences-familles.js';
 const ANNUAIRE = ANNUAIRE_CJS;
 

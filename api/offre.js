@@ -11,7 +11,7 @@
 
 const API_BASE = process.env.API_URL || 'https://claim-api-production-06b3.up.railway.app/api/v1';
 const SITE_URL = process.env.SITE_URL || 'https://claimyourjob.com/fr';
-const { construireCorps, texteOriginal } = require('../src/pages/_offre-normalise.js');
+const { construireCorps } = require('../src/pages/_offre-normalise.js');
 
 // Profils d'entreprise : présentation, avantages, liens sociaux. Même source
 // que le job board. La page ne doit pas tomber si ce fichier manque au
@@ -290,7 +290,6 @@ async function construire(job, urlCanonique) {
 
   corps = construireCorps(job, corps);
   const competences = blocCompetences(job);
-  const original = texteOriginal(job.original);
 
   const offre = {
     '@context': 'https://schema.org/',
@@ -765,7 +764,6 @@ ${BLOC_CONSENTEMENT}
   <p class="copie-ok" id="copie-ok" role="status" aria-live="polite" hidden>Lien de l'offre copié</p>
   ${corps || '<p>Description non disponible.</p>'}
   ${competences}
-  ${original}
   ${logoParHunter ? `<div class="pied">Logo : <a href="https://hunter.io" rel="noopener" target="_blank">Hunter.io</a>.</div>` : ''}
 </main>
 </div>
