@@ -40,7 +40,7 @@ import ANNUAIRE_CJS from '../../assets/companies-data.js';
 import casseTitre from '../../assets/casse-titre.js';
 import formaterLieu from '../../assets/lieu.js';
 import FORMAT_DESCRIPTION from '../../assets/description-format.js';
-import { construireCorps, texteOriginal } from './_offre-normalise.js';
+import { construireCorps } from './_offre-normalise.js';
 import { SKILLS_FAMILIES } from './_competences-familles.js';
 const ANNUAIRE = ANNUAIRE_CJS;
 
@@ -298,7 +298,6 @@ export async function construire(job, urlCanonique) {
 
   corps = construireCorps(job, corps);
   const competences = blocCompetences(job);
-  const original = texteOriginal(job.original);
 
   const offre = {
     '@context': 'https://schema.org/',
@@ -773,7 +772,6 @@ ${BLOC_CONSENTEMENT}
   <p class="copie-ok" id="copie-ok" role="status" aria-live="polite" hidden>Lien de l'offre copié</p>
   ${corps || '<p>Description non disponible.</p>'}
   ${competences}
-  ${original}
   ${logoParHunter ? `<div class="pied">Logo : <a href="https://hunter.io" rel="noopener" target="_blank">Hunter.io</a>.</div>` : ''}
 </main>
 </div>
