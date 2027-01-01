@@ -17,7 +17,7 @@ Il y a 64 fichiers `*.test.cjs` : 27 + 34 + 1 + 2 (deux ajoutés le 04/12/2026 p
 | `--famille=production` | 2 | Le site en ligne (SEO des offres, Google Analytics). Jamais lancé par défaut. |
 
 Autres options : `--fichier=tests/x.test.cjs` (un seul fichier), `--liste` (affiche sans lancer),
-`--shard=2/4` (le deuxième quart de la sélection, découpé par poids), `--delai=<ms>` (délai maximal par fichier ;
+`--shard=2/10` (la deuxième des dix parts de la sélection, découpée par poids), `--delai=<ms>` (délai maximal par fichier ;
 12 minutes par défaut), `--live` (voir « Pièges »).
 
 Sans option (`npm test`) : toutes les familles sauf `visuel` et `production`, soit 27 + 34 = 61 fichiers (59 au relevé du 26/11/2026).
@@ -46,12 +46,12 @@ Après la fusion, c'est la chaîne ci-dessous (`deploy.yml`) qui s'exécute, dé
 `deploy.yml` (se déclenche à chaque push sur `main`, et à la main via `workflow_dispatch`) :
 
 1. `statique` « Contrôles statiques » : `--famille=statique`, puis `npm run aligner:rendu:verifier`. C'est la porte : tout attend ce job.
-2. `tests` « Navigateur 1/4 à 4/4 » (après `statique`) : `--famille=navigateur --shard=i/4`, quatre parties en parallèle. Aujourd'hui 8, 8, 8 et 9 fichiers (mesuré avec `--liste`). Largeurs d'écran : `LARGEURS: '360,768,1280'`.
+2. `tests` « Navigateur 1/10 à 10/10 » (après `statique`) : `--famille=navigateur --shard=i/10`, dix parties en parallèle depuis le 01/01/2027 (CLAIM-214), équilibrées par la table `POIDS` de `tools/run-tests.cjs` : y ajouter tout nouveau fichier de plus de 30 secondes. Largeurs d'écran : `LARGEURS: '360,768,1280'`.
 3. `production` « Contrôles de production » (après `statique`) : `--famille=production`, `continue-on-error: true`, ne bloque pas.
 4. `visuel` « Rendu visuel (indicatif) » (après `statique`) : `--famille=visuel`, `continue-on-error: true`, ne bloque pas.
 5. `deploy` « Déployer sur Cloudflare » : attend seulement `statique` et `tests`. Il prépare les assets, déploie avec wrangler, puis vérifie le site en ligne et les redirections.
 
-`nuit.yml` (tous les jours à 03:12 UTC, ou à la main) : un seul job « Suite complète » (délai 60 min) : `statique`, `navigateur` (sans découpage, avec les six largeurs 360, 390, 768, 769, 1280, 1920 car `LARGEURS` n'est pas défini), `visuel` et `production` (ces deux-là sans bloquer). Il ne publie rien et ouvre une issue GitHub « Suite de nuit rouge » si la nuit échoue.
+`nuit.yml` (tous les jours à 03:12 UTC, ou à la main) : `statique`, `navigateur` en dix parties parallèles (« Nuit 1/10 à 10/10 », avec les six largeurs 360, 390, 768, 769, 1280, 1920 car `LARGEURS` n'est pas défini), `visuel` et `production` (ces deux-là sans bloquer). Le job « Suite complete » donne le verdict : vert seulement si les statiques et les dix parties le sont. Il ne publie rien et ouvre une issue GitHub « Suite de nuit rouge » si la nuit échoue.
 
 ## 4. Durées
 

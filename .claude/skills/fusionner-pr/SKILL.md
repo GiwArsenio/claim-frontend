@@ -36,7 +36,7 @@ Note le `sha` de fusion renvoyé.
   `gh api "repos/GiwArsenio/claim-frontend/actions/runs?head_sha=<sha>" --jq '.workflow_runs[]|[.id,.name,.status,.conclusion]|@tsv'`
   (d'autres workflows, comme « Nuit », peuvent figurer dans la liste : prends celui qui s'appelle « Deploy »),
   puis ses jobs : `gh api repos/GiwArsenio/claim-frontend/actions/runs/<id du run Deploy>/jobs --jq '.jobs[]|[.name,.conclusion]|@tsv'`.
-  Attendu : contrôles statiques, 4 tests navigateur, contrôles de production et « Deployer sur Cloudflare » en
+  Attendu : contrôles statiques, 10 tests navigateur, contrôles de production et « Deployer sur Cloudflare » en
   `success`. Le job « Rendu visuel (indicatif) » échoue tant que `captures/reference/*.png` n'est pas régénéré :
   ce n'est pas un blocage.
 - **Site en ligne** : `curl -sL -o /dev/null -w "%{http_code} %{url_effective}\n" https://claimyourjob.fr/`

@@ -22,7 +22,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 concurrency:
   group: nuit
@@ -33,11 +32,35 @@ env:
   NODE_VERSION: '24'
 
 jobs:
-  suite:
-    name: Suite complete
+  statique:
+    name: Statiques de nuit
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Installer les dependances
+        run: npm ci
+
+      - name: Tests statiques
+        run: node tools/run-tests.cjs --famille=statique
+
+  # Dix shards en parallele (CLAIM-214) : la suite prenait 33 minutes, un
+  # fichier apres l'autre. Le total vient de la matrice : changer la liste
+  # suffit, aucun fichier ne peut etre oublie.
+  navigateur:
+    name: Nuit ${{ matrix.shard }}/${{ strategy.job-total }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v4
 
@@ -60,12 +83,37 @@ jobs:
       - name: Installer Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Tests statiques
-        run: node tools/run-tests.cjs --famille=statique
-
       # Les six largeurs : LARGEURS n'est pas defini ici, volontairement.
       - name: Tests navigateur (6 largeurs)
-        run: node tools/run-tests.cjs --famille=navigateur
+        run: node tools/run-tests.cjs --famille=navigateur --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+
+  # Pour information : ne rend jamais la nuit rouge.
+  indicatif:
+    name: Visuel et production (indicatif)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Installer les dependances
+        run: npm ci
+
+      - name: Cache des navigateurs
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      # Chromium seul : aucun test n'utilise WebKit (celui du premier
+      # rendu simule iOS par l'agent utilisateur, pas par le moteur).
+      - name: Installer Chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Rendu visuel
         continue-on-error: true
@@ -74,6 +122,25 @@ jobs:
       - name: Controles de production
         continue-on-error: true
         run: node tools/run-tests.cjs --famille=production
+
+  # Le verdict : vert seulement si les statiques et les dix shards sont verts.
+  # Un shard arrete par son delai compte comme un echec.
+  suite:
+    name: Suite complete
+    runs-on: ubuntu-latest
+    needs: [statique, navigateur]
+    if: ${{ !cancelled() }}
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Verdict
+        env:
+          STATIQUE: ${{ needs.statique.result }}
+          NAVIGATEUR: ${{ needs.navigateur.result }}
+        run: |
+          echo "Statiques : $STATIQUE ; navigateur : $NAVIGATEUR"
+          [ "$STATIQUE" = success ] && [ "$NAVIGATEUR" = success ]
 
       # Un echec nocturne se voit dans l'onglet Actions, que personne
       # n'ouvre a 3 h du matin. L'issue, elle, se voit.
