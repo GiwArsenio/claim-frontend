@@ -187,6 +187,8 @@
 }
 .ca-note { margin: 0 0 .9rem; color: var(--gris-texte); }
 .btn-corail.ca-voir { justify-content: center; min-height: 46px; font-size: 1rem; }
+/* En attendant l'API : la place est gardée, sans « — offres » (CLAIM-209). */
+.ca-fiche:not([data-etat="pret"], [data-etat="panne"]) :is(.ca-nb, .ca-barre, .ca-metiers b) { visibility: hidden; }
 .ca-vide .ca-nb, .ca-vide .ca-barre, .ca-vide .ca-metiers { display: none; }
 .ca-vide .ca-note { margin: .5rem 0 0; }
 
@@ -339,6 +341,15 @@ html[data-theme="nuit"] .fr-part .fr-p1 { background: #2a6f78; }
   margin: 1.1rem 0 0;
   font-size: .8125rem;
   color: var(--gris-texte);
+}
+/* Ordinateur : la pastille à côté de la ville, des lignes plus basses (CLAIM-209). */
+@media (min-width: 901px) {
+  .prop-registre { padding: 1.9rem 0; }
+  .fr-liste a,
+  .fr-ligne { align-items: center; min-height: 38px; padding: .35rem 0; }
+  .fr-liste a > span,
+  .fr-ligne > span { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .6rem; }
+  .fr-liste .fr-eco { margin-top: 0; }
 }
 .etq-bassin {
   display: inline-block;

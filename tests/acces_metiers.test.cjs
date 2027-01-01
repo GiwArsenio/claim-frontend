@@ -3,7 +3,7 @@
 
    Décidée par le propriétaire sur maquette le 15/12/2026 (« amélioration 1 » :
    le résultat en haut, à côté de la phrase). Ce fichier tient :
-     • la place de la section (l'ordre de l'accueil, CLAIM-204) ;
+     • la place de la section (l'ordre de l'accueil, CLAIM-209) ;
      • les choix : 2 métiers, 4 business (dont « Tous »), et les expertises du
        métier choisi, identiques à celles du filtre de job-board.html ;
      • la phrase, le lien du bouton et le nombre d'offres suivent les choix ;
@@ -116,9 +116,9 @@ test('Recherche guidée — choix, phrase, lien et nombre suivent le visiteur', 
       /* État de départ : Actuariat, IARD, toutes expertises. */
       await attendreNombre(await totalAPI('specialty=actuariat&branche=IARD'));
       let m = await page.evaluate(lire);
-      // Trouver ses offres, comprendre Claim!, explorer le marché (CLAIM-204, 30/12/2026).
-      assert.deepEqual(m.ordre.slice(m.ordre.indexOf('dernieres-offres')), ['dernieres-offres', 'nouvelles-offres', 'acces-metiers',
-        'carriere', 'ce-qui-change', 'titre-qui', 'qui-recrute', 'carte-france', 'observatoire', 'faq'], 'ordre des sections de l\'accueil');
+      // Quatre actes : voir, trouver, comprendre le marché, finir de convaincre (CLAIM-209, 01/01/2027).
+      assert.deepEqual(m.ordre.slice(m.ordre.indexOf('dernieres-offres')), ['dernieres-offres', 'acces-metiers', 'carriere',
+        'ce-qui-change', 'qui-recrute', 'nouvelles-offres', 'observatoire', 'carte-france', 'titre-qui', 'faq'], 'ordre des sections de l\'accueil');
       assert.equal(m.titre, 'Par métier et par business');
       assert.equal(m.phrase, 'Je cherche un poste en Actuariat, branche IARD.');
       assert.equal(m.lien, '/job-board.html?specialite=actuariat&branche=IARD');

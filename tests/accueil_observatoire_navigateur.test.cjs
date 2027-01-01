@@ -59,9 +59,9 @@ for (const [nom, format] of [['bureau', BUREAU], ['téléphone', PHONE]]) for (c
     assert.equal(v.nombre.match(/les (\S+) qui/)[1], v.sous.match(/chez (\S+)/)[1], 'même nombre que le titre');
     assert.ok(v.colle.every((d) => d <= 1.5), `bandeau décollé du cadre : ${v.colle}`);
     const o = v.ordre.indexOf('observatoire');
-    assert.equal(v.ordre[o - 1], 'carte-france');
-    assert.equal(v.ordre[o + 1], 'faq');
-    // « Qui est derrière Claim! ? » suit « Ce qui change avec Claim! » (CLAIM-204, 30/12/2026).
-    assert.equal(v.ordre[v.ordre.indexOf('titre-qui') - 1], 'ce-qui-change');
+    assert.equal(v.ordre[o - 1], 'nouvelles-offres');
+    assert.equal(v.ordre[o + 1], 'carte-france');
+    // « Qui est derrière Claim! ? » précède les questions fréquentes (CLAIM-209, 01/01/2027).
+    assert.equal(v.ordre[v.ordre.indexOf('titre-qui') + 1], 'faq');
   });
 }

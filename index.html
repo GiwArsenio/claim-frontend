@@ -218,6 +218,8 @@ html[data-theme="nuit"] select.chip {
      comptent au lieu de s'enchaîner. */
   .surface { background: var(--champ); border-top: 1px solid var(--bord);
              border-bottom: 1px solid var(--bord); padding: 2.25rem 0; }
+  /* Entre deux bandes grises, un fond bleu-gris : les sections se distinguent (CLAIM-209). */
+  #qui-recrute { background: var(--surface-liste); }
   /* Le rayon des panneaux suit celui de la barre de recherche : .625rem.
      A 1rem, l'accueil parlait une autre langue graphique que le board. */
   .panneau { background: var(--surface); border: 1px solid var(--bord); border-radius: var(--r-l);
@@ -241,7 +243,7 @@ html[data-theme="nuit"] select.chip {
   /* « Voir toutes les offres » : texte et cadre corail (CLAIM-161, 24/12/2026). */
   .lien--bouton { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 46px;
                   padding: .55rem 1rem; border: 1px solid var(--corail-vif); border-radius: var(--r-m);
-                  background: var(--surface); color: var(--corail-vif); }
+                  background: var(--surface); color: var(--corail-vif); flex: none; white-space: nowrap; }
 
   /* ── OFFRES ──
      Les cartes reprennent celles du board, trait pour trait : tuile de logo,
@@ -647,7 +649,7 @@ html[data-theme="nuit"] select.chip {
   .deplier:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
   @media (max-width: 768px) {
     .deplier:not([hidden]):not(.deplier-types) { display: flex; }
-    #liste .oc:nth-child(n+4), #lien-board, .rg-expertises.repliee > :not(.deplier) { display: none; }
+    #liste .oc:nth-child(n+4), #lien-board, .lien-haut, .rg-expertises.repliee > :not(.deplier) { display: none; }
     .rg-expertises.repliee .deplier { margin-top: 0; }
   }
   @media (max-width: 640px) {
@@ -1221,22 +1223,6 @@ html[data-theme="nuit"] body {
 })();
 </script>
 
-<!-- Nouvelles offres sur les 7 derniers jours. Caché tant que /stats/published ne donne pas
-     `new_jobs_7d` (ou en cas d'erreur) : voir assets/nouvelles-offres.js. -->
-<section class="surface" id="nouvelles-offres" aria-labelledby="titre-nouvelles" hidden>
-  <div class="env">
-    <div class="panneau">
-      <div class="tete">
-        <div>
-          <h2 class="titre-trait" id="titre-nouvelles">Nouvelles offres sur les 7 derniers jours</h2>
-          <p>Voici ce qui est arrivé pour vous cette semaine.</p>
-        </div>
-      </div>
-      <div id="nv-contenu"></div>
-    </div>
-  </div>
-</section>
-
 <!-- Recherche guidée « Par métier et par business » (CLAIM-130, maquette validée le
      15/12/2026). Le visiteur compose sa recherche : métier, business, expertise
      (facultative). La phrase, le nombre d'offres (lu sur l'API) et le lien du bouton
@@ -1454,30 +1440,6 @@ html[data-theme="nuit"] body {
 </section>
 
 <!-- ═══════════════════════════════════════════════════════════════════════
-     RUPTURE 3A — BANDEAU « ENCRE » INVERSÉ (« Qui est derrière Claim! ? »)
-     Il coupe la suite de sections claires du milieu de page (CLAIM-181), après
-     « Ce qui change avec Claim! » depuis le 30/12/2026 (CLAIM-204).
-     ═══════════════════════════════════════════════════════════════════════ -->
-<section class="prop-manifeste" aria-labelledby="titre-qui">
-  <div class="env">
-    <div class="manifeste-grille">
-      <div class="manifeste-guillemet" aria-hidden="true">«</div>
-      <div class="manifeste-texte">
-        <h2 id="titre-qui">Qui est derrière Claim! ?</h2>
-        <p class="manifeste-citation">Je suis actuaire. Chercher un poste dans notre métier, c'était ouvrir trente onglets&nbsp;: un site carrières par assureur, des sites généralistes où l'actuariat se perd entre deux annonces de développeur, et des offres encore affichées des semaines après avoir été pourvues.</p>
-        <p class="manifeste-suite">J'ai fini par construire le relevé que j'aurais voulu trouver&nbsp;: tout le métier, rien que le métier, remis à jour chaque matin.</p>
-      </div>
-      <div class="manifeste-signature">
-        <div class="qui-avatar" aria-hidden="true"><span class="logo-c">C!</span></div>
-        <p class="qui-signe">Bonne recherche à vous. Un confrère.</p>
-        <p class="sig-role">Un actuaire, passé par la même recherche que vous. Quand vous écrivez, c'est moi qui vous lis et qui vous réponds.</p>
-        <a class="sig-lien" href="#contact">Écrire à Claim! →</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════════════════════════════════════════════════════════════════
      PANNEAU BLANC CONSERVÉ #3 : QUI RECRUTE ? (CLAIM-131, maquette D3)
      ═══════════════════════════════════════════════════════════════════════ -->
 <section class="surface" id="qui-recrute" aria-labelledby="titre-qui-recrute" hidden>
@@ -1500,34 +1462,22 @@ html[data-theme="nuit"] body {
   </div>
 </section>
 
-<!-- ═══════════════════════════════════════════════════════════════════════
-     RUPTURE 2 — « PARTOUT EN FRANCE » : PARIS, ÎLE-DE-FRANCE, AUTRES RÉGIONS
-     (CLAIM-158, décision du propriétaire du 24/12/2026 sur illustrations)
-     Tout vient de /stats/lieux : nombres, villes d'au moins 4 offres et
-     pastilles, sans nom d'employeur (CLAIM-159). Sans réponse, la section reste cachée.
-     ═══════════════════════════════════════════════════════════════════════ -->
-<section class="prop-registre" id="carte-france" aria-labelledby="titre-france" hidden>
+<!-- Nouvelles offres sur les 7 derniers jours. Caché tant que /stats/published ne donne pas
+     `new_jobs_7d` (ou en cas d'erreur) : voir assets/nouvelles-offres.js. -->
+<section class="surface" id="nouvelles-offres" aria-labelledby="titre-nouvelles" hidden>
   <div class="env">
-    <div class="tete">
-      <div>
-        <h2 class="titre-trait" id="titre-france">Partout en France</h2>
-        <p>Les offres des sièges franciliens jusqu'aux mutuelles niortaises, et aux pôles régionaux.</p>
+    <div class="panneau">
+      <div class="tete">
+        <div>
+          <h2 class="titre-trait" id="titre-nouvelles">Nouvelles offres sur les 7 derniers jours</h2>
+          <p>Voici ce qui est arrivé pour vous cette semaine.</p>
+        </div>
+        <a class="lien lien--bouton lien-haut" href="/job-board.html?jours=7">Voir toutes les offres de la semaine →</a>
       </div>
-      <a class="lien lien--bouton" href="/job-board.html">Voir toutes les offres →</a>
+      <div id="nv-contenu"></div>
+      <!-- Téléphone : même bouton, en bas, comme « Voir toutes les offres » (CLAIM-209). -->
+      <a class="deplier" href="/job-board.html?jours=7">Voir toutes les offres de la semaine →</a>
     </div>
-    <div class="fr-part" id="fr-part" aria-hidden="true"></div>
-    <div class="fr-trois">
-      <div class="fr-paris">
-        <a class="fr-photo" id="fr-photo" href="/job-board.html?lieu=paris">
-          <!-- Photo : Jacob Diehl, Unsplash (assets/villes/PROVENANCE.json). -->
-          <img src="/assets/villes/paris.jpg" alt="" aria-hidden="true" width="1000" height="667" loading="lazy" decoding="async">
-          <span class="fr-photo-texte"><b class="fr-n" id="fr-paris-n"></b> <span id="fr-paris-mot"></span><span class="fr-eco" id="fr-paris-eco"></span></span>
-        </a>
-      </div>
-      <div class="fr-zone" id="fr-idf"></div>
-      <div class="fr-zone fr-regions" id="fr-regions"></div>
-    </div>
-    <p class="fr-note" id="fr-note"></p>
   </div>
 </section>
 
@@ -1578,6 +1528,61 @@ html[data-theme="nuit"] body {
         </li>
       </ul>
       <a class="obs-btn obs-btn--bas" href="/observatoire">Découvrir l'Observatoire →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     RUPTURE 2 — « PARTOUT EN FRANCE » : PARIS, ÎLE-DE-FRANCE, AUTRES RÉGIONS
+     (CLAIM-158, décision du propriétaire du 24/12/2026 sur illustrations)
+     Tout vient de /stats/lieux : nombres, villes d'au moins 4 offres et
+     pastilles, sans nom d'employeur (CLAIM-159). Sans réponse, la section reste cachée.
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="prop-registre" id="carte-france" aria-labelledby="titre-france" hidden>
+  <div class="env">
+    <div class="tete">
+      <div>
+        <h2 class="titre-trait" id="titre-france">Partout en France</h2>
+        <p>Les offres des sièges franciliens jusqu'aux mutuelles niortaises, et aux pôles régionaux.</p>
+      </div>
+      <a class="lien lien--bouton" href="/job-board.html">Voir toutes les offres →</a>
+    </div>
+    <div class="fr-part" id="fr-part" aria-hidden="true"></div>
+    <div class="fr-trois">
+      <div class="fr-paris">
+        <a class="fr-photo" id="fr-photo" href="/job-board.html?lieu=paris">
+          <!-- Photo : Jacob Diehl, Unsplash (assets/villes/PROVENANCE.json). -->
+          <img src="/assets/villes/paris.jpg" alt="" aria-hidden="true" width="1000" height="667" loading="lazy" decoding="async">
+          <span class="fr-photo-texte"><b class="fr-n" id="fr-paris-n"></b> <span id="fr-paris-mot"></span><span class="fr-eco" id="fr-paris-eco"></span></span>
+        </a>
+      </div>
+      <div class="fr-zone" id="fr-idf"></div>
+      <div class="fr-zone fr-regions" id="fr-regions"></div>
+    </div>
+    <p class="fr-note" id="fr-note"></p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     RUPTURE 3A — BANDEAU « ENCRE » INVERSÉ (« Qui est derrière Claim! ? »)
+     Il sépare les sections claires et les questions fréquentes, en fin de page
+     depuis le 01/01/2027 (CLAIM-209).
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="prop-manifeste" aria-labelledby="titre-qui">
+  <div class="env">
+    <div class="manifeste-grille">
+      <div class="manifeste-guillemet" aria-hidden="true">«</div>
+      <div class="manifeste-texte">
+        <h2 id="titre-qui">Qui est derrière Claim! ?</h2>
+        <p class="manifeste-citation">Je suis actuaire. Chercher un poste dans notre métier, c'était ouvrir trente onglets&nbsp;: un site carrières par assureur, des sites généralistes où l'actuariat se perd entre deux annonces de développeur, et des offres encore affichées des semaines après avoir été pourvues.</p>
+        <p class="manifeste-suite">J'ai fini par construire le relevé que j'aurais voulu trouver&nbsp;: tout le métier, rien que le métier, remis à jour chaque matin.</p>
+      </div>
+      <div class="manifeste-signature">
+        <div class="qui-avatar" aria-hidden="true"><span class="logo-c">C!</span></div>
+        <p class="qui-signe">Bonne recherche à vous. Un confrère.</p>
+        <p class="sig-role">Un actuaire, passé par la même recherche que vous. Quand vous écrivez, c'est moi qui vous lis et qui vous réponds.</p>
+        <a class="sig-lien" href="#contact">Écrire à Claim! →</a>
+      </div>
     </div>
   </div>
 </section>
@@ -2236,8 +2241,8 @@ async function chargerOffres(apresReessai) {
 }
 
 // ── À chaque étape de votre carrière (CLAIM-203) ─────────────────────────
-// Trois appels /jobs?limit=1 par étape (total, Actuariat, IA / Data), lancés quand la section
-// approche de l'écran pour la première, puis au premier choix des autres. « — » si l'API tombe.
+// Trois appels /jobs?limit=1 par étape (total, Actuariat, IA / Data), lancés après le
+// chargement de la page pour la première, puis au premier choix des autres. « — » si l'API tombe.
 function brancherCarriere() {
   const section = document.getElementById('carriere');
   if (!section) return;
@@ -2247,12 +2252,12 @@ function brancherCarriere() {
     .catch((e) => { console.error('[accueil] carrière :', e.message); return null; });
   const fr = (n) => n.toLocaleString('fr-FR');
   const charger = async (fiche) => {
-    if (fiche.dataset.etat) return;
+    if (fiche.dataset.etat && fiche.dataset.etat !== 'panne') return;
     fiche.dataset.etat = 'en-cours';
     const api = fiche.dataset.api;
     const [n, a, i] = await Promise.all([total(api), total(`${api}&specialty=actuariat`), total(`${api}&specialty=ia_data`)]);
-    // Panne : les tirets restent, et le prochain clic réessaie.
-    if (n === null) { delete fiche.dataset.etat; return; }
+    // Panne : les tirets s'affichent, et le prochain clic réessaie.
+    if (n === null) { fiche.dataset.etat = 'panne'; return; }
     fiche.dataset.etat = 'pret';
     const note = fiche.querySelector('.ca-note');
     fiche.querySelector('.ca-voir').hidden = n === 0;
@@ -2283,13 +2288,10 @@ function brancherCarriere() {
     fiches.forEach((f, j) => { f.hidden = j !== k; });
     charger(fiches[k]);
   }));
-  if (!('IntersectionObserver' in window)) { charger(fiches[0]); return; }
-  const obs = new IntersectionObserver((entrees) => {
-    if (!entrees.some((e) => e.isIntersecting)) return;
-    obs.disconnect();
-    charger(fiches[0]);
-  }, { rootMargin: '400px 0px' });
-  obs.observe(section);
+  // Dès que la page est chargée : au défilement, le nombre est déjà là, sans « — » (CLAIM-209).
+  const lancer = () => charger(fiches[0]);
+  if (document.readyState === 'complete') lancer();
+  else window.addEventListener('load', lancer, { once: true });
 }
 
 // ── Qui recrute ? (CLAIM-131) ────────────────────────────────────────────

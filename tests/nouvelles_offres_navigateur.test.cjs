@@ -46,6 +46,15 @@ const etat = () => {
     ordre: ['dernieres-offres', 'nouvelles-offres', 'carte-france'].map((id) => document.getElementById(id).getBoundingClientRect().top),
     dansReleve: !!document.querySelector('.releve #nouvelles-offres'),
     tuiles: [...document.querySelectorAll('.nv-kpi')].map((k) => k.innerText.replace(/\s+/g, ' ').trim()),
+    // Le bouton : en haut à droite au bureau, en bas au téléphone, comme « Voir toutes les offres » (CLAIM-209).
+    boutons: [...s.querySelectorAll('a')].filter((a) => a.getClientRects().length).map((a) => {
+      const modele = [...document.querySelectorAll('#lien-board, #toutes-offres')].find((m) => m.getClientRects().length);
+      const style = (x) => { const c = getComputedStyle(x); return [c.color, c.backgroundColor, c.borderTopColor, c.borderTopLeftRadius, c.fontSize, c.fontWeight, c.minHeight].join('|'); };
+      const b = a.getBoundingClientRect();
+      const nv = document.getElementById('nv-contenu').getBoundingClientRect();
+      return { texte: a.textContent.trim(), href: a.getAttribute('href'), pareil: style(a) === style(modele),
+        place: b.bottom <= nv.top + 1 ? 'haut' : 'bas', droite: Math.abs(b.right - nv.right) <= 1.5 };
+    }),
     avant: (document.querySelector('.nv-avant') || {}).textContent || null,
     points: document.querySelectorAll('.nv-pt').length,
     viewBox: document.querySelector('.nv-svg') && document.querySelector('.nv-svg').getAttribute('viewBox'),
@@ -98,6 +107,8 @@ test('bloc affiché : place, contenu, une seule requête, pas de débordement, t
           assert.deepEqual(e.tuiles, ['45 nouvelles offres', '6 offres par jour en moyenne, environ', '12 meilleur jour : dim 06/12'], ou);
           assert.equal(e.avant, 'Semaine d\'avant : 40 offres.', ou);
           assert.equal(e.points, 7);
+          assert.deepEqual(e.boutons, [{ texte: 'Voir toutes les offres de la semaine →', href: '/job-board.html?jours=7', pareil: true,
+            place: nom.startsWith('bureau') ? 'haut' : 'bas', droite: true }], ou + ' : un seul bouton');
           assert.equal(e.role, 'img');
           assert.equal(e.viewBox, nom.startsWith('bureau') ? '0 0 1100 290' : '0 0 380 310', ou + ' : forme du graphique');
           assert.equal(e.debordement, false, ou + ' : pas de défilement horizontal');

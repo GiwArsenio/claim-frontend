@@ -159,6 +159,23 @@ test('Carrière — réponses connues : détail égal au total, peu d\'offres, a
   });
 });
 
+test('Carrière — les nombres sont là avant le défilement (CLAIM-209)', async () => {
+  await avecPage(BUREAU, {}, async (page) => {
+    let repondre;
+    const attente = new Promise((r) => { repondre = r; });
+    await page.route(/\/jobs\?limit=1&per_page=1&page=1&contract=stage/, async (route) => { await attente; await route.continue(); });
+    await page.goto(aide.BASE + '/index.html', { waitUntil: 'load' });
+    await page.waitForSelector('#ca-1[data-etat="en-cours"]');
+    const vus = () => page.evaluate(() => ['.ca-nb', '.ca-barre', '.ca-metiers b'].map((s) => getComputedStyle(document.querySelector('#ca-1 ' + s)).visibility));
+    assert.deepEqual(await vus(), ['hidden', 'hidden', 'hidden'], 'pas de « — offres » pendant l\'attente');
+    repondre();
+    await attendreFiche(page);
+    assert.deepEqual(await vus(), ['visible', 'visible', 'visible']);
+    assert.equal(await page.evaluate(() => window.scrollY), 0, 'la page n\'a pas défilé');
+    assert.match((await page.evaluate(lireFiche)).nb, /^\d+ offres?$/);
+  });
+});
+
 test('Carrière — « — » quand l\'API tombe, jamais un faux chiffre, puis nouvel essai', async () => {
   await avecPage(BUREAU, { controle: { pannes: ['/jobs'] } }, async (page) => {
     await page.goto(aide.BASE + '/index.html', { waitUntil: 'domcontentloaded' });
@@ -166,6 +183,7 @@ test('Carrière — « — » quand l\'API tombe, jamais un faux chiffre, puis n
     await page.waitForTimeout(1500);
     const m = await page.evaluate(lireFiche);
     assert.equal(m.nb, '— offres');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#ca-1 .ca-nb')).visibility), 'visible', 'la panne se voit');
     assert.deepEqual(m.metiers.map((x) => x[0]), ['Actuariat —', 'IA / Data —', 'Métiers voisins —']);
     await aide.controler({ reset: true });
     await page.click('.ca-choix button:text-is("Stage")');
@@ -310,7 +328,7 @@ test('Rythme — seuls les 3 modules outils/data utilisent .panneau, tous align�
         page: document.documentElement.clientWidth,
       };
     });
-    assert.deepEqual(m.panneaux, ['nouvelles-offres', 'acces-metiers', 'qui-recrute']);
+    assert.deepEqual(m.panneaux, ['acces-metiers', 'qui-recrute', 'nouvelles-offres']);
     assert.deepEqual(m.qr, m.am, 'Qui recrute ? et Par métier ont la même largeur');
     assert.deepEqual(m.pq, m.cf, 'les sections éditoriales partagent la même enveloppe .env');
     assert.deepEqual(m.cf, m.faq, 'le registre France et la FAQ partagent la même enveloppe .env');
