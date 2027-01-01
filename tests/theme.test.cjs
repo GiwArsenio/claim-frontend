@@ -241,6 +241,9 @@ test('aucune surface ne reste claire en mode nuit', async () => {
                jauge (le teal de marque, clair en nuit), ce que vérifie
                tests/accueil_releve.test.cjs. */
             if (el.classList.contains('releve-pt')) continue;
+            /* Même cas : la barre « À chaque étape de votre carrière », remplie dès le
+               chargement depuis CLAIM-209. Ses segments sont des marques de données. */
+            if (el.matches('.ca-barre > i')) continue;
             /* Logo LinkedIn du pied de page (CLAIM-131) : carré blanc aux
                couleurs de LinkedIn, identique en jour et en nuit, comme .ville-btn. */
             if (el.closest('.ft-li')) continue;
