@@ -172,19 +172,28 @@ test('grille 5 — accueil : phrase d\'introduction courte et bouton d\'appel au
         sbar: getComputedStyle(document.querySelector('.hero .sbar')).display,
         cta: cta.textContent.trim(), href: cta.getAttribute('href'), h: r.height, l: r.left, r: r.right, vw: innerWidth };
     });
-    assert.ok(/^Fini les trente onglets\. Créé par un actuaire, Claim! relève chaque matin/.test(t.texte) && /sources et réunit les offres d'emploi au même endroit\.$/.test(t.texte), `phrase complète attendue (${t.texte})`);
+    assert.ok(/sources, un seul onglet\. Créé par un actuaire, Claim! fait chaque matin le tour des employeurs en France\.$/.test(t.texte), `phrase complète attendue (${t.texte})`);
     assert.equal(t.sbar, 'none', 'pas de barre de recherche au téléphone');
     assert.equal(t.cta, 'Découvrez les offres du jour');
     assert.match(t.href, /job-board\.html$/);
     assert.ok(t.h >= 56 && t.l >= 0 && t.r <= t.vw, `bouton d'appel : ${t.h} px de haut, ${t.l} → ${t.r} sur ${t.vw}`);
     await ctx.close();
 
+    /* CLAIM-208 : le bouton tient sur une ligne sur un petit téléphone. */
+    const petit = await ouvrir({ ...TEL, viewport: { width: 360, height: 740 } }, '/index.html');
+    const lignes = await petit.page.evaluate(() => {
+      const r = document.createRange(); r.selectNodeContents(document.querySelector('#cta-offres span'));
+      return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+    });
+    assert.equal(lignes, 1, 'bouton d\'appel sur une ligne à 360 px');
+    await petit.ctx.close();
+
     const bureau = await ouvrir(BUREAU, '/index.html');
     const b = await bureau.page.evaluate(() => ({
       long: document.querySelector('.hero .sub').innerText,
       sbar: getComputedStyle(document.querySelector('.hero .sbar')).display,
       cta: getComputedStyle(document.querySelector('#cta-offres')).display }));
-    assert.ok(/au même endroit/.test(b.long), 'au bureau, le texte complet reste');
+    assert.ok(/le tour des employeurs en France/.test(b.long), 'au bureau, le texte complet reste');
     assert.notEqual(b.sbar, 'none', 'au bureau, la barre de recherche reste');
     assert.equal(b.cta, 'none', 'pas de bouton d\'appel au bureau');
     await bureau.ctx.close();
