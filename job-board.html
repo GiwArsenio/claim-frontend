@@ -646,9 +646,6 @@ a.ctitle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; bo
 .desc-attente span.court { width: 58%; }
 @keyframes attente { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .desc-attente span { animation: none; } }
-.desc-more { margin-top: .35rem; padding: .3rem .7rem; border-radius: var(--r-m); border: 1px solid rgba(0,104,118,.3);
-  background: var(--surface); color: var(--teal); font-family: inherit; font-size: .75rem; font-weight: 700; cursor: pointer; }
-.desc-more:hover { background: var(--teal-survol); }
 /* Les puces de mission ne sont plus un encadré : ce sont des listes. */
 .pb { padding: 0; }
 .mi { display: flex; align-items: flex-start; gap: .4rem; }
@@ -4037,11 +4034,8 @@ async function fetchDetail(id) {
 }
 
 // ── Description de l'offre ─────────────────────────────────────────────────
-// La description complète est disponible : elle est présentée en aperçu, puis
-// dépliable. Rien n'est tronqué définitivement, et les paragraphes sont
-// conservés — sans quoi un texte de 20 000 caractères devient un bloc illisible.
-const DESCRIPTION_PREVIEW_CHARS = 600;
-let descExpanded = {};
+// Toute l'annonce est affichée d'emblée, sans rien à déplier (décision du
+// propriétaire, 01/01/2027) ; les paragraphes sont conservés.
 let descSections = [];
 // Structure éditoriale de l'annonce, conservée à la collecte et nettoyée.
 // Prioritaire sur la découpe automatique : c'est la rédaction d'origine.
@@ -4077,40 +4071,14 @@ function descriptionBlocks(value) {
     .filter(p => /[\p{L}\p{N}]/u.test(p));
 }
 
-function descriptionHtml(blocks, expanded, index) {
-  if (!blocks.length) return '';
-  let choisis = blocks;
-  if (!expanded) {
-    choisis = [];
-    let total = 0;
-    for (const paragraphe of blocks) {
-      if (total > 0 && total + paragraphe.length > DESCRIPTION_PREVIEW_CHARS) break;
-      choisis.push(paragraphe);
-      total += paragraphe.length;
-    }
-  }
-  const corps = DESCRIPTION_FORMAT.blocsVersHtml(choisis);
-  const reste = choisis.length < blocks.length;
-  if (!reste && !expanded) return corps;
-  return corps + `<button class="desc-more" onclick="toggleDescription(${index})">`
-    + `${expanded ? 'Réduire' : 'Lire la suite'}</button>`;
-}
-
-function toggleDescription(index) {
-  const cible = document.getElementById('desc-body-' + index);
-  if (!cible) return;
-  descExpanded[index] = !descExpanded[index];
-  cible.innerHTML = descriptionHtml(descSections[index].paragraphes, descExpanded[index], index);
-}
-
 // Icône propre à chaque section, pour les distinguer d'un coup d'œil.
 const SECTION_ICONS = { "Le poste": "briefcase", "Missions": "list-checks", "Profil recherché": "person" };
 
 function descriptionSectionsHtml() {
-  return descSections.map((section, index) => `<div class="ds">
+  return descSections.map((section) => `<div class="ds">
       <h3>${ICONES.icone(SECTION_ICONS[section.titre] || 'file-text', { taille: 16, classe: 'teal' })}
         ${escapeHtml(section.titre)}</h3>
-      <div id="desc-body-${index}">${descriptionHtml(section.paragraphes, false, index)}</div>
+      <div>${DESCRIPTION_FORMAT.blocsVersHtml(section.paragraphes)}</div>
     </div>`).join('');
 }
 
@@ -4216,7 +4184,6 @@ function dessinerDetail(j, sansCorps) {
   descSections = sectionsApi.length
     ? sectionsApi.map(s => ({ titre: s.titre, paragraphes: s.paragraphes }))
     : (blocsTexte.length ? [{ titre: 'Aperçu du poste', paragraphes: blocsTexte }] : []);
-  descExpanded = {};
   const resumeIa = j.ai_summary ? `<p class="desc-ia">${escapeHtml(j.ai_summary)}</p>` : '';
   const summary = sansCorps
     ? '<div class="desc-attente" aria-hidden="true"><span></span><span></span><span></span><span class="court"></span></div>'
