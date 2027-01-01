@@ -597,7 +597,7 @@ html[data-theme="nuit"] select.chip {
   .rg-tc { margin-left: .3rem; font-size: .75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
   .rg-tag.vide { border-style: dashed; }
 
-  /* ── Recherche guidée « Par métier et par business » (CLAIM-130) ─────────
+  /* ── Recherche guidée « Votre métier, votre branche » (CLAIM-130) ─────────
      Une phrase qui se compose avec les choix du visiteur, le nombre d'offres
      correspondant (lu sur l'API) et un bouton vers la page des offres déjà
      filtrée. Le nombre reste « — » tant que l'API n'a pas répondu ou si elle
@@ -1223,7 +1223,7 @@ html[data-theme="nuit"] body {
 })();
 </script>
 
-<!-- Recherche guidée « Par métier et par business » (CLAIM-130, maquette validée le
+<!-- Recherche guidée « Votre métier, votre branche » (CLAIM-130, maquette validée le
      15/12/2026). Le visiteur compose sa recherche : métier, business, expertise
      (facultative). La phrase, le nombre d'offres (lu sur l'API) et le lien du bouton
      suivent ses choix ; le bouton ouvre job-board.html avec les mêmes filtres.
@@ -1234,7 +1234,7 @@ html[data-theme="nuit"] body {
     <div class="panneau">
     <div class="tete">
       <div>
-        <h2 class="titre-trait" id="titre-acces">Par métier et par business</h2>
+        <h2 class="titre-trait" id="titre-acces">Votre métier, votre branche</h2>
         <p>Des filtres pensés pour l'assurance&nbsp;: un clic, et les offres sont déjà triées.</p>
       </div>
     </div>
@@ -2456,7 +2456,7 @@ function brancherAlerteRecherche() {
   });
 }
 
-// ── Recherche guidée « Par métier et par business » (CLAIM-130) ──────────
+// ── Recherche guidée « Votre métier, votre branche » (CLAIM-130) ──────────
 // L'état (métier, business, expertise) compose la phrase, le lien et le nombre.
 // Le nombre vient de /jobs?limit=1&<filtres> (pagination.total), mis en cache
 // par combinaison. Tant qu'il n'est pas connu, ou si l'API tombe : « — ».
