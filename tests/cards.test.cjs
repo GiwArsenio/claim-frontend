@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const html = fs.readFileSync(require('node:path').join(__dirname, '../job-board.html'), 'utf8');
-const funcs = ['specialtyLabel', 'experienceLabel', 'cardExperienceHtml', 'cardFactHtml', 'cardSalaryHtml', 'cardMetadataHtml', 'libelleTeletravail', 'listeAvantages', 'contratAffiche', 'salaryLabel', 'cardLocationHtml', 'cardTagsHtml', 'descriptionBlocks', 'descriptionHtml', 'decodeBasicEntities', 'descriptionSectionsHtml', 'prefMarche', 'urlOffre', 'cardSpecialtyHtml', 'skillsHtml'].map(name => {
+const funcs = ['specialtyLabel', 'experienceLabel', 'cardExperienceHtml', 'cardFactHtml', 'cardSalaryHtml', 'cardMetadataHtml', 'libelleTeletravail', 'listeAvantages', 'contratAffiche', 'salaryLabel', 'cardLocationHtml', 'cardTagsHtml', 'descriptionBlocks', 'decodeBasicEntities', 'descriptionSectionsHtml', 'prefMarche', 'urlOffre', 'cardSpecialtyHtml', 'skillsHtml'].map(name => {
  const start = html.indexOf('function ' + name + '(');
  const end = html.indexOf('\n}', start) + 2;
  assert.ok(start >= 0 && end > start);
@@ -16,7 +16,7 @@ vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, '../assets/
 vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, '../assets/description-format.js'), 'utf8'), context);
 // La règle des lignes (CLAIM-140 : une rangée qui se replie, mesurée en navigateur, « +X » pour le reste) : la carte l'appelle.
 vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, '../assets/cartes-lignes.js'), 'utf8'), context);
-vm.runInContext(`const JEV_SPECIALTY_LABELS = {"actuariat": "Actuariat", "ia_data": "IA / Data", "souscription_technique": "Souscription technique", "autre": "Métiers voisins"}; const JEV_EXPERIENCE_LABELS = {senior:"Senior"}; const CONTRACT_LABELS = {cdi:"CDI"}; const DESCRIPTION_PREVIEW_CHARS = 600; let descExpanded = {}; let descSections = []; const SECTION_ICONS = { "Le poste": "briefcase", "Missions": "list-checks", "Profil recherché": "person" }; function escapeHtml(x){return x;} const location={origin:"https://claimyourjob.com",href:"https://claimyourjob.com/fr/job-board.html",pathname:"/fr/job-board.html"}; ${funcs}`, context);
+vm.runInContext(`const JEV_SPECIALTY_LABELS = {"actuariat": "Actuariat", "ia_data": "IA / Data", "souscription_technique": "Souscription technique", "autre": "Métiers voisins"}; const JEV_EXPERIENCE_LABELS = {senior:"Senior"}; const CONTRACT_LABELS = {cdi:"CDI"}; const DESCRIPTION_PREVIEW_CHARS = 600; let descSections = []; const SECTION_ICONS = { "Le poste": "briefcase", "Missions": "list-checks", "Profil recherché": "person" }; function escapeHtml(x){return x;} const location={origin:"https://claimyourjob.com",href:"https://claimyourjob.com/fr/job-board.html",pathname:"/fr/job-board.html"}; ${funcs}`, context);
 
 function label(row){context.row = row;return vm.runInContext('specialtyLabel(row)', context);}
 assert.equal(label({specialty:'actuariat_iard',jev_specialty:'ia_data',jev_curation_status:'done',jev_publishable:{specialty:true}}), 'IA / Data');
@@ -195,23 +195,10 @@ const meta = vm.runInContext('cardMetadataHtml(row)', context);
 assert.ok(meta.includes('aria-label="Avantage : Intéressement"') && meta.includes('aria-label="Avantage : Participation"'), 'intéressement et participation séparés');
 console.log('Card line 1 and line 2 tests passed');
 
-// Description : aperçu dépliable, paragraphes conservés. Le texte long ne doit
-// plus être coupé définitivement à 600 caractères.
+// Description : toute l'annonce est affichée, paragraphes conservés, rien à déplier.
 context.long = Array.from({length: 12}, (_, i) => 'Paragraphe ' + (i + 1) + ' ' + 'x'.repeat(180)).join('\n');
 context.blocks = vm.runInContext('descriptionBlocks(long)', context);
 assert.ok(context.blocks.length >= 10, 'les paragraphes doivent etre conserves');
-context.apercu = vm.runInContext('descriptionHtml(blocks, false)', context);
-assert.ok(context.apercu.includes('Lire la suite'), 'un apercu tronque doit proposer la suite');
-assert.ok(context.apercu.length < context.long.length / 2, 'l apercu doit rester court');
-assert.ok(!context.apercu.includes('Paragraphe 12'), 'les derniers paragraphes restent masques');
-context.complet = vm.runInContext('descriptionHtml(blocks, true)', context);
-assert.ok(context.complet.includes('Paragraphe 12'), 'le texte complet doit etre atteignable');
-assert.ok(context.complet.includes('R\u00e9duire'));
-assert.ok(context.complet.length > context.apercu.length * 2, 'le depliage doit rendre bien plus de texte');
-// Une description courte s'affiche entièrement, sans bouton.
-context.blocks = vm.runInContext("descriptionBlocks('Une seule phrase courte.')", context);
-context.court = vm.runInContext('descriptionHtml(blocks, false)', context);
-assert.ok(!context.court.includes('Lire la suite'), 'pas de bouton quand tout est visible');
 // Les balises de bloc deviennent des paragraphes.
 context.blocks = vm.runInContext("descriptionBlocks('<p>Premier</p><p>Second</p>')", context);
 assert.equal(context.blocks.length, 2);
@@ -233,14 +220,14 @@ context.brut = 'MGEN\n.\nConnaissez-vous MGEN ?\n•\n2026';
 assert.deepEqual(Array.from(vm.runInContext('descriptionBlocks(brut)', context)), ['MGEN', 'Connaissez-vous MGEN ?', '2026']);
 console.log('Entity decoding tests passed');
 
-// Sections : ordre respecté, chacune dépliable, icône propre.
+// Sections : ordre respecté, texte entier, icône propre.
 // Les variables déclarées par « let » dans le contexte masquent les propriétés
 // qu'on y déposerait : on les assigne depuis l'intérieur du contexte.
 vm.runInContext(`descSections = [
   {titre:'Le poste', paragraphes:['Un rôle.']},
   {titre:'Missions', paragraphes:Array.from({length:10},(_,i)=>'Mission '+(i+1)+' '+'x'.repeat(150))},
   {titre:'Profil recherché', paragraphes:['Un Master 2.']},
-]; descExpanded = {};`, context);
+];`, context);
 const htmlSections = vm.runInContext('descriptionSectionsHtml()', context);
 assert.ok(htmlSections.indexOf('Le poste') < htmlSections.indexOf('Missions'), 'ordre: poste avant missions');
 assert.ok(htmlSections.indexOf('Missions') < htmlSections.indexOf('Profil recherché'), 'ordre: missions avant profil');
@@ -249,13 +236,11 @@ assert.equal((htmlSections.match(/class="ic/g) || []).length, 3, 'une icone par 
 assert.ok(htmlSections.includes('width="20" height="14"'), 'le briefcase du poste');
 assert.ok(htmlSections.includes('m3 17 2 2 4-4'), 'la liste cochee des missions');
 assert.ok(htmlSections.includes('cy=\"8\" r=\"4\"'), 'la personne du profil');
-assert.ok(htmlSections.includes('desc-body-0') && htmlSections.includes('desc-body-2'));
 assert.ok(!htmlSections.includes('Aperçu du poste'), 'le titre generique disparait quand les sections existent');
-// Le bouton cible bien la section concerne.
-vm.runInContext("descSections = [{titre:'Missions', paragraphes:Array.from({length:8},(_,i)=>'M'+i+' '+'y'.repeat(160))}]; descExpanded = {};", context);
-const une = vm.runInContext('descriptionSectionsHtml()', context);
-assert.ok(une.includes('onclick="toggleDescription(0)"'), 'le depliage doit viser la section');
-assert.ok(!html.includes('toggleDescription()'), 'plus de depliage sans index');
+// Une longue section est entière, sans « Lire la suite » (propriétaire, 01/01/2027).
+assert.ok(htmlSections.includes('Mission 1 ') && htmlSections.includes('Mission 10 '), 'tout le texte est affiché');
+assert.ok(!/<button|<details/.test(htmlSections), 'rien à déplier');
+assert.ok(!html.includes('Lire la suite'), 'plus de bouton « Lire la suite » dans la page');
 console.log('Description sections tests passed');
 
 
